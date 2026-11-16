@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "rootDir": ".."
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "../**/test",
+    "../**/web",
+    "../**/*spec.ts"
+  ],
+  "extends": "./tsconfig.json",
+  "include": ["./**/*.ts", "../src/**/*.ts"]
+}

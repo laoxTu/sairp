@@ -1,0 +1,15 @@
+{
+  "jsonRecursiveSort": true,
+  "overrides": [
+    {
+      "files": "*.html",
+      "options": {
+        "parser": "angular"
+      }
+    }
+  ],
+  "plugins": ["prettier-plugin-sort", "prettier-plugin-sort-json", "@tailwindcss/postcss"],
+  "printWidth": 80,
+  "singleQuote": true,
+  "trailingComma": "all"
+}

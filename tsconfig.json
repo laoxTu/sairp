@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "allowSyntheticDefaultImports": true,
+    "declaration": false,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "isolatedModules": true,
+    "module": "preserve",
+    "paths": {
+      "@/*": ["./src/*.ts"],
+      "@root/*": ["./*.ts", "./*"]
+    },
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": ".",
+    "skipLibCheck": true,
+    "target": "ES2023",
+    "types": ["vitest/globals", "node"]
+  },
+  "include": ["**/*.ts"]
+}
