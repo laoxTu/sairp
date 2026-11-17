@@ -15,7 +15,7 @@
     "strictPropertyInitialization": false,
     "types": ["vitest/globals", "node"]
   },
-  "exclude": ["../**/web"],
+  "exclude": ["../src/**/web"],
   "extends": "../tsconfig.json",
-  "include": ["./**/*.ts", "module.ts"]
+  "include": ["./**/*.ts", "../src"]
 }

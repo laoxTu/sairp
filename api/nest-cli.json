@@ -2,7 +2,14 @@
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
   "compilerOptions": {
+    "assets": [
+      {
+        "include": "../../src/**/templates/**/*",
+        "watchAssets": true
+      }
+    ],
     "deleteOutDir": true
   },
-  "sourceRoot": ".."
+  "entryFile": "main",
+  "sourceRoot": "api"
 }

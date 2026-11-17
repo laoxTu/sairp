@@ -42,10 +42,12 @@
             ],
             "browser": "main.ts",
             "index": "index.html",
+            "localize": true,
             "outputPath": {
               "base": "../dist/web",
               "browser": ""
             },
+            "polyfills": ["@angular/localize/init"],
             "styles": ["styles.css"],
             "tsConfig": "tsconfig.app.json"
           }
@@ -60,17 +62,31 @@
               "buildTarget": "web:build:production"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "include": ["**/web/**/*.spec.ts"]
+          }
         }
+      },
+      "i18n": {
+        "locales": {
+          "en-US": {
+            "translation": "locale/messages.en-US.xlf"
+          }
+        },
+        "sourceLocale": "zh"
       },
       "prefix": "app",
       "projectType": "application",
       "root": "",
       "schematics": {},
-      "sourceRoot": "src"
+      "sourceRoot": "../src"
     }
   },
   "version": 1

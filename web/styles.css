@@ -1,3 +1,6 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+/* Feature pages live in ../src, outside this file's own directory. */
+@source '../src';

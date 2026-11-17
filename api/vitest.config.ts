@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     globals: true,
     root: '../',
-    include: ['../**/*.spec.ts'],
-    exclude: ['../**/web'],
+    include: ['./src/**/*.spec.ts'],
+    exclude: ['./src/**/web'],
   },
 });

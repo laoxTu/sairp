@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="zh" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="824496244092548297" datatype="html">
+        <source>登录您的 S-AIRP 账户</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">../src/identities/auth/web/signin/page.html</context>
+          <context context-type="linenumber">10,12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="email" datatype="html">
+        <source>邮箱</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">../src/identities/auth/web/signin/page.html</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="password" datatype="html">
+        <source>密码</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">../src/identities/auth/web/signin/page.html</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login" datatype="html">
+        <source> 登录 </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">../src/identities/auth/web/signin/page.html</context>
+          <context context-type="linenumber">62,63</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3141939382588696027" datatype="html">
+        <source>请输入邮箱地址。</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">../src/identities/auth/web/signin/page.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6144953704769989500" datatype="html">
+        <source>邮箱格式不正确。</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">../src/identities/auth/web/signin/page.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7945505058183162128" datatype="html">
+        <source>请输入密码。</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">../src/identities/auth/web/signin/page.ts</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

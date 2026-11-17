@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="zh" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="6107718221022448367" datatype="html">
+        <source>使用邮箱和密码登录你的账号。</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">../src/identities/auth/web/sign-in.page.html</context>
+          <context context-type="linenumber">12,14</context>
+        </context-group>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

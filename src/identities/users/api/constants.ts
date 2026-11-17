@@ -1,0 +1,13 @@
+import * as dbt from '@/identities/api/schemas.js';
+
+import { User } from './models.ts';
+
+// 用于格式化邮箱
+export function normalizeEmail(text: string) {
+  return text.trim().normalize('NFC').toLowerCase();
+}
+
+export function toUser(input: typeof dbt.user.$inferSelect): User {
+  const { hash, stamp, ...user } = input;
+  return user;
+}

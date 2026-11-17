@@ -1,15 +1,15 @@
 {
   "compilerOptions": {
-    "allowImportingTsExtensions": true,
     "allowSyntheticDefaultImports": true,
     "declaration": false,
-    "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "isolatedModules": true,
-    "module": "preserve",
+    "module": "nodenext",
     "paths": {
-      "@/*": ["./src/*.ts"],
-      "@root/*": ["./*.ts", "./*"]
+      "@/*": ["./src/*"],
+      "@api/*": ["./api/*"],
+      "@plugins/*": ["./plugins/*"],
+      "@web/*": ["./web/*"]
     },
     "rewriteRelativeImportExtensions": true,
     "rootDir": ".",
@@ -17,5 +17,6 @@
     "target": "ES2023",
     "types": ["vitest/globals", "node"]
   },
-  "include": ["**/*.ts"]
+  "exclude": ["**/node_modules", "**/dist"],
+  "include": ["**/*.ts", "src", "src/identities/auth/web/signin/.spec.ts"]
 }

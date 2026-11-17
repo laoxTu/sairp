@@ -1,0 +1,85 @@
+<header class="flex p-4">
+  <h1 class="flex items-center gap-2">
+    <img src="favicon.svg" alt="S-AIRP" class="size-8" />
+    <span class="text-2xl"> S-AIRP </span>
+  </h1>
+</header>
+
+<div class="flex-1 w-full flex">
+  <p-card class="max-w-11/12 w-xs m-auto" i18n-header header="登录您的 S-AIRP 账户">
+    <form [formRoot]="signIn" (input)="failure.set(null)" class="space-y-4">
+      @if (failure(); as message) {
+        <div>
+          <small class="text-red-400">{{ message }}</small>
+        </div>
+      }
+      <div class="flex flex-col">
+        @let emailInvalid = forms.invalid(signIn.email());
+
+        <p-floatlabel variant="on">
+          <input
+            id="signin-email"
+            pInputText
+            fluid
+            autofocus
+            type="email"
+            autocomplete="email"
+            [formField]="signIn.email"
+            [class.p-invalid]="emailInvalid"
+          />
+          <label for="signin-email" i18n="@@email">邮箱</label>
+        </p-floatlabel>
+
+        @if (emailInvalid) {
+          <small class="text-red-400">{{ forms.error(signIn.email()) }}</small>
+        }
+      </div>
+
+      <div class="flex flex-col">
+        @let passwordInvalid = forms.invalid(signIn.password());
+
+        <p-floatlabel variant="on">
+          <p-icon-field>
+            <input
+              id="signin-password"
+              pInputPassword
+              fluid
+              [(mask)]="mask"
+              type="password"
+              autocomplete="current-password"
+              [formField]="signIn.password"
+              [class.p-invalid]="passwordInvalid"
+            />
+            <p-inputicon (click)="mask = !mask" style="cursor: pointer">
+              @if (mask) {
+                <svg data-p-icon="eye"></svg>
+              } @else {
+                <svg data-p-icon="eye-slash"></svg>
+              }
+            </p-inputicon>
+          </p-icon-field>
+
+          <label for="signin-password" i18n="@@password">密码</label>
+        </p-floatlabel>
+
+        @if (passwordInvalid) {
+          <small class="text-red-400">{{ forms.error(signIn.password()) }}</small>
+        }
+      </div>
+
+      <button
+        pButton
+        severity="primary"
+        class="w-full"
+        type="submit"
+        [disabled]="signIn().submitting()"
+        i18n="@@signin"
+      >
+        @if (signIn().submitting()) {
+          <svg data-p-icon="spinner" class="animate-spin" />
+        }
+        登录
+      </button>
+    </form>
+  </p-card>
+</div>
