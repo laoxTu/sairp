@@ -1,7 +1,7 @@
 import { Injectable, InjectionToken } from '@angular/core';
 import { MegaMenuItem } from 'primeng/api';
 
-import { Registerable, Registry } from './registry.ts';
+import { Registerable, Registry } from '../registry.ts';
 
 export interface MenuConfigureContext {
   items: MegaMenuItem[];

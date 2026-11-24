@@ -24,7 +24,9 @@ async function collect(headinfo: Headinfo) {
       const mpath = path.join(apath, 'manifest.json');
       try {
         await fs.access(mpath);
-        const manifest: Manifest = JSON.parse(await fs.readFile(mpath, 'utf-8'));
+        const manifest: Manifest = JSON.parse(
+          await fs.readFile(mpath, 'utf-8'),
+        );
         if (!manifest || manifest.disabled) continue;
         descriptors.push({
           manifest,

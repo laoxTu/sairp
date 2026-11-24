@@ -76,6 +76,7 @@ async function generateProvides(root: string, descriptors: Descriptor[]) {
  * @param descriptors
  */
 export async function generateWeb(root: string, descriptors: Descriptor[]) {
+  await fs.mkdir(path.join(root, 'src/generated/web'), { recursive: true });
   await generateRoutes(root, descriptors);
   await generateProvides(root, descriptors);
 }

@@ -1,0 +1,88 @@
+<p-megamenu
+  [model]="items"
+  class="border-0! bg-white/75! rounded-xl! shadow-lg! backdrop-blur-xl!"
+>
+  <ng-template #start>
+    <sairp-logo />
+  </ng-template>
+  <ng-template #item let-item>
+    <a
+      pButton
+      pRipple
+      variant="text"
+      [href]="item.url"
+      class="menu-button font-semibold"
+    >
+      <i [class]="item.icon"></i>
+      <span>{{ item.label }}</span>
+    </a>
+  </ng-template>
+  <ng-template #end>
+    @if (currentUser) {
+      <p-menu
+        #menu
+        [model]="userItems"
+        [popup]="true"
+        class="flex justify-center"
+        styleClass="w-full md:w-60"
+      >
+        <ng-template #start>
+          <button pRipple class="sign-menu-item">
+            <p-avatar shape="circle" class="mr-2" [label]="avatarLabel()" />
+            <span class="inline-flex flex-col items-start">
+              <span class="text-sm font-bold">{{
+                currentUser.name ?? 'Anonymous'
+              }}</span>
+              <span class="text-xs">{{ currentUser.email }}</span>
+            </span>
+          </button>
+        </ng-template>
+        <ng-template #submenuheader let-item>
+          <span class="text-primary font-bold text-sm">{{ item.label }}</span>
+        </ng-template>
+        <ng-template #item let-item>
+          <a
+            pRipple
+            tabindex="-1"
+            class="p-menu-item-link flex items-center px-2.5 py-1.5 cursor-pointer"
+            [class]="item.linkClass"
+          >
+            <span [class]="item.icon"></span>
+            <span class="ms-2 text-sm">{{ item.label }}</span>
+            @if (item.badge) {
+              <p-badge class="ms-auto" [value]="item.badge" />
+            }
+            @if (item.shortcut) {
+              <span
+                class="ms-auto border border-surface rounded-sm bg-emphasis text-muted-color text-xs px-1 py-0.5"
+                >{{ item.shortcut }}</span
+              >
+            }
+          </a>
+        </ng-template>
+        <ng-template #end>
+          <button
+            pRipple
+            class="sign-menu-item font-medium"
+            (click)="signout()"
+            i18n="@@signout"
+          >
+            登出
+          </button>
+        </ng-template>
+      </p-menu>
+      <p-avatar
+        pButton
+        rounded
+        variant="text"
+        shape="circle"
+        size="large"
+        [label]="avatarLabel()"
+        (click)="menu.toggle($event)"
+      />
+    } @else {
+      <a pRipple class="sign-button font-semibold" href="/signin">登录</a>
+      <a pRipple class="sign-button font-semibold" href="/signup">注册</a>
+    }
+  </ng-template>
+</p-megamenu>

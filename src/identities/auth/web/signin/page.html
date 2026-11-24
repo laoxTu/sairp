@@ -1,12 +1,13 @@
 <header class="flex p-4">
-  <h1 class="flex items-center gap-2">
-    <img src="favicon.svg" alt="S-AIRP" class="size-8" />
-    <span class="text-2xl"> S-AIRP </span>
-  </h1>
+  <sairp-logo />
 </header>
 
 <div class="flex-1 w-full flex">
-  <p-card class="max-w-11/12 w-xs m-auto" i18n-header header="登录您的 S-AIRP 账户">
+  <p-card
+    class="max-w-11/12 w-xs m-auto"
+    i18n-header
+    header="登录您的 S-AIRP 账户"
+  >
     <form [formRoot]="signIn" (input)="failure.set(null)" class="space-y-4">
       @if (failure(); as message) {
         <div>
@@ -63,7 +64,9 @@
         </p-floatlabel>
 
         @if (passwordInvalid) {
-          <small class="text-red-400">{{ forms.error(signIn.password()) }}</small>
+          <small class="text-red-400">{{
+            forms.error(signIn.password())
+          }}</small>
         }
       </div>
 

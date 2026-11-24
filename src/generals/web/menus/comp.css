@@ -1,0 +1,28 @@
+.menu-button {
+  display: flex;
+  align-items: center;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  text-transform: uppercase;
+}
+
+.sign-button {
+  display: flex;
+  align-items: center;
+  padding: calc(var(--spacing) * 2);
+  font-size: smaller;
+  text-transform: uppercase;
+}
+
+.sign-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: start;
+  cursor: pointer;
+  font-size: smaller;
+  padding: calc(var(--spacing) * 1.5);
+  padding-left: calc(var(--spacing) * 3.5);
+}
+
+.sign-menu-item:hover {
+  background-color: var(--bg-surface-100);
+}

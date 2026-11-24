@@ -1,8 +1,13 @@
-import { inject } from '@angular/core';
+import { ChangeDetectorRef, inject } from '@angular/core';
 import { MessageService } from 'primeng/api';
 
 export abstract class ComponentBase {
   protected readonly toast = inject(MessageService);
+  protected readonly cdr = inject(ChangeDetectorRef);
+
+  protected refresh() {
+    this.cdr.markForCheck();
+  }
 
   protected handle(err: unknown) {
     let detail: string | undefined;

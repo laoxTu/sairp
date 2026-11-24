@@ -220,6 +220,9 @@ importers:
       pg:
         specifier: ^8.23.1
         version: 8.23.1
+      primeicons:
+        specifier: ^8.0.2
+        version: 8.0.2
       primeng:
         specifier: ^22.1.5
         version: 22.1.5(6066e5b2af8c171ca9aecfb7f4fd008c)
@@ -3651,6 +3654,9 @@ packages:
     resolution: {integrity: sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==}
     engines: {node: '>=14'}
     hasBin: true
+
+  primeicons@8.0.2:
+    resolution: {integrity: sha512-o3UQey3nXMEQRAudVYZZWswz6mmnWpPnksYb7wIu4rEEVfdS3pLnxnmSJx5gKBRMer1MxnhJZG5QRDxVVJFNkA==}
 
   primeng@22.1.5:
     resolution: {integrity: sha512-Ku4ErzAmSOep7QSLa3iByHJIisTMtLB+Ec25tp2hrJvj0FZjyg9gddLZ8hN5q9sOG3qw1U3ZqUehAdLlRC3PRg==}
@@ -7149,6 +7155,8 @@ snapshots:
       semver: 7.8.6
 
   prettier@3.10.1: {}
+
+  primeicons@8.0.2: {}
 
   primeng@22.1.5(6066e5b2af8c171ca9aecfb7f4fd008c):
     dependencies:

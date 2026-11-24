@@ -1,8 +1,8 @@
 import {
+  Provider as AngularProvider,
   EnvironmentProviders,
   inject,
   InjectionToken,
-  makeEnvironmentProviders,
   Type,
 } from '@angular/core';
 
@@ -14,17 +14,17 @@ export interface Registerable {
   readonly dependencies?: readonly string[];
 }
 
+export type Provider = EnvironmentProviders | AngularProvider;
+
 export function register<T extends Registerable>(
   token: InjectionToken<T[]>,
   registrar: Type<T>,
-): EnvironmentProviders {
-  return makeEnvironmentProviders([
-    {
-      provide: token,
-      useClass: registrar,
-      multi: true,
-    },
-  ]);
+): Provider {
+  return {
+    provide: token,
+    useClass: registrar,
+    multi: true,
+  };
 }
 
 export abstract class Registry<T extends Registerable> {

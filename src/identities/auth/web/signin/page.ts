@@ -1,6 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
+import {
+  email,
+  form,
+  FormField,
+  FormRoot,
+  required,
+} from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Eye, EyeSlash, Spinner } from '@primeicons/angular';
 import { ButtonModule } from 'primeng/button';
@@ -11,12 +17,19 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputPasswordModule } from 'primeng/inputpassword';
 import { InputTextModule } from 'primeng/inputtext';
 
+import { LogoComponent } from '@/generals/web/index.js';
 import { FormsService } from '@web/components/index.js';
 
 import type { SignInDto } from '../../dto.ts';
 import { AuthService } from '../auth.service.ts';
 
-export const core = [FormField, FormRoot, InputTextModule, FloatLabelModule, ButtonModule];
+export const core = [
+  FormField,
+  FormRoot,
+  InputTextModule,
+  FloatLabelModule,
+  ButtonModule,
+];
 
 @Component({
   imports: [
@@ -29,14 +42,12 @@ export const core = [FormField, FormRoot, InputTextModule, FloatLabelModule, But
     CardModule,
     FloatLabelModule,
     ButtonModule,
+    LogoComponent,
     Eye,
     EyeSlash,
     Spinner,
   ],
   selector: 'app',
-  host: {
-    class: 'min-h-dvh w-full flex flex-col',
-  },
   templateUrl: './page.html',
 })
 export class SignInPage {

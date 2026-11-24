@@ -1,6 +1,26 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
-
+@import 'primeicons/primeicons.css';
 /* Feature pages live in ../src, outside this file's own directory. */
 @source '../src';
+
+app {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: repeating-linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #eae2ed 20%,
+    #f9f7f4 40%,
+    #ede0c8 65%,
+    #ffffff 100%
+  );
+}
+
+#p-license-host {
+  display: none !important;
+}

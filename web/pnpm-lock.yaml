@@ -190,6 +190,9 @@ importers:
       '@primeuix/themes':
         specifier: ^3.1.1
         version: 3.1.1
+      primeicons:
+        specifier: ^8.0.2
+        version: 8.0.2
       primeng:
         specifier: ^22.1.5
         version: 22.1.5(6066e5b2af8c171ca9aecfb7f4fd008c)
@@ -2236,6 +2239,9 @@ packages:
   postcss@8.5.33:
     resolution: {integrity: sha512-RVHEU9/Pp1Fnjr/MpAJsZoADukCKhfIi15OunEYiGktIkYLkPVvC1sioWolGDS7XByMTx9m/IGbro0Js13zhnQ==}
     engines: {node: ^10 || ^12 || >=14}
+
+  primeicons@8.0.2:
+    resolution: {integrity: sha512-o3UQey3nXMEQRAudVYZZWswz6mmnWpPnksYb7wIu4rEEVfdS3pLnxnmSJx5gKBRMer1MxnhJZG5QRDxVVJFNkA==}
 
   primeng@22.1.5:
     resolution: {integrity: sha512-Ku4ErzAmSOep7QSLa3iByHJIisTMtLB+Ec25tp2hrJvj0FZjyg9gddLZ8hN5q9sOG3qw1U3ZqUehAdLlRC3PRg==}
@@ -4405,6 +4411,8 @@ snapshots:
       nanoid: 3.3.20
       picocolors: 1.1.1
       source-map-js: 1.2.4
+
+  primeicons@8.0.2: {}
 
   primeng@22.1.5(6066e5b2af8c171ca9aecfb7f4fd008c):
     dependencies:

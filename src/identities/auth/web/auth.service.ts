@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 
 import { UserDto } from '@/identities/users/dto.js';
@@ -17,7 +18,15 @@ export class AuthService {
   async currentUser() {
     // 刚进入页面，通过session查询是否登录
     if (this._currentUser === undefined) {
-      this._currentUser = await this.auth.me();
+      try {
+        this._currentUser = await this.auth.me();
+      } catch (error) {
+        if (error instanceof HttpErrorResponse && error.status === 401) {
+          return null;
+        }
+
+        throw error;
+      }
     }
     return this._currentUser;
   }

@@ -98,6 +98,7 @@ async function generateModules(root: string, descriptors: Descriptor[]) {
  * @param descriptors
  */
 export async function generateApi(root: string, descriptors: Descriptor[]) {
+  await fs.mkdir(path.join(root, 'src/generated/api'), { recursive: true });
   await generateSchemas(root, descriptors);
   await generateRelation(root, descriptors);
   await generateModules(root, descriptors);

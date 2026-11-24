@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 
+import { MeController } from './me.controller.ts';
 import { UsersRepository } from './repository.js';
 
 @Module({
-  controllers: [],
+  controllers: [MeController],
   providers: [UsersRepository],
   exports: [UsersRepository],
 })
