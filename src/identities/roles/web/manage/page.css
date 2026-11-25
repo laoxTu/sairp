@@ -1,0 +1,19 @@
+.role-item {
+  padding: calc(var(--spacing) * 2);
+  font-size: var(--text-sm);
+  line-height: var(--tw-leading, var(--text-sm--line-height));
+  --tw-font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-medium);
+  border-radius: 0.25rem;
+  cursor: pointer;
+  transition: 50ms;
+}
+
+.role-item:hover {
+  background-color: var(--color-gray-100);
+}
+
+.role-item.active {
+  background-color: var(--color-slate-900);
+  color: var(--color-slate-50);
+}

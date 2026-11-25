@@ -10,6 +10,7 @@
     "build": "nest build",
     "db:generate": "npx drizzle-kit generate",
     "db:migrate": "npx drizzle-kit migrate",
+    "db:seed": "nest build && node dist/api/seed.js",
     "deploy": "nest deploy",
     "start": "nest start",
     "start:debug": "nest start --debug --watch",
@@ -23,6 +24,7 @@
   },
   "dependencies": {
     "@nestjs/authentication": "^0.1.6",
+    "@nestjs/authorization": "^0.1.4",
     "@nestjs/common": "^12.5.1",
     "@nestjs/core": "^12.5.1",
     "@nestjs/mail": "^0.0.2",
@@ -30,6 +32,7 @@
     "@nestjs/throttler": "^6.8.0",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^1.0.0-rc.5",
+    "lru-cache": "^11.5.3",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",

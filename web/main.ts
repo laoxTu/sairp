@@ -5,14 +5,14 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import zh from '@angular/common/locales/zh';
 import { Component, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, RouterOutlet } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
 import { ToastModule } from 'primeng/toast';
 
 import { provideModules } from '@/generated/web/provides';
-import routes from '@/generated/web/routes.js';
 
+import { provideRouter } from './routes';
 import { theme } from './theme';
 
 registerLocaleData(zh);
@@ -28,7 +28,7 @@ export class App {}
 bootstrapApplication(App, {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(),
     provideHttpClient(
       withInterceptors([
         (req, next) => {

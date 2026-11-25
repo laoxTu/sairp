@@ -1,17 +1,35 @@
 import { Injectable } from '@angular/core';
 
-import { MenuConfigureContext, MenuContributor } from './menus/provider.ts';
+import {
+  ConsoleMenuConfigureContext,
+  ConsoleMenuContributor,
+  MainMenuConfigureContext,
+  MainMenuContributor,
+} from './index.ts';
 
 @Injectable({ providedIn: 'root' })
-export class GeneralMenuContributor implements MenuContributor {
+export class GeneralMenuContributor implements MainMenuContributor {
   key = 'general';
   sequence = -1;
 
-  configure(context: MenuConfigureContext): void | Promise<void> {
+  configure(context: MainMenuConfigureContext): void | Promise<void> {
     context.items.push({
       label: $localize`主页`,
       icon: 'pi pi-home',
       url: '/',
+    });
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class GeneralConsoleMenuContributor implements ConsoleMenuContributor {
+  key = 'general';
+
+  configure(context: ConsoleMenuConfigureContext): void | Promise<void> {
+    context.items.push({
+      label: $localize`仪表盘`,
+      icon: 'pi pi-gauge',
+      url: '/console',
     });
   }
 }

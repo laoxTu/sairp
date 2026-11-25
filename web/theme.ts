@@ -1,5 +1,5 @@
 import { definePreset } from '@primeuix/themes';
-import Theme from '@primeuix/themes/nora';
+import Theme from '@primeuix/themes/aura';
 
 export const theme = definePreset(Theme, {
   semantic: {
@@ -83,6 +83,20 @@ export const theme = definePreset(Theme, {
           900: '#19101F',
           950: '#130A19',
         },
+        // surface: {
+        //   0: '#FFFFFF',
+        //   50: '#F4EDF5',
+        //   100: '#E5D6E9',
+        //   200: '#C9ADD3',
+        //   300: '#A77EB8',
+        //   400: '#87569C',
+        //   500: '#6B3D80',
+        //   600: '#422251',
+        //   700: '#31193D',
+        //   800: '#211128',
+        //   900: '#19101F',
+        //   950: '#130A19',
+        // },
       },
     },
   },

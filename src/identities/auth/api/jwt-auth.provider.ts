@@ -5,11 +5,11 @@ import {
 } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 
-import type { User } from '@/identities/users/api/index.js';
+import type { UserToken } from '@/identities/users/api/index.js';
 import { UsersRepository } from '@/identities/users/api/index.js';
 
 @Injectable()
-export class JwtAuth extends JwtBearerProvider<User> {
+export class JwtAuth extends JwtBearerProvider<UserToken> {
   constructor(
     private readonly usersRepository: UsersRepository,
     registry: AuthenticationRegistry,
@@ -22,7 +22,11 @@ export class JwtAuth extends JwtBearerProvider<User> {
 
   // Called after the signature and claims checked out.
   // Returning null (the user was deleted) rejects the token.
-  validate({ sub }: JwtClaims) {
-    return sub ? this.usersRepository.findById(sub) : null;
+  async validate({ sub }: JwtClaims) {
+    if (sub) {
+      const user = await this.usersRepository.findById(sub);
+      if (user && !user.lock) return user;
+    }
+    return null;
   }
 }

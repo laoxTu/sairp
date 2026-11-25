@@ -3,6 +3,7 @@ import {
   EmailVerificationService,
   Public,
 } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
 import {
   BadRequestException,
   Body,
@@ -12,9 +13,10 @@ import {
   Post,
 } from '@nestjs/common';
 
-import type { User } from '@/identities/users/api/index.js';
+import type { UserToken } from '@/identities/users/api/index.js';
 
 @Controller('auth/email')
+@Can.Anyone()
 export class EmailVerificationController {
   constructor(
     private readonly emailVerificationService: EmailVerificationService,
@@ -35,7 +37,7 @@ export class EmailVerificationController {
   // "Send the link again", to the signed-in customer's current address.
   @Post('verification')
   @HttpCode(202)
-  async resend(@CurrentUser() user: User) {
+  async resend(@CurrentUser() user: UserToken) {
     if (user.verified) {
       throw new ConflictException('Email address already verified');
     }

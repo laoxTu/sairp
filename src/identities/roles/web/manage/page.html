@@ -1,0 +1,37 @@
+<div class="mx-auto flex flex-col w-full max-w-360 gap-8 py-3 px-6">
+  <div class="flex justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-zinc-900" i18n>角色与权限</h1>
+      <p class="mt-2 max-w-xl text-sm leading-6 text-zinc-500" i18n>
+        创建角色以及配置角色的权限。
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button pButton i18n-label icon="pi pi-plus">新建角色</button>
+    </div>
+  </div>
+  <div class="flex gap-6">
+    <p-scroller
+      [items]="roles.items"
+      [loading]="roles.loading"
+      [itemSize]="50"
+      [showLoader]="true"
+      [lazy]="true"
+      (onLazyLoad)="roles.lazy($event)"
+      class="border rounded border-gray-200 bg-white/75 p-1"
+      [style]="{ width: '200px', height: '400px' }"
+    >
+      <ng-template #item let-item let-options="options">
+        <div
+          class="role-item flex cursor-pointer"
+          [class.active]="selectedRole === item.id"
+          (click)="selectedRole = item.id"
+        >
+          {{ item.name }} - {{ item.code }}
+        </div>
+      </ng-template>
+    </p-scroller>
+    <div class="flex-1 border rounded border-gray-200 bg-white/75 p-1"></div>
+  </div>
+</div>

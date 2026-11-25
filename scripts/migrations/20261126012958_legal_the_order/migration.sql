@@ -49,10 +49,10 @@ CREATE TABLE "publish_ref" (
 	CONSTRAINT "pk_publish_ref" PRIMARY KEY("sid","tid")
 );
 --> statement-breakpoint
-CREATE TABLE "permission" (
+CREATE TABLE "grant" (
 	"code" text,
 	"rid" uuid,
-	"forbid" boolean DEFAULT false NOT NULL,
+	"active" boolean DEFAULT true NOT NULL,
 	CONSTRAINT "pk_permission" PRIMARY KEY("rid","code")
 );
 --> statement-breakpoint
@@ -96,6 +96,7 @@ CREATE TABLE "user" (
 	"email" text NOT NULL CONSTRAINT "idx_user" UNIQUE,
 	"verified" boolean DEFAULT false NOT NULL,
 	"name" text,
+	"avatar" text,
 	"hash" text,
 	"desc" jsonb DEFAULT '{}' NOT NULL,
 	"lock" boolean DEFAULT false NOT NULL,
@@ -126,6 +127,6 @@ ALTER TABLE "preset_ref" ADD CONSTRAINT "fk_preset_ref_target" FOREIGN KEY ("tid
 ALTER TABLE "publish_item" ADD CONSTRAINT "fk_publish_item" FOREIGN KEY ("pid") REFERENCES "publish"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "publish_ref" ADD CONSTRAINT "fk_publish_ref_source" FOREIGN KEY ("sid") REFERENCES "publish"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "publish_ref" ADD CONSTRAINT "fk_publish_ref_target" FOREIGN KEY ("tid") REFERENCES "publish"("id") ON DELETE RESTRICT;--> statement-breakpoint
-ALTER TABLE "permission" ADD CONSTRAINT "fk_permission_role" FOREIGN KEY ("rid") REFERENCES "role"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "grant" ADD CONSTRAINT "fk_permission_role" FOREIGN KEY ("rid") REFERENCES "role"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "user_role" ADD CONSTRAINT "fk_role_user" FOREIGN KEY ("uid") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "user_role" ADD CONSTRAINT "fk_user_role" FOREIGN KEY ("rid") REFERENCES "role"("id") ON DELETE CASCADE;

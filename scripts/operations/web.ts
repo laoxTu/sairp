@@ -22,18 +22,19 @@ async function generateRoutes(root: string, descriptors: Descriptor[]) {
     try {
       await fs.access(filename);
       exports.push({
-        name: `...${id}`,
+        name: `  ${id}(context);`,
         import: `import ${id} from '${headinfo.alias}/${relative}/web/routes.js';`,
       });
     } catch {}
   }
 
-  // 服务端注册
   await fs.writeFile(
     path.join(root, 'src/generated/web/routes.ts'),
-    `import { Routes } from '@angular/router';\n\n` +
-      `${exports.map((u) => u.import).join('\n')}\n\n` +
-      `export default [${exports.map((u) => u.name).join(', ')}] as Routes;`,
+    `import { RouteConfigureContext } from '@/generals/web/index.js';\n\n` +
+      `${exports.map((u) => u.import).join('\n')}\n` +
+      `export default function (context: RouteConfigureContext) {\n${exports
+        .map((u) => u.name)
+        .join('\n')}\n}`,
   );
 }
 
@@ -61,7 +62,6 @@ async function generateProvides(root: string, descriptors: Descriptor[]) {
     } catch {}
   }
 
-  // 服务端注册
   await fs.writeFile(
     path.join(root, 'src/generated/web/provides.ts'),
     `import { makeEnvironmentProviders } from '@angular/core';\n\n` +

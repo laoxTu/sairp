@@ -1,8 +1,11 @@
-import { z } from 'zod';
+export interface UserDtoBase {
+  email: string;
+  name: string | null;
+  avatar: string | null;
+}
 
-export const userSchema = z.object({
-  email: z.email(),
-  name: z.string().nullable(),
-});
+export interface UserListDto extends UserDtoBase {}
 
-export type UserDto = z.infer<typeof userSchema>;
+export interface UserTokenDto extends UserDtoBase {
+  grantedList: string[];
+}

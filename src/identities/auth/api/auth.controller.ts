@@ -12,8 +12,9 @@ import {
 } from '@nestjs/common';
 import { hours, minutes, SkipThrottle, Throttle } from '@nestjs/throttler';
 
-import type { UserDto } from '@/identities/users/dto.js';
+import type { UserTokenDto } from '@/identities/users/dto.js';
 
+import { errors } from '../constants.ts';
 import type { SignInDto, SignInResult, SignUpDto } from '../dto.ts';
 import { signInSchema, signUpSchema } from '../dto.ts';
 
@@ -42,7 +43,10 @@ export class AuthController {
       body.password,
     );
     if (!user) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException(errors.invalidAccount);
+    }
+    if (user.lock) {
+      throw new UnauthorizedException(errors.lockedAccount);
     }
     const { session } = await this.signInService.signIn(user.id, {
       method: 'password',
@@ -55,7 +59,7 @@ export class AuthController {
   @Post('sign-up')
   async signUp(
     @Body({ schema: signUpSchema }) body: SignUpDto,
-  ): Promise<UserDto> {
+  ): Promise<UserTokenDto> {
     const user = await this.credentialsService.register(
       body.email,
       body.password,
@@ -63,6 +67,7 @@ export class AuthController {
     await this.signInService.signIn(user.id, { method: 'password' });
     // The link in this email proves the customer owns the address.
     await this.emailVerificationService.send(user);
-    return user;
+
+    return { ...user, grantedList: [] };
   }
 }

@@ -6,6 +6,7 @@ import {
   SessionService,
   SignInService,
 } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
 import {
   Controller,
   Delete,
@@ -18,6 +19,7 @@ import {
 } from '@nestjs/common';
 
 @Controller('auth')
+@Can.Anyone()
 export class SessionsController {
   constructor(
     private readonly sessionService: SessionService,

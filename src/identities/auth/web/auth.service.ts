@@ -1,32 +1,46 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 
-import { UserDto } from '@/identities/users/dto.js';
+import { UserDtoBase } from '@/identities/users/dto.js';
 
 import { SignInDto } from '../dto.ts';
 
 import { AuthApi } from './auth.api.ts';
 import { SessionApi } from './session.api.ts';
 
+export interface UserConfig extends UserDtoBase {
+  grants: ReadonlySet<string>;
+}
+
 @Service()
 export class AuthService {
   readonly auth = inject(AuthApi);
   readonly session = inject(SessionApi);
 
-  private _currentUser?: UserDto | null;
+  private _currentUser?: Promise<UserConfig | null>;
 
-  async currentUser() {
+  currentUser() {
     // 刚进入页面，通过session查询是否登录
-    if (this._currentUser === undefined) {
-      try {
-        this._currentUser = await this.auth.me();
-      } catch (error) {
-        if (error instanceof HttpErrorResponse && error.status === 401) {
+    if (!this._currentUser) {
+      this._currentUser = (async () => {
+        try {
+          const result = await this.auth.me();
+          if (result) {
+            const { grantedList, ...user } = result;
+            return {
+              ...user,
+              grants: new Set(grantedList),
+            };
+          }
           return null;
-        }
+        } catch (error) {
+          if (error instanceof HttpErrorResponse && error.status === 401) {
+            return null;
+          }
 
-        throw error;
-      }
+          throw error;
+        }
+      })();
     }
     return this._currentUser;
   }
@@ -40,6 +54,6 @@ export class AuthService {
 
   async signOut() {
     await this.session.signOut();
-    this._currentUser = null;
+    this._currentUser = Promise.resolve(null);
   }
 }

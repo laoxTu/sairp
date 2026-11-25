@@ -1,7 +1,7 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import { ConflictException, Injectable } from '@nestjs/common';
 
-import type { User } from '@/identities/users/api/index.js';
+import type { UserToken } from '@/identities/users/api/index.js';
 import { UsersRepository } from '@/identities/users/api/index.js';
 
 @Injectable()
@@ -11,7 +11,7 @@ export class CredentialsService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
-  async register(email: string, password: string): Promise<User> {
+  async register(email: string, password: string): Promise<UserToken> {
     if (await this.usersRepository.findByEmail(email)) {
       throw new ConflictException('Email already registered');
     }
@@ -23,7 +23,7 @@ export class CredentialsService {
   }
 
   /** The user, or `null` when the email or the password is wrong. */
-  async verify(email: string, password: string): Promise<User | null> {
+  async verify(email: string, password: string): Promise<UserToken | null> {
     const found = await this.usersRepository.findCredentials(email);
     // With no account (or no password), verify() checks a dummy hash, so the
     // response time does not reveal which emails are registered.

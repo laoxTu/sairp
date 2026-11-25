@@ -27,12 +27,13 @@ export const user = pgTable(
     verified: boolean().notNull().default(false),
     // 用户显示名称，若没有起名，则使用邮箱
     name: text(),
+    avatar: text(),
     // 用户密码
     hash: text(),
     // 描述信息，电话号码，身份等
     desc: jsonb().notNull().default({}),
     lock: boolean().notNull().default(false),
-    // 验证标记，用于校验jwt token是否失效
+    // 验证标记，用于校验jwt token是否失效，目前未使用
     stamp: text(),
     ...sCreate,
     ...sUpdate,
@@ -53,7 +54,7 @@ export const role = pgTable(
     code: text().notNull().unique('idx_role'),
     // 角色显示名称
     name: text().notNull(),
-    // 描述信息，电话号码，身份等
+    // 描述信息
     desc: jsonb().notNull(),
     ...sCreate,
     ...sUpdate,
@@ -85,8 +86,8 @@ export const userRole = pgTable(
 );
 
 // 一个简单的权限控制，没有多应用，所以只有赋权
-export const permission = pgTable(
-  'permission',
+export const grant = pgTable(
+  'grant',
   {
     // 赋权代码，直接查
     code: text().notNull(),
@@ -98,7 +99,7 @@ export const permission = pgTable(
         onDelete: 'cascade',
       }),
     // 权限关系，可能涉及小黑屋之类的，所以加个禁用
-    forbid: boolean().notNull().default(false),
+    active: boolean().notNull().default(true),
   },
   (t) => [primaryKey({ name: 'pk_permission', columns: [t.rid, t.code] })],
 );

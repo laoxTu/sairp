@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 
 import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthorizationModule } from '@nestjs/authorization';
 import { Module } from '@nestjs/common';
 import {
   FileTemplateEngine,
@@ -13,6 +14,10 @@ import { minutes, normalizeIp, ThrottlerModule } from '@nestjs/throttler';
 import { accountEmail } from '@/identities/auth/api/account-email.js';
 import { AuthModule } from '@/identities/auth/api/index.js';
 import { UsersModule } from '@/identities/users/api/index.js';
+
+import { RolesModule } from '../roles/api/module.ts';
+
+import { GrantPolicy } from './policy.ts';
 
 @Module({
   imports: [
@@ -49,8 +54,8 @@ import { UsersModule } from '@/identities/users/api/index.js';
         // Stored with every new session, whichever way the customer signed in.
         metadata: (request) => ({ userAgent: request.headers['user-agent'] }),
       },
-      emailVerification: { url: `${process.env.APP_URL}/verify-email` },
-      passwordReset: { url: `${process.env.APP_URL}/reset-password` },
+      emailVerification: { url: `${process.env.APP_URL}/api/verify-email` },
+      passwordReset: { url: `${process.env.APP_URL}/api/reset-password` },
       accessToken: {
         key: process.env.JWT_SECRET!,
         issuer: 'https://api.example.com',
@@ -58,8 +63,12 @@ import { UsersModule } from '@/identities/users/api/index.js';
         ttl: '15m',
       },
     }),
+    AuthorizationModule.forRoot(),
+    RolesModule,
     UsersModule,
     AuthModule,
   ],
+  providers: [GrantPolicy],
+  exports: [GrantPolicy],
 })
 export class IdentityModule {}

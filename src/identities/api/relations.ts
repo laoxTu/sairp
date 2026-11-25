@@ -14,11 +14,11 @@ export default defineRelations(schemas, (r) => ({
       from: r.role.id.through(r.userRole.rid),
       to: r.user.id.through(r.userRole.uid),
     }),
-    permissions: r.many.permission(),
+    grants: r.many.grant(),
   },
-  permission: {
+  grant: {
     role: r.one.role({
-      from: r.permission.rid,
+      from: r.grant.rid,
       to: r.role.id,
     }),
   },

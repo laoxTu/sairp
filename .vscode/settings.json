@@ -2,6 +2,8 @@
   "editor.codeActionsOnSave": {
     "source.organizeImports": "explicit"
   },
+  "editor.colorDecorators": true,
+  "editor.defaultColorDecorators": "always",
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true
 }

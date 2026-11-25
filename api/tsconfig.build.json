@@ -7,5 +7,5 @@
     "../**/*spec.ts"
   ],
   "extends": "./tsconfig.json",
-  "include": ["../src/**/api", "./main.ts"]
+  "include": ["../src/**/api", "./main.ts", "./seed.ts"]
 }

@@ -24,3 +24,8 @@ app {
 #p-license-host {
   display: none !important;
 }
+
+.error-tip {
+  color: var(--color-red-400);
+  padding: 2px 0;
+}

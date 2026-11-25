@@ -2,7 +2,7 @@
   "type": "base",
   "version": "9",
   "dialect": "postgres",
-  "id": "dc81f703-49e0-4870-abc0-c0d32e171785",
+  "id": "f6039dfe-13e2-4222-a10c-6ea3c13dd8e2",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -127,14 +127,14 @@
       "statementTarget": [
         "table",
         "public",
-        "permission"
+        "grant"
       ],
       "writes": [
-        "s|tbl|public.permission",
-        "n|tbl|public.permission",
-        "e|tbl|public.permission",
-        "n|rel|public.permission",
-        "n|type|public.permission",
+        "s|tbl|public.grant",
+        "n|tbl|public.grant",
+        "e|tbl|public.grant",
+        "n|rel|public.grant",
+        "n|type|public.grant",
         "n|rel|public.pk_permission"
       ],
       "reads": [
@@ -502,20 +502,20 @@
       "statementTarget": [
         "table",
         "public",
-        "permission"
+        "grant"
       ],
       "writes": [
-        "s|fk|public.permission.fk_permission_role",
-        "n|fk|public.permission.fk_permission_role",
-        "e|fk|public.permission.fk_permission_role",
-        "n|con|public.permission.fk_permission_role"
+        "s|fk|public.grant.fk_permission_role",
+        "n|fk|public.grant.fk_permission_role",
+        "e|fk|public.grant.fk_permission_role",
+        "n|con|public.grant.fk_permission_role"
       ],
       "reads": [
-        "n|tbl|public.permission",
+        "n|tbl|public.grant",
         "n|sch|public",
         "n|tbl|public.role",
         "n|sch|public",
-        "n|col|public.permission.rid",
+        "n|col|public.grant.rid",
         "n|col|public.role.id",
         "e|uniqueness|public.role.id"
       ]
@@ -606,7 +606,7 @@
     },
     {
       "schema": "public",
-      "name": "permission",
+      "name": "grant",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -1019,7 +1019,7 @@
     },
     {
       "schema": "public",
-      "table": "permission",
+      "table": "grant",
       "name": "code",
       "type": "text",
       "typeSchema": null,
@@ -1032,7 +1032,7 @@
     },
     {
       "schema": "public",
-      "table": "permission",
+      "table": "grant",
       "name": "rid",
       "type": "uuid",
       "typeSchema": null,
@@ -1045,13 +1045,13 @@
     },
     {
       "schema": "public",
-      "table": "permission",
-      "name": "forbid",
+      "table": "grant",
+      "name": "active",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
-      "default": "false",
+      "default": "true",
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -1437,6 +1437,19 @@
       "schema": "public",
       "table": "user",
       "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "user",
+      "name": "avatar",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1839,7 +1852,7 @@
     },
     {
       "schema": "public",
-      "table": "permission",
+      "table": "grant",
       "name": "fk_permission_role",
       "nameExplicit": true,
       "columns": [
@@ -1934,7 +1947,7 @@
     },
     {
       "schema": "public",
-      "table": "permission",
+      "table": "grant",
       "name": "pk_permission",
       "columns": [
         "rid",

@@ -6,7 +6,7 @@ import {
   Type,
 } from '@angular/core';
 
-import { graph } from '../utils.ts';
+import { graph } from '../index.ts';
 
 export interface Registerable {
   readonly key: string;

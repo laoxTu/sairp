@@ -1,9 +1,9 @@
-import type { User } from '@/identities/users/api/models.js';
+import type { UserToken } from '@/identities/users/api/models.js';
 
 declare module '@nestjs/authentication' {
   interface AuthenticationTypes {
     // ...
-    user: User;
-    sessionExtra: { user: User };
+    user: UserToken;
+    sessionExtra: { user: UserToken };
   }
 }

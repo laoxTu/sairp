@@ -1,0 +1,92 @@
+<p-card
+  class="max-w-11/12 w-xs m-auto bg-white/75!"
+  i18n-header
+  header="注册您的 S-AIRP 账户"
+>
+  <form [formRoot]="signUp" (input)="failure.set(null)" class="space-y-4">
+    @if (failure(); as message) {
+      <div>
+        <small class="text-red-400">{{ message }}</small>
+      </div>
+    }
+    <div class="flex flex-col">
+      @let emailInvalid = forms.invalid(signUp.email());
+
+      <p-floatlabel variant="on">
+        <input
+          id="signup-email"
+          pInputText
+          fluid
+          autofocus
+          type="email"
+          autocomplete="email"
+          [formField]="signUp.email"
+          [class.p-invalid]="emailInvalid"
+        />
+        <label for="signup-email" i18n="@@email">邮箱</label>
+      </p-floatlabel>
+
+      <small [class.hidden]="!emailInvalid" class="error-tip">{{
+        forms.error(signUp.email())
+      }}</small>
+    </div>
+
+    <div class="flex flex-col">
+      @let passwordInvalid = forms.invalid(signUp.password());
+
+      <p-floatlabel variant="on">
+        <p-icon-field>
+          <input
+            id="signup-password"
+            pInputPassword
+            fluid
+            [(mask)]="mask"
+            type="password"
+            autocomplete="current-password"
+            [formField]="signUp.password"
+            [class.p-invalid]="passwordInvalid"
+          />
+          <p-inputicon (click)="mask = !mask" style="cursor: pointer">
+            @if (mask) {
+              <svg data-p-icon="eye"></svg>
+            } @else {
+              <svg data-p-icon="eye-slash"></svg>
+            }
+          </p-inputicon>
+        </p-icon-field>
+        <label for="signup-password" i18n="@@password">密码</label>
+      </p-floatlabel>
+      <div class="flex py-1 gap-2" [class.hidden]="!strengthInfo">
+        <p-progressbar
+          class="m-auto flex-1"
+          [value]="strengthInfo?.percent"
+          [showValue]="false"
+          [style]="{ height: '6px' }"
+          [color]="strengthInfo?.color"
+        />
+        <p-tag
+          [severity]="strengthInfo?.severity"
+          [value]="strengthInfo?.label"
+        />
+      </div>
+
+      <small [class.hidden]="!passwordInvalid" class="error-tip">{{
+        forms.error(signUp.password())
+      }}</small>
+    </div>
+
+    <button
+      pButton
+      severity="primary"
+      class="w-full"
+      type="submit"
+      [disabled]="signUp().submitting()"
+      i18n="@@signup"
+    >
+      @if (signUp().submitting()) {
+        <svg data-p-icon="spinner" class="animate-spin" />
+      }
+      注册
+    </button>
+  </form>
+</p-card>

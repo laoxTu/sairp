@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type { UserDto } from '@/identities/users/dto.js';
+import type { UserTokenDto } from '@/identities/users/dto.js';
 
 import { SignInDto, SignInResult, SignUpDto } from '../dto.ts';
 
@@ -16,11 +16,13 @@ export class AuthApi {
     );
   }
 
-  signOn(dto: SignUpDto) {
-    return firstValueFrom(this.http.post<UserDto>('/api/auth/sign-up', dto));
+  signUp(dto: SignUpDto) {
+    return firstValueFrom(
+      this.http.post<UserTokenDto>('/api/auth/sign-up', dto),
+    );
   }
 
   me() {
-    return firstValueFrom(this.http.get<UserDto | null>('/api/auth/me'));
+    return firstValueFrom(this.http.get<UserTokenDto | null>('/api/auth/me'));
   }
 }

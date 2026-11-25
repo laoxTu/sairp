@@ -17,19 +17,11 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputPasswordModule } from 'primeng/inputpassword';
 import { InputTextModule } from 'primeng/inputtext';
 
-import { LogoComponent } from '@/generals/web/index.js';
-import { FormsService } from '@web/components/index.js';
+import { FormsService } from '@/generals/web/components/index.js';
 
-import type { SignInDto } from '../../dto.ts';
+import type { SignInDto } from '../../index.ts';
+import { errors } from '../../index.ts';
 import { AuthService } from '../auth.service.ts';
-
-export const core = [
-  FormField,
-  FormRoot,
-  InputTextModule,
-  FloatLabelModule,
-  ButtonModule,
-];
 
 @Component({
   imports: [
@@ -42,12 +34,14 @@ export const core = [
     CardModule,
     FloatLabelModule,
     ButtonModule,
-    LogoComponent,
     Eye,
     EyeSlash,
     Spinner,
   ],
-  selector: 'app',
+  selector: 'main',
+  host: {
+    class: 'flex-1 w-full flex',
+  },
   templateUrl: './page.html',
 })
 export class SignInPage {
@@ -104,7 +98,14 @@ function describeFailure(error: unknown): string {
         return $localize`无法连接服务器，请检查网络后重试。`;
       // The API answers 401 for a wrong email and a wrong password alike.
       case 401:
-        return $localize`邮箱或密码不正确。`;
+        switch (error.error.message) {
+          case errors.invalidAccount:
+            return $localize`邮箱或密码不正确。`;
+          case errors.lockedAccount:
+            return $localize`您的账号已经锁定，请联系管理员。`;
+          default:
+            return $localize`账户未授权。`;
+        }
       // Raised by the API's cross-origin protection, e.g. a stale tab.
       case 403:
         return $localize`请求被拒绝，请刷新页面后重试。`;

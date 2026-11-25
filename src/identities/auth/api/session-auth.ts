@@ -5,10 +5,10 @@ import {
 } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 
-import { User, UsersRepository } from '@/identities/users/api/index.js';
+import { UsersRepository, UserToken } from '@/identities/users/api/index.js';
 
 @Injectable()
-export class SessionAuth extends SessionCookieProvider<User> {
+export class SessionAuth extends SessionCookieProvider<UserToken> {
   constructor(
     private readonly usersRepository: UsersRepository,
     registry: AuthenticationRegistry,
@@ -21,6 +21,6 @@ export class SessionAuth extends SessionCookieProvider<User> {
   // Called for every request with a live session cookie.
   // Returning null (the user was deleted) ends the session.
   validate(session: SessionRecord) {
-    return session.extra?.user ?? null;
+    return this.usersRepository.findById(session.userId);
   }
 }

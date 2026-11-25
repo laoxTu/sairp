@@ -10,6 +10,7 @@ import { minutes, Throttle } from '@nestjs/throttler';
 
 import type { SignInDto } from '../dto.ts';
 import { signInSchema } from '../dto.ts';
+import { errors } from '../index.ts';
 
 import { CredentialsService } from './credentials.service.js';
 
@@ -40,7 +41,10 @@ export class TokensController {
       body.password,
     );
     if (!user) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException(errors.invalidAccount);
+    }
+    if (user.lock) {
+      throw new UnauthorizedException(errors.lockedAccount);
     }
     return this.tokenService.issue(user.id, {
       method: 'password',

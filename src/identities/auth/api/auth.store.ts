@@ -6,12 +6,11 @@ import type {
 } from '@nestjs/authentication';
 import { AuthenticationStorage } from '@nestjs/authentication';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, isNull, lt, lte, sql } from 'drizzle-orm';
+import { and, eq, isNull, lt, lte } from 'drizzle-orm';
 
 import type { DrizzleDb } from '@/generals/database/api/index.js';
 import { Drizzle } from '@/generals/database/api/index.js';
 import * as dbt from '@/generated/api/dbt.js';
-import { toUser } from '@/identities/users/api/constants.js';
 
 /**
  * Keeps dbt.session, refresh tokens, authenticators and pending links in
@@ -41,17 +40,10 @@ export class DrizzleAuthenticationStore
 
   async getSession(id: string): Promise<SessionRecord | undefined> {
     // Joined fresh on every read. A session whose user is gone reads as unknown.
-    const [row] = await this.db
-      .select({
-        session: dbt.session,
-        user: dbt.user,
-      })
-      .from(dbt.session)
-      .innerJoin(dbt.user, sql`${dbt.user.id}::text = ${dbt.session.userId}`)
-      .where(eq(dbt.session.id, id));
-    return (
-      row && { ...withoutNulls(row.session), extra: { user: toUser(row.user) } }
-    );
+    const row = await this.db.query.session.findFirst({
+      where: { id },
+    });
+    return row && withoutNulls(row);
   }
 
   async createSession(record: SessionRecord): Promise<void> {

@@ -3,24 +3,26 @@ import { MegaMenuItem } from 'primeng/api';
 
 import { Registerable, Registry } from '../registry.ts';
 
-export interface MenuConfigureContext {
+export interface MainMenuConfigureContext {
   items: MegaMenuItem[];
 }
 
-export interface MenuContributor extends Registerable {
-  configure(context: MenuConfigureContext): void | Promise<void>;
+export interface MainMenuContributor extends Registerable {
+  configure(context: MainMenuConfigureContext): void | Promise<void>;
 }
 
-export const menus = new InjectionToken<MenuContributor[]>('menu_configurator');
+export const mainMenus = new InjectionToken<MainMenuContributor[]>(
+  'menu_configurator',
+);
 
 @Injectable({ providedIn: 'root' })
-export class MenuProvider extends Registry<MenuContributor> {
+export class MainMenuProvider extends Registry<MainMenuContributor> {
   constructor() {
-    super(menus);
+    super(mainMenus);
   }
 
   async generate() {
-    const context: MenuConfigureContext = {
+    const context: MainMenuConfigureContext = {
       items: [],
     };
     for (const contributor of this.sorted) {
