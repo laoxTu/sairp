@@ -27,3 +27,8 @@ export const resetPasswordSchema = z.object({
   password: z.string().min(12).max(128),
 });
 export type ResetPasswordDto = z.infer<typeof resetPasswordSchema>;
+
+export interface EmailVerifyDto {
+  email: string;
+  verified: boolean;
+}

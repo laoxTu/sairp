@@ -3,6 +3,7 @@ import path from 'node:path';
 import fs from 'fs/promises';
 
 import { Descriptor } from './models.js';
+import { generateProxy } from './proxy.ts';
 
 /**
  * 生成schema集合，作为dbt(able)引用
@@ -102,4 +103,5 @@ export async function generateApi(root: string, descriptors: Descriptor[]) {
   await generateSchemas(root, descriptors);
   await generateRelation(root, descriptors);
   await generateModules(root, descriptors);
+  await generateProxy();
 }

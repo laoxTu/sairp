@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FieldState } from '@angular/forms/signals';
+import { FieldState, FieldTree } from '@angular/forms/signals';
 
 @Injectable({
   providedIn: 'root',
@@ -12,4 +12,16 @@ export class FormsService {
   error(state: FieldState<string, string>): string {
     return state.errors()[0]?.message ?? '';
   }
+
+  reset<T>(tree: FieldTree<T, string | number, 'writable'>) {
+    for (const field of Object.values(tree)) {
+      if (typeof field === 'function') {
+        field().markAsUntouched();
+      }
+    }
+  }
+
+  styles = {
+    popup: { minWidth: '24rem', maxWidth: '95%' },
+  };
 }

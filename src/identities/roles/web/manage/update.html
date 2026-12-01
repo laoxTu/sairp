@@ -1,0 +1,62 @@
+<form [formRoot]="form" class="size-full flex flex-col gap-2">
+  <div class="grid grid-cols-4 gap-1 grid-flow-dense">
+    <div class="flex flex-col">
+      <p-floatlabel variant="on">
+        <input id="update-code" pInputText fluid [formField]="form.code" />
+        <label for="update-code" i18n="@@code">编码</label>
+      </p-floatlabel>
+
+      <small [class.hidden]="!forms.invalid(form.code())" class="error-tip">{{
+        forms.error(form.code())
+      }}</small>
+    </div>
+
+    <div class="flex flex-col">
+      <p-floatlabel variant="on">
+        <input id="update-name" pInputText fluid [formField]="form.name" />
+        <label for="update-name" i18n="@@name">名称</label>
+      </p-floatlabel>
+
+      <small [class.hidden]="!forms.invalid(form.name())" class="error-tip">{{
+        forms.error(form.name())
+      }}</small>
+    </div>
+  </div>
+  <div class="flex-1 overflow-auto space-y-2">
+    @let grants = entity().grants;
+    @for (group of permissions() | keyvalue; track group.key) {
+      <h6>{{ group.value.name }}</h6>
+      <div class="grid grid-cols-4 gap-1 grid-flow-dense">
+        <p-checkbox class="hidden!" />
+        @for (item of group.value.items; track item.code) {
+          <div class="flex items-center gap-2">
+            <input
+              class="hidden"
+              type="checkbox"
+              [id]="`p-${item.code}`"
+              [checked]="grants[item.code] === true"
+              (click)="grant(item.code)"
+              [indeterminate]="grants[item.code] === undefined"
+            />
+            <div class="p-checkbox p-component" (click)="grant(item.code)">
+              <div class="p-checkbox-box">
+                @if (grants[item.code] === true) {
+                  <i class="p-checkbox-icon pi pi-check"></i>
+                }
+                @if (grants[item.code] === false) {
+                  <i class="p-checkbox-icon pi pi-times"></i>
+                }
+              </div>
+            </div>
+            <label pLabel [for]="`p-${item.code}`">
+              {{ item.name }}
+            </label>
+          </div>
+        }
+      </div>
+    }
+  </div>
+  <div class="flex justify-end">
+    <button pButton type="submit" i18n="@@save">保存</button>
+  </div>
+</form>

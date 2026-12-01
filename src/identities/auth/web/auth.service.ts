@@ -2,11 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 
 import { UserDtoBase } from '@/identities/users/dto.js';
+import { MeProxy } from '@/identities/users/web/me.proxy.js';
 
 import { SignInDto } from '../dto.ts';
 
-import { AuthApi } from './auth.api.ts';
-import { SessionApi } from './session.api.ts';
+import { AuthProxy } from './auth.proxy.ts';
+import { SessionsProxy } from './sessions.proxy.ts';
 
 export interface UserConfig extends UserDtoBase {
   grants: ReadonlySet<string>;
@@ -14,8 +15,9 @@ export interface UserConfig extends UserDtoBase {
 
 @Service()
 export class AuthService {
-  readonly auth = inject(AuthApi);
-  readonly session = inject(SessionApi);
+  readonly auth = inject(AuthProxy);
+  readonly me = inject(MeProxy);
+  readonly sessions = inject(SessionsProxy);
 
   private _currentUser?: Promise<UserConfig | null>;
 
@@ -24,7 +26,7 @@ export class AuthService {
     if (!this._currentUser) {
       this._currentUser = (async () => {
         try {
-          const result = await this.auth.me();
+          const result = await this.me.me();
           if (result) {
             const { grantedList, ...user } = result;
             return {
@@ -53,7 +55,7 @@ export class AuthService {
   }
 
   async signOut() {
-    await this.session.signOut();
+    await this.sessions.signOut();
     this._currentUser = Promise.resolve(null);
   }
 }

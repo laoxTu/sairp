@@ -28,6 +28,9 @@ import { MainMenuProvider } from './provider.ts';
     ButtonModule,
   ],
   selector: 'app',
+  host: {
+    'data-layout': 'main',
+  },
   templateUrl: './comp.html',
   styleUrl: './comp.css',
 })

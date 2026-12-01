@@ -1,3 +1,3 @@
-export * from './auth.api.ts';
+export * from './auth.proxy.ts';
 export * from './auth.service.ts';
-export * from './session.api.ts';
+export * from './sessions.proxy.ts';

@@ -43,10 +43,10 @@ export class AuthController {
       body.password,
     );
     if (!user) {
-      throw new UnauthorizedException(errors.invalidAccount);
+      throw new UnauthorizedException(errors.account.invalid);
     }
     if (user.lock) {
-      throw new UnauthorizedException(errors.lockedAccount);
+      throw new UnauthorizedException(errors.account.locked);
     }
     const { session } = await this.signInService.signIn(user.id, {
       method: 'password',

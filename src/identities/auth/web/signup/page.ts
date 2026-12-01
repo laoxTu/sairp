@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import {
   email,
@@ -20,10 +19,13 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TagModule, TagSeverity } from 'primeng/tag';
 
-import { FormsService } from '@/generals/web/components/index.js';
-import { AuthApi } from '@/identities/auth/web/index.js';
+import {
+  ComponentBase,
+  FormsService,
+} from '@/generals/web/components/index.js';
 
 import type { SignUpDto } from '../../index.ts';
+import { AuthProxy } from '../auth.proxy.ts';
 
 interface Strength {
   percent: number;
@@ -55,13 +57,11 @@ interface Strength {
   },
   templateUrl: './page.html',
 })
-export class SignUpPage {
+export class SignUpPage extends ComponentBase {
   protected readonly route = inject(ActivatedRoute);
   protected readonly forms = inject(FormsService);
-  protected readonly auth = inject(AuthApi);
+  protected readonly auth = inject(AuthProxy);
   protected readonly router = inject(Router);
-  /** Why the last attempt failed, or `null` when nothing failed. */
-  protected readonly failure = signal<string | null>(null);
   protected readonly model = signal<SignUpDto>({ email: '', password: '' });
 
   protected readonly strengths: Omit<Strength, 'percent'>[] = [
@@ -134,7 +134,6 @@ export class SignUpPage {
       submission: {
         action: async (field) => {
           this.signUp.email();
-          this.failure.set(null);
           try {
             await this.auth.signUp(field().value());
             const source = this.route.snapshot.queryParamMap.get('source');
@@ -144,7 +143,7 @@ export class SignUpPage {
             }
             this.router.navigateByUrl('/');
           } catch (error) {
-            this.failure.set(describeFailure(error));
+            this.handle(error);
           }
         },
         // A rejected submit should show the messages under the fields.
@@ -152,23 +151,4 @@ export class SignUpPage {
       },
     },
   );
-}
-
-/** Turns an HTTP failure into a message the form can show as it is. */
-function describeFailure(error: unknown): string {
-  if (error instanceof HttpErrorResponse) {
-    switch (error.status) {
-      case 0:
-        return $localize`无法连接服务器，请检查网络后重试。`;
-      // The API answers 401 for a wrong email and a wrong password alike.
-      case 401:
-        return $localize`账户未授权。`;
-      // Raised by the API's cross-origin protection, e.g. a stale tab.
-      case 403:
-        return $localize`请求被拒绝，请刷新页面后重试。`;
-      case 429:
-        return $localize`尝试次数过多，请稍后再试。`;
-    }
-  }
-  return $localize`注册失败，请稍后再试。`;
 }

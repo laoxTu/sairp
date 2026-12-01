@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { minutes, Throttle } from '@nestjs/throttler';
 
-import type { EmailDto, ResetPasswordDto } from '../dto.js';
+import type { EmailDto, ResetPasswordDto, SignInResult } from '../dto.js';
 import { emailSchema, resetPasswordSchema } from '../dto.js';
 
 import { accountEmail } from './account-email.ts';
@@ -27,14 +27,16 @@ export class PasswordResetController {
   })
   @Post('forgot')
   @HttpCode(202)
-  forgot(@Body({ schema: emailSchema }) body: EmailDto) {
+  async forgot(@Body({ schema: emailSchema }) body: EmailDto): Promise<void> {
     this.passwordResetService.request(body.email);
   }
 
   // Called by the page the link opens, with the token from its URL and the new password.
   @Post('reset')
   @HttpCode(200)
-  async reset(@Body({ schema: resetPasswordSchema }) body: ResetPasswordDto) {
+  async reset(
+    @Body({ schema: resetPasswordSchema }) body: ResetPasswordDto,
+  ): Promise<SignInResult> {
     const result = await this.passwordResetService.reset(
       body.token,
       body.password,

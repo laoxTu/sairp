@@ -6,8 +6,9 @@ import zh from '@angular/common/locales/zh';
 import { Component, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouterOutlet } from '@angular/router';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 
 import { provideModules } from '@/generated/web/provides';
@@ -18,10 +19,12 @@ import { theme } from './theme';
 registerLocaleData(zh);
 
 @Component({
-  imports: [RouterOutlet, ToastModule],
+  imports: [RouterOutlet, ToastModule, ConfirmDialogModule],
   selector: 'body',
-  template: '<router-outlet /><p-toast />',
-  providers: [MessageService],
+  template: `<router-outlet /><p-toast /><p-confirmdialog
+      [style]="{ minWidth: '24rem', maxWidth: '95%' }"
+    />`,
+  providers: [MessageService, ConfirmationService],
 })
 export class App {}
 

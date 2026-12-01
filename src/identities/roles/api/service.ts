@@ -4,7 +4,8 @@ import { ilike, or } from 'drizzle-orm';
 import { PagedRequest } from '@/generals/dto.js';
 import * as dbt from '@/generated/api/dbt.js';
 
-import { Grant, RoleCreate, RoleUpdate } from './models.ts';
+import { GrantDto, RoleCreateDto, RoleUpdateDto } from '../index.ts';
+
 import { RolesRepository } from './repository.ts';
 
 @Injectable()
@@ -28,22 +29,28 @@ export class RolesService {
     return role;
   }
 
-  async create(role: RoleCreate) {
+  async create(role: RoleCreateDto) {
     await this.roles.create(role);
   }
 
-  async update(id: string, role: RoleUpdate) {
+  async update(id: string, role: RoleUpdateDto) {
     await this.roles.update(id, role);
+    if (role.grants) {
+      await this.grantList(id, role.grants);
+    }
   }
   async delete(id: string) {
     await this.roles.delete(id);
   }
 
-  async grantList(id: string, grants: Grant[]) {
+  async grantList(id: string, grants: GrantDto[]) {
     const role = await this.roles.get(id, false);
     if (!role) {
       throw new NotFoundException(`role ${id} is not found.`);
     }
-    await this.roles.grantList(role, grants);
+    await this.roles.grantList(
+      role,
+      grants.filter((u) => u.active !== undefined),
+    );
   }
 }

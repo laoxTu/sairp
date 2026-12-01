@@ -23,6 +23,7 @@
     "primeicons": "^8.0.2",
     "primeng": "^22.1.5",
     "rxjs": "^7.8.2",
+    "string-format": "^2.0.0",
     "tslib": "^2.9.1",
     "zod": "^4.6.7"
   },
@@ -32,6 +33,7 @@
     "@angular/compiler-cli": "^22.3.0",
     "@angular/localize": "^22.3.0",
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/string-format": "^2.0.3",
     "jsdom": "^31.0.1",
     "postcss": "^8.5.33",
     "tailwindcss": "^4.3.5",

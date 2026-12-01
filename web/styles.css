@@ -29,3 +29,13 @@ app {
   color: var(--color-red-400);
   padding: 2px 0;
 }
+
+.p-button-text.p-button-contrast.active {
+  background: var(--p-button-text-contrast-active-background);
+  color: var(--p-button-text-contrast-color);
+}
+
+.p-button-text.p-button-primary.active {
+  background: var(--p-button-text-primary-active-background);
+  color: var(--p-button-text-primary-color);
+}

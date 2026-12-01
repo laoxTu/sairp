@@ -1,12 +1,17 @@
+// AUTO GENERATED FILE. DO NOT EDIT.
+  
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 @Service()
-export class SessionApi {
+export class PresetProxy {
   readonly http = inject(HttpClient);
 
-  signOut(): Promise<void> {
-    return firstValueFrom(this.http.post<void>('/api/auth/sign-out', {}));
+  catelog(id: string) {
+    return firstValueFrom(
+      this.http.get<string[]>(`/api/preset/${id}`)
+    );
   }
+
 }

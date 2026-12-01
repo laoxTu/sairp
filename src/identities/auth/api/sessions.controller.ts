@@ -44,7 +44,10 @@ export class SessionsController {
   // revoke() only ends a session of this user: another customer's id is a 404.
   @Delete('sessions/:id')
   @HttpCode(204)
-  async revoke(@CurrentUser('id') userId: string, @Param('id') id: string) {
+  async revoke(
+    @CurrentUser('id') userId: string,
+    @Param('id') id: string,
+  ): Promise<void> {
     if (!(await this.sessionService.revoke(id, { userId }))) {
       throw new NotFoundException();
     }
@@ -55,7 +58,7 @@ export class SessionsController {
   @Public()
   @Post('sign-out')
   @HttpCode(204)
-  async signOut() {
+  async signOut(): Promise<void> {
     if (!(await this.signInService.signOut())) {
       throw new UnauthorizedException(); // no session cookie, e.g. a bearer token
     }
@@ -63,7 +66,7 @@ export class SessionsController {
 
   @Post('sign-out-everywhere')
   @HttpCode(204)
-  async signOutEverywhere(@CurrentUser('id') userId: string) {
+  async signOutEverywhere(@CurrentUser('id') userId: string): Promise<void> {
     await this.signInService.signOutEverywhere(userId);
   }
 }

@@ -21,6 +21,7 @@ export class Virtualization<T, Q extends PagedRequest> {
     initial?: Omit<Q, 'skip' | 'count'>,
   ) {
     this._pager = signal(initial ?? {});
+    this.load();
   }
 
   get total() {

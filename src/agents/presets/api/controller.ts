@@ -7,7 +7,7 @@ export class PresetController {
   constructor(private readonly presets: PresetRepository) {}
 
   @Get(':id')
-  async catelog(@Param('id') id: string) {
+  async catelog(@Param('id') id: string): Promise<string[]> {
     return await this.presets.catelog(id);
   }
 }

@@ -41,10 +41,10 @@ export class TokensController {
       body.password,
     );
     if (!user) {
-      throw new UnauthorizedException(errors.invalidAccount);
+      throw new UnauthorizedException(errors.account.invalid);
     }
     if (user.lock) {
-      throw new UnauthorizedException(errors.lockedAccount);
+      throw new UnauthorizedException(errors.account.locked);
     }
     return this.tokenService.issue(user.id, {
       method: 'password',

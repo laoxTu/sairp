@@ -1,4 +1,12 @@
 export const errors = {
-  invalidAccount: 'Invalid email or password',
-  lockedAccount: 'Account is locked',
+  account: {
+    invalid: {
+      message: 'Invalid email or password',
+      code: 'invalid_account',
+    },
+    locked: {
+      message: 'Account is locked',
+      code: 'locked_account',
+    },
+  },
 };

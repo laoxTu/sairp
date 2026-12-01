@@ -15,6 +15,8 @@ import {
 
 import type { UserToken } from '@/identities/users/api/index.js';
 
+import { EmailVerifyDto } from '../index.ts';
+
 @Controller('auth/email')
 @Can.Anyone()
 export class EmailVerificationController {
@@ -26,7 +28,7 @@ export class EmailVerificationController {
   @Public()
   @Post('verify')
   @HttpCode(200)
-  async verify(@Body('token') token: string) {
+  async verify(@Body('token') token: string): Promise<EmailVerifyDto> {
     const verified = await this.emailVerificationService.verify(token);
     if (!verified) {
       throw new BadRequestException('Invalid or expired link');
@@ -37,7 +39,7 @@ export class EmailVerificationController {
   // "Send the link again", to the signed-in customer's current address.
   @Post('verification')
   @HttpCode(202)
-  async resend(@CurrentUser() user: UserToken) {
+  async resend(@CurrentUser() user: UserToken): Promise<void> {
     if (user.verified) {
       throw new ConflictException('Email address already verified');
     }

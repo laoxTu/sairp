@@ -28,6 +28,9 @@ import { ConsoleMenuProvider } from './provider.ts';
     ButtonModule,
   ],
   selector: 'app',
+  host: {
+    'data-layout': 'console',
+  },
   templateUrl: './comp.html',
   styleUrl: './comp.css',
 })

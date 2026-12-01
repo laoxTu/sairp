@@ -1,45 +1,63 @@
-import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
-import { ListboxModule } from 'primeng/listbox';
-import { ScrollerModule } from 'primeng/scroller';
+import { Component, inject, signal, viewChild } from '@angular/core';
 
 import { ComponentBase, Virtualization } from '@/generals/web/index.js';
 
-import { RoleDto, RoleRequestDto } from '../../dto.ts';
-import { RoleApi } from '../api.ts';
+import {
+  RoleCreateDto,
+  RoleDto,
+  RoleRequestDto,
+  RoleUpdateDto,
+} from '../../dto.ts';
+import { PermissionGroup, PermissionProvider } from '../index.ts';
+import { RoleProxy } from '../proxy.ts';
+
+import { RoleCreateComponent } from './create.ts';
+import { RoleListComponent } from './list.ts';
+import { RoleUpdateComponent } from './update.ts';
 
 @Component({
-  imports: [
-    ListboxModule,
-    ButtonModule,
-    FormsModule,
-    ScrollerModule,
-    CardModule,
-  ],
+  imports: [RoleListComponent, RoleCreateComponent, RoleUpdateComponent],
   selector: 'main',
   host: {
     class: 'flex-1',
   },
   templateUrl: './page.html',
-  styleUrl: './page.css',
 })
 export class RoleManagePage extends ComponentBase {
-  protected readonly roleApi = inject(RoleApi);
+  protected readonly permissionProvider = inject(PermissionProvider);
+  protected readonly proxy = inject(RoleProxy);
+  protected readonly listview = viewChild(RoleListComponent);
   protected readonly roles = new Virtualization<RoleDto, RoleRequestDto>(
     this,
-    (request) => this.roleApi.list(request),
+    (request) => this.proxy.list(request),
   );
 
-  protected selectedRole: string | null = null;
-  protected readonly currentRole = signal<RoleDto | null>(null);
+  protected permissions: Record<string, PermissionGroup> = null!;
+  protected select = signal<RoleDto | undefined>(undefined);
 
-  protected filter(filter?: string) {
-    this.roles.update({ filter });
-  }
+  protected create = async (role: RoleCreateDto) => {
+    await this.proxy.create(role);
+    this.roles.update({});
+  };
+
+  protected update = async (id: string, role: RoleUpdateDto) => {
+    await this.proxy.update(id, role);
+    this.roles.update({});
+  };
+
+  protected delete = async (role: RoleDto) => {
+    await this.proxy.delete(role.id);
+    this.roles.update({});
+  };
 
   ngOnInit() {
-    void this.roles.load();
+    void (async () => {
+      this.permissions = await this.permissionProvider.generate();
+    })();
+  }
+
+  override refresh() {
+    super.refresh();
+    this.listview()?.refresh();
   }
 }

@@ -1,0 +1,46 @@
+<button pButton (click)="visible = true">
+  <i class="pi pi-plus"></i><span i18n>新建角色</span>
+</button>
+<p-dialog
+  [(visible)]="visible"
+  [style]="forms.styles.popup"
+  i18n-header
+  header="新角色"
+>
+  <form [formRoot]="form" class="size-full flex flex-col gap-4">
+    <span class="text-surface-500 dark:text-surface-400">创建一个新角色</span>
+    <div class="flex flex-col">
+      <p-floatlabel variant="on">
+        <input id="create-code" pInputText fluid [formField]="form.code" />
+        <label for="create-code" i18n="@@code">编码</label>
+      </p-floatlabel>
+
+      <small [class.hidden]="!forms.invalid(form.code())" class="error-tip">{{
+        forms.error(form.code())
+      }}</small>
+    </div>
+
+    <div class="flex flex-col">
+      <p-floatlabel variant="on">
+        <input id="create-name" pInputText fluid [formField]="form.name" />
+        <label for="create-name" i18n="@@name">名称</label>
+      </p-floatlabel>
+
+      <small [class.hidden]="!forms.invalid(form.name())" class="error-tip">{{
+        forms.error(form.name())
+      }}</small>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button
+        type="button"
+        pButton
+        severity="secondary"
+        (click)="visible = false"
+        i18n="@@cancel"
+      >
+        取消
+      </button>
+      <button pButton type="submit" i18n="@@create">创建</button>
+    </div>
+  </form>
+</p-dialog>
