@@ -12,7 +12,7 @@ export class CredentialsService {
   ) {}
 
   async register(email: string, password: string): Promise<UserToken> {
-    if (await this.usersRepository.findByEmail(email)) {
+    if (await this.usersRepository.email.find(email)) {
       throw new ConflictException('Email already registered');
     }
     // The address is unverified: anyone can type any email into a sign-up form.
@@ -24,7 +24,7 @@ export class CredentialsService {
 
   /** The user, or `null` when the email or the password is wrong. */
   async verify(email: string, password: string): Promise<UserToken | null> {
-    const found = await this.usersRepository.findCredentials(email);
+    const found = await this.usersRepository.token.credentials(email);
     // With no account (or no password), verify() checks a dummy hash, so the
     // response time does not reveal which emails are registered.
     const valid = await this.passwordHasher.verify(password, found?.hash);
@@ -34,7 +34,7 @@ export class CredentialsService {
     // The cost settings changed since this hash was stored: upgrade it now,
     // while we have the plaintext.
     if (this.passwordHasher.needsRehash(found.hash)) {
-      await this.usersRepository.updatePasswordHash(
+      await this.usersRepository.token.setHash(
         found.user.id,
         await this.passwordHasher.hash(password),
       );

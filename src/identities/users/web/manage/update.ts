@@ -1,0 +1,119 @@
+import { Component, inject, input, signal } from '@angular/core';
+import {
+  email,
+  form,
+  FormField,
+  FormRoot,
+  required,
+} from '@angular/forms/signals';
+import { ButtonModule } from 'primeng/button';
+import { CheckboxModule } from 'primeng/checkbox';
+import { DialogModule } from 'primeng/dialog';
+import { FloatLabelModule } from 'primeng/floatlabel';
+import { InputTextModule } from 'primeng/inputtext';
+import { LabelModule } from 'primeng/label';
+import { TabsModule } from 'primeng/tabs';
+
+import { ComponentBase, FormsService } from '@/generals/web/index.js';
+import { RoleListDto } from '@/identities/roles/dto.js';
+
+import { UserDto, UserUpdateDto } from '../../index.ts';
+
+type UserUpdateView = Omit<UserUpdateDto, 'name' | 'roles'> & {
+  name: string;
+  roles: Set<string>;
+};
+
+function defaultValue(): UserUpdateView {
+  return {
+    verified: false,
+    name: '',
+    avatar: '',
+    email: '',
+    roles: new Set(),
+  };
+}
+
+@Component({
+  imports: [
+    FormField,
+    FormRoot,
+    DialogModule,
+    TabsModule,
+    LabelModule,
+    FloatLabelModule,
+    InputTextModule,
+    CheckboxModule,
+    ButtonModule,
+  ],
+  selector: 'user-update',
+  templateUrl: `./update.html`,
+})
+export class UserUpdateComponent extends ComponentBase {
+  roles = input.required<RoleListDto[]>();
+
+  protected readonly forms = inject(FormsService);
+  protected visible = false;
+  protected id = '';
+  protected readonly entity = signal<UserUpdateView>(defaultValue());
+
+  open(id: string, entity: UserDto) {
+    this.id = id;
+    this.visible = true;
+    this.entity.set({
+      email: entity.email,
+      name: entity.name ?? '',
+      avatar: entity.avatar,
+      verified: entity.verified,
+      roles: new Set(entity.roles?.map((u) => u.id) ?? []),
+    });
+    this.refresh();
+  }
+
+  submit = input.required<(id: string, dto: UserUpdateDto) => Promise<void>>();
+  selectRole(role: RoleListDto) {
+    this.entity.update((c) => {
+      const roles = new Set([...c.roles]);
+      if (roles.has(role.id)) {
+        roles.delete(role.id);
+      } else {
+        roles.add(role.id);
+      }
+      return {
+        ...c,
+        roles,
+      };
+    });
+  }
+
+  protected readonly form = form(
+    this.entity,
+    (path) => {
+      required(path.email, { message: $localize`必须输入邮箱。` });
+      required(path.name, { message: $localize`必须输入名称。` });
+      email(path.email, {
+        message: $localize`邮箱格式不正确。`,
+      });
+    },
+    {
+      submission: {
+        action: async (field) => {
+          try {
+            const entity = field().value();
+            await this.submit()(this.id, {
+              ...entity,
+              roles: [...entity.roles],
+            });
+            this.success($localize`成功更新用户 [${entity.name}:user:]`);
+            this.visible = false;
+            this.refresh();
+          } catch (err) {
+            this.handle(err);
+          }
+        },
+        // A rejected submit should show the messages under the fields.
+        onInvalid: (field) => field().markAsTouched(),
+      },
+    },
+  );
+}

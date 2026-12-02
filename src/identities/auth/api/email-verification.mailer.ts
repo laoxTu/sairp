@@ -37,6 +37,6 @@ export class EmailVerificationMailer extends EmailVerificationHandler {
 
   // Runs when the link is used. It verifies nothing if the address changed since.
   markVerified(userId: string, email: string) {
-    return this.usersRepository.markEmailVerified(userId, email);
+    return this.usersRepository.email.verify(userId, email);
   }
 }

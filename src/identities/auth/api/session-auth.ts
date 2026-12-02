@@ -21,6 +21,6 @@ export class SessionAuth extends SessionCookieProvider<UserToken> {
   // Called for every request with a live session cookie.
   // Returning null (the user was deleted) ends the session.
   validate(session: SessionRecord) {
-    return this.usersRepository.findById(session.userId);
+    return this.usersRepository.token.find(session.userId);
   }
 }

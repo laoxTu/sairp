@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { PagedResult } from '@/generals/dto.js';
-import type { GrantDto, RoleCreateDto, RoleDto, RoleListDto, RoleRequestDto, RoleUpdateDto } from '../index.ts';
+import type { RoleCreateDto, RoleDto, RoleListDto, RoleRequestDto, RoleUpdateDto } from '../index.ts';
 
 @Service()
 export class RoleProxy {
@@ -37,12 +37,6 @@ export class RoleProxy {
   delete(id: string) {
     return firstValueFrom(
       this.http.delete<void>(`/api/role/delete/${id}`)
-    );
-  }
-
-  grantList(id: string, body: GrantDto[]) {
-    return firstValueFrom(
-      this.http.put<void>(`/api/role/grant-list/${id}`, body)
     );
   }
 

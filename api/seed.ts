@@ -23,7 +23,7 @@ async function bootstrap() {
       name: '管理员',
       desc: {},
     });
-    await roleRepository.grantList(admin, [
+    await roleRepository.grant.replace(admin, [
       {
         code: 'admin',
         active: true,
@@ -44,8 +44,8 @@ async function bootstrap() {
     });
 
     const hash = await hasher.hash(process.env.ADMIN_PASSWORD!);
-    await userRepository.updatePasswordHash(sairp.id, hash);
-    await userRepository.grant(sairp, admin, true);
+    await userRepository.token.setHash(sairp.id, hash);
+    await userRepository.roles.set(sairp, admin, true);
   } finally {
     await app.close();
   }

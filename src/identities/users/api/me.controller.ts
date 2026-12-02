@@ -13,6 +13,6 @@ export class MeController {
   constructor(private readonly users: UsersService) {}
   @Get('me')
   async me(@CurrentUser() user: UserToken): Promise<UserTokenDto> {
-    return { ...user, grantedList: await this.users.listGranted(user) };
+    return { ...user, grantedList: await this.users.grant.list(user) };
   }
 }

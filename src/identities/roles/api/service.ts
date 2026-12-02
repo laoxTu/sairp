@@ -21,6 +21,7 @@ export class RolesService {
         : undefined,
     );
   }
+
   async get(id: string) {
     const role = await this.roles.get(id);
     if (!role) {
@@ -36,21 +37,23 @@ export class RolesService {
   async update(id: string, role: RoleUpdateDto) {
     await this.roles.update(id, role);
     if (role.grants) {
-      await this.grantList(id, role.grants);
+      await this.grant.replace(id, role.grants);
     }
   }
   async delete(id: string) {
     await this.roles.delete(id);
   }
 
-  async grantList(id: string, grants: GrantDto[]) {
-    const role = await this.roles.get(id, false);
-    if (!role) {
-      throw new NotFoundException(`role ${id} is not found.`);
-    }
-    await this.roles.grantList(
-      role,
-      grants.filter((u) => u.active !== undefined),
-    );
-  }
+  grant = {
+    replace: async (id: string, grants: GrantDto[]) => {
+      const role = await this.roles.get(id, false);
+      if (!role) {
+        throw new NotFoundException(`role ${id} is not found.`);
+      }
+      await this.roles.grant.replace(
+        role,
+        grants.filter((u) => u.active !== undefined),
+      );
+    },
+  };
 }

@@ -29,10 +29,14 @@ export interface RoleDto extends RoleDtoBase, Entity {
   grants?: GrantDto[];
 }
 
-export interface RoleUpdateDto extends RoleDtoBase {
-  grants?: GrantDto[];
-}
+export const roleUpdateSchema = roleSchema.extend({});
 
-export interface RoleCreateDto extends RoleDtoBase {
+export type RoleUpdateDto = z.infer<typeof roleUpdateSchema> & {
+  grants?: GrantDto[];
+};
+
+export const roleCreateSchema = roleSchema.extend({});
+
+export type RoleCreateDto = z.infer<typeof roleCreateSchema> & {
   desc: unknown;
-}
+};

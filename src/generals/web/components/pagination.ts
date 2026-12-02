@@ -33,6 +33,11 @@ export class Pagination<T, Q extends PagedRequest> {
   get total() {
     return this._state.value()?.total ?? 0;
   }
+
+  get skip() {
+    return this._pager().skip;
+  }
+
   // 普通属性式 API
   get page() {
     return this._pager().skip / this._pager().count;

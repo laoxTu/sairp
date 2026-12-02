@@ -1,344 +1,73 @@
-<div
-  class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-8 md:px-8"
->
-  <div
-    class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
-  >
-    <div class="flex flex-col gap-10">
-      <header
-        class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between"
-      >
-        <div>
-          <h1
-            class="text-3xl font-bold tracking-tight text-zinc-900"
-            i18n="@@roles.title"
-          >
-            角色与权限
-          </h1>
-          <p class="mt-2 max-w-xl text-sm leading-6 text-zinc-500" i18n>
-            跨组织管理用户角色与访问控制。
-          </p>
-        </div>
-
-        <div class="flex shrink-0 items-center gap-3">
-          <p-button
-            label="导出"
-            i18n-label
-            icon="pi pi-download"
-            severity="secondary"
-            [outlined]="true"
-            (onClick)="exportRoles()"
-          />
-          <p-button
-            label="新建角色"
-            i18n-label
-            icon="pi pi-plus"
-            (onClick)="openCreate()"
-          />
-        </div>
-      </header>
-
-      <div class="grid grid-cols-1 gap-8 sm:grid-cols-3">
-        @for (stat of stats(); track stat.label) {
-          <article
-            class="relative rounded-2xl border border-zinc-200 bg-white px-6 pb-6 pt-9 text-center shadow-sm"
-          >
-            <span
-              class="absolute -left-4 -top-4 flex size-12 items-center justify-center rounded-full border border-zinc-100 bg-white text-zinc-900 shadow-md"
-            >
-              <i [class]="'text-lg ' + stat.icon" aria-hidden="true"></i>
-            </span>
-            <p
-              class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500"
-            >
-              {{ stat.label }}
-            </p>
-            <p class="mt-2 text-3xl font-bold leading-none text-zinc-900">
-              {{ stat.value }}
-            </p>
-          </article>
-        }
-      </div>
-    </div>
-
-    <aside
-      class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm"
-    >
-      <h2
-        class="px-5 pb-3 pt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500"
-        i18n
-      >
-        快速操作
-      </h2>
-      <div class="flex flex-col gap-3 px-5 pb-5">
-        <button
-          type="button"
-          class="group flex items-center gap-4 rounded-xl border border-zinc-200 px-4 py-3.5 text-left transition hover:border-zinc-300 hover:bg-zinc-50"
-          (click)="quickAction('template')"
-        >
-          <span
-            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700"
-          >
-            <i class="pi pi-th-large" aria-hidden="true"></i>
-          </span>
-          <span class="flex flex-1 flex-col">
-            <span class="text-sm font-semibold text-zinc-900" i18n
-              >使用模板</span
-            >
-            <span class="text-xs text-zinc-500" i18n>从预设角色开始</span>
-          </span>
-          <i
-            class="pi pi-chevron-right text-xs text-zinc-400 transition group-hover:translate-x-0.5"
-            aria-hidden="true"
-          ></i>
-        </button>
-
-        <button
-          type="button"
-          class="group flex items-center gap-4 rounded-xl border border-zinc-200 px-4 py-3.5 text-left transition hover:border-zinc-300 hover:bg-zinc-50"
-          (click)="quickAction('import')"
-        >
-          <span
-            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700"
-          >
-            <i class="pi pi-file-import" aria-hidden="true"></i>
-          </span>
-          <span class="flex flex-1 flex-col">
-            <span class="text-sm font-semibold text-zinc-900" i18n
-              >导入角色</span
-            >
-            <span class="text-xs text-zinc-500" i18n>从 CSV 导入</span>
-          </span>
-          <i
-            class="pi pi-chevron-right text-xs text-zinc-400 transition group-hover:translate-x-0.5"
-            aria-hidden="true"
-          ></i>
-        </button>
-      </div>
-    </aside>
+<div class="flex justify-between">
+  <div class="space-y-4 max-w-xl">
+    <h1 class="text-3xl font-bold text-zinc-900" i18n>用户管理</h1>
+    <p class="text-sm font-normal text-zinc-500" i18n>
+      创建用户以及配置用户的角色。
+    </p>
   </div>
 
-  <section
-    class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm"
-  >
-    <div
-      class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 px-6 py-4"
-    >
-      <h2
-        class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500"
-        i18n
-      >
-        角色活动
-      </h2>
-
-      <p-iconfield>
-        <input
-          pInputText
-          type="search"
-          class="w-full sm:w-72"
-          placeholder="搜索角色、权限..."
-          i18n-placeholder
-          [value]="search()"
-          (input)="onSearch($event)"
-        />
-        <p-inputicon>
-          <i class="pi pi-search" aria-hidden="true"></i>
-        </p-inputicon>
-      </p-iconfield>
-    </div>
-
-    <div class="roles-table overflow-x-auto">
-      <p-table
-        [value]="rows()"
-        dataKey="id"
-        selectionMode="multiple"
-        [selection]="selection()"
-        (selectionChange)="selection.set($event)"
-        [rowHover]="true"
-        [tableStyle]="{ 'min-width': '56rem' }"
-      >
-        <ng-template #header>
-          <tr>
-            <th scope="col" class="w-14">
-              <p-table-header-checkbox />
-            </th>
-            <th scope="col" i18n>角色名称</th>
-            <th scope="col" i18n>描述</th>
-            <th scope="col" i18n>用户</th>
-            <th scope="col" i18n>创建时间</th>
-            <th scope="col" i18n>当前状态</th>
-            <th scope="col" class="w-14"></th>
-          </tr>
-        </ng-template>
-
-        <ng-template #body let-role>
-          <tr class="p-selectable-row group">
-            <td>
-              <p-table-checkbox [value]="role" />
-            </td>
-            <td>
-              <div class="flex items-center gap-2.5 font-medium text-zinc-900">
-                <i
-                  [class]="'text-base text-zinc-700 ' + role.icon"
-                  aria-hidden="true"
-                ></i>
-                <span>{{ role.name }}</span>
-              </div>
-            </td>
-            <td class="whitespace-nowrap">{{ role.description }}</td>
-            <td>
-              <div class="flex items-center gap-2">
-                <div class="role-avatar-stack flex -space-x-2">
-                  @for (member of role.members; track $index) {
-                    <p-avatar
-                      shape="circle"
-                      [label]="member.label"
-                      [style.background]="member.background"
-                      [style.color]="member.color"
-                    />
-                  }
-                </div>
-                <span
-                  class="flex flex-col items-center rounded-lg bg-zinc-100 px-2.5 py-1 text-[10px] leading-tight text-zinc-500"
-                >
-                  <span i18n>+ 全部</span>
-                  <span class="text-xs font-semibold text-zinc-700">{{
-                    role.memberTotal
-                  }}</span>
-                </span>
-              </div>
-            </td>
-            <td class="whitespace-nowrap">{{ role.createdAt }}</td>
-            <td>
-              <span
-                class="role-status"
-                [class]="'role-status ' + statusOf(role.status).pill"
-              >
-                <span class="role-status__dot"></span>
-                {{ statusOf(role.status).label }}
-              </span>
-            </td>
-            <td class="text-right">
-              <button
-                pButton
-                type="button"
-                variant="text"
-                rounded
-                severity="secondary"
-                class="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-                [class.opacity-100]="isSelected(role)"
-                aria-label="更多操作"
-                i18n-aria-label
-                (click)="openRowMenu($event, role, rowMenu)"
-              >
-                <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
-              </button>
-            </td>
-          </tr>
-        </ng-template>
-
-        <ng-template #emptymessage>
-          <tr>
-            <td
-              colspan="7"
-              class="px-6 py-12 text-center text-sm text-zinc-500"
-              i18n
-            >
-              没有找到匹配的角色。
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
-  </section>
-
-  <p-menu #rowMenu [popup]="true" [model]="rowMenuItems()" appendTo="body" />
+  <div class="flex gap-2 items-end">
+    <user-create [submit]="create" />
+  </div>
 </div>
-
-<p-dialog
-  [visible]="dialogVisible()"
-  (visibleChange)="dialogVisible.set($event)"
-  [header]="dialogTitle()"
-  [modal]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{ width: '30rem' }"
-  [breakpoints]="{ '640px': '92vw' }"
->
-  <div class="flex flex-col gap-5 pt-2">
-    <div class="flex flex-col gap-2">
-      <label for="role-name" class="text-sm font-medium text-zinc-700" i18n
-        >角色名称</label
-      >
+<div class="bg-white/75">
+  <form [formRoot]="form">
+    <p-inputgroup>
       <input
-        id="role-name"
         pInputText
         fluid
-        placeholder="例如：销售经理"
+        [formField]="form.filter"
         i18n-placeholder
-        [(ngModel)]="draft.name"
+        placeholder="搜索用户"
       />
-    </div>
-
-    <div class="flex flex-col gap-2">
-      <label for="role-code" class="text-sm font-medium text-zinc-700" i18n
-        >角色标识</label
-      >
-      <input
-        id="role-code"
-        pInputText
-        fluid
-        placeholder="例如：sales_manager"
-        i18n-placeholder
-        [(ngModel)]="draft.code"
-      />
-    </div>
-
-    <div class="flex flex-col gap-2">
-      <label for="role-desc" class="text-sm font-medium text-zinc-700" i18n
-        >描述</label
-      >
-      <textarea
-        id="role-desc"
-        pTextarea
-        rows="3"
-        fluid
-        placeholder="简要说明该角色的权限范围"
-        i18n-placeholder
-        [(ngModel)]="draft.description"
-      ></textarea>
-    </div>
-
-    <div class="flex flex-col gap-2">
-      <label for="role-status" class="text-sm font-medium text-zinc-700" i18n
-        >当前状态</label
-      >
-      <p-select
-        inputId="role-status"
-        styleClass="w-full"
-        [options]="statusOptions"
-        optionLabel="label"
-        optionValue="value"
-        [(ngModel)]="draft.status"
-      />
-    </div>
-  </div>
-
-  <ng-template #footer>
-    <div class="flex justify-end gap-2 pt-2">
-      <button
+      <p-inputgroup-addon>
+        <button pButton iconOnly variant="text" type="submit">
+          <i class="pi pi-search"></i>
+        </button>
+      </p-inputgroup-addon>
+    </p-inputgroup>
+  </form>
+</div>
+<div class="flex-1">
+  <div
+    class="grid gap-4 grid-flow-dense"
+    [style.grid-template-columns]="`repeat(${colcount}, minmax(0, 1fr))`"
+  >
+    @for (item of list.items; track item.id) {
+      <div
         pButton
-        type="button"
-        variant="text"
+        raised
         severity="secondary"
-        (click)="dialogVisible.set(false)"
-        i18n
+        class="justify-start! h-20! gap-4! p-4! opacity-75!"
+        (contextmenu)="onContextMenu($event, item)"
       >
-        取消
-      </button>
-      <button pButton type="button" (click)="save()">
-        {{ saveLabel() }}
-      </button>
-    </div>
-  </ng-template>
-</p-dialog>
+        <p-avatar
+          shape="circle"
+          size="large"
+          [label]="users.avatar(item).label"
+          [image]="users.avatar(item).image"
+        />
+        <div>
+          <div>{{ item.name }}</div>
+          <div class="text-sm">{{ item.email }}</div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+<div>
+  <p-paginator
+    (onPageChange)="
+      this.list.update({ count: $event.rows, skip: $event.first }, false)
+    "
+    [first]="this.list.skip"
+    [rows]="this.list.count"
+    [totalRecords]="this.list.total"
+    [rowsPerPageOptions]="[colcount * 4, colcount * 5, colcount * 6]"
+    [showFirstLastIcon]="false"
+  />
+</div>
+<div>
+  <user-update [submit]="update" [roles]="roles" />
+  <p-contextmenu #ucm [model]="menus" />
+</div>

@@ -34,7 +34,7 @@ export class PasswordResetMailer extends PasswordResetHandler {
   // The link goes to the address the account has stored, and works only while
   // the account keeps that address and this hash: any change invalidates it.
   async findUser(email: string) {
-    const found = await this.usersRepository.findCredentials(email);
+    const found = await this.usersRepository.token.credentials(email);
     return (
       found && {
         id: found.user.id,
@@ -49,6 +49,6 @@ export class PasswordResetMailer extends PasswordResetHandler {
   }
 
   async updatePassword(userId: string, passwordHash: string) {
-    await this.usersRepository.updatePasswordHash(userId, passwordHash);
+    await this.usersRepository.token.setHash(userId, passwordHash);
   }
 }

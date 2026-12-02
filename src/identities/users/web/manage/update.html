@@ -1,0 +1,109 @@
+<p-dialog
+  [(visible)]="visible"
+  [style]="forms.styles.popup"
+  i18n-header
+  header="更新"
+>
+  <ng-template #headless>
+    <form [formRoot]="form" class="size-full flex flex-col p-4">
+      <p-tabs value="general">
+        <p-tablist>
+          <p-tab value="general" i18n>用户信息</p-tab>
+          <p-tab value="roles" i18n>角色</p-tab>
+        </p-tablist>
+        <p-tabpanels>
+          <p-tabpanel value="general">
+            <div class="grid grid-cols-1 min-h-32 gap-4 py-2">
+              <div class="flex flex-col">
+                <p-floatlabel variant="on">
+                  <input
+                    id="update-email"
+                    pInputText
+                    fluid
+                    [formField]="form.email"
+                  />
+                  <label for="update-email" i18n="@@email">邮箱</label>
+                </p-floatlabel>
+
+                <small
+                  [class.hidden]="!forms.invalid(form.email())"
+                  class="error-tip"
+                  >{{ forms.error(form.email()) }}</small
+                >
+              </div>
+
+              <div class="flex flex-col">
+                <p-floatlabel variant="on">
+                  <input
+                    id="update-name"
+                    pInputText
+                    fluid
+                    [formField]="form.name"
+                  />
+                  <label for="update-name" i18n="@@name">名称</label>
+                </p-floatlabel>
+
+                <small
+                  [class.hidden]="!forms.invalid(form.name())"
+                  class="error-tip"
+                  >{{ forms.error(form.name()) }}</small
+                >
+              </div>
+
+              <div class="flex items-center gap-2">
+                <p-checkbox
+                  [formField]="form.verified"
+                  [binary]="true"
+                  inputId="update-verified"
+                />
+                <label pLabel for="update-verified" class="text-sm" i18n
+                  >已校验邮箱</label
+                >
+              </div>
+            </div>
+          </p-tabpanel>
+          <p-tabpanel value="roles">
+            <div class="grid grid-cols-2 min-h-32 gap-4 py-2">
+              <p-checkbox class="hidden!" />
+              @let selectRoles = entity().roles;
+              @for (item of roles(); track item.id) {
+                <div class="flex items-center gap-2" (click)="selectRole(item)">
+                  <div class="p-checkbox p-component">
+                    <div class="p-checkbox-box">
+                      <input
+                        class="hidden"
+                        type="checkbox"
+                        [id]="item.code"
+                        [checked]="selectRoles.has(item.id)"
+                        (click)="selectRole(item)"
+                      />
+                      @if (selectRoles.has(item.id)) {
+                        <i class="p-checkbox-icon pi pi-check"></i>
+                      }
+                    </div>
+                  </div>
+                  <label pLabel [for]="item.code">
+                    {{ item.name }} - {{ item.code }}
+                  </label>
+                </div>
+              }
+            </div>
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
+
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          pButton
+          severity="secondary"
+          (click)="visible = false"
+          i18n="@@cancel"
+        >
+          取消
+        </button>
+        <button pButton type="submit" i18n="@@update">更新</button>
+      </div>
+    </form>
+  </ng-template>
+</p-dialog>

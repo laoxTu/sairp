@@ -13,14 +13,17 @@ import { PagedResult } from '@/generals/dto.js';
 import { Grant as Granted } from '@/identities/api/index.js';
 
 import type {
-  GrantDto,
   RoleCreateDto,
   RoleDto,
   RoleListDto,
   RoleRequestDto,
   RoleUpdateDto,
 } from '../index.ts';
-import { roleRequestSchema } from '../index.ts';
+import {
+  roleCreateSchema,
+  roleRequestSchema,
+  roleUpdateSchema,
+} from '../index.ts';
 
 import { RolesService } from './service.ts';
 
@@ -44,13 +47,18 @@ export class RoleController {
 
   @Post('create')
   @Granted()
-  create(@Body() body: RoleCreateDto): Promise<void> {
+  create(
+    @Body({ schema: roleCreateSchema }) body: RoleCreateDto,
+  ): Promise<void> {
     return this.roles.create(body);
   }
 
   @Put('update/:id')
   @Granted()
-  update(@Param('id') id: string, @Body() body: RoleUpdateDto): Promise<void> {
+  update(
+    @Param('id') id: string,
+    @Body({ schema: roleUpdateSchema }) body: RoleUpdateDto,
+  ): Promise<void> {
     return this.roles.update(id, body);
   }
 
@@ -58,11 +66,5 @@ export class RoleController {
   @Granted()
   delete(@Param('id') id: string): Promise<void> {
     return this.roles.delete(id);
-  }
-
-  @Put('grant-list/:id')
-  @Granted()
-  grantList(@Param('id') id: string, @Body() body: GrantDto[]): Promise<void> {
-    return this.roles.grantList(id, body);
   }
 }

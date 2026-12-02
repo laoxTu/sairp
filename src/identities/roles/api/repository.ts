@@ -20,6 +20,46 @@ export class RolesRepository {
     private readonly db: DrizzleDb,
   ) {}
 
+  async list(
+    pager: PagedRequest,
+    condition?: SQL<unknown>,
+  ): Promise<PagedResult<Role>> {
+    const [total, items] = await Promise.all([
+      this.db.$count(dbt.role, condition),
+      this.db
+        .select()
+        .from(dbt.role)
+        .where(condition)
+        .limit(pager.count)
+        .offset(pager.skip)
+        .orderBy(asc(dbt.role.name), asc(dbt.role.code)),
+    ]);
+    return {
+      items,
+      total,
+    };
+  }
+
+  /**
+   * 带有用户和权限的对象
+   * 用于给角色管理使用
+   */
+  async get(
+    id: string,
+    withDetails: boolean = true,
+  ): Promise<Role | undefined> {
+    const role = await this.db.query.role.findFirst({
+      where: { id },
+      with: withDetails
+        ? {
+            users: { columns: cUser },
+            grants: { columns: cGrant },
+          }
+        : undefined,
+    });
+    return role;
+  }
+
   async create(input: RoleCreate) {
     const [role] = await this.db.insert(dbt.role).values(input).returning();
     return role;
@@ -45,102 +85,65 @@ export class RolesRepository {
     return (await this.db.$count(dbt.role, eq(dbt.role.code, code))) > 0;
   }
 
-  /**
-   * 带有用户和权限的对象
-   * 用于给角色管理使用
-   */
-  async get(
-    id: string,
-    withDetails: boolean = true,
-  ): Promise<Role | undefined> {
-    const role = await this.db.query.role.findFirst({
-      where: { id },
-      with: withDetails
-        ? {
-            users: { columns: cUser },
-            grants: { columns: cGrant },
-          }
-        : undefined,
-    });
-    return role;
-  }
-
-  async grant(role: Role, permission: string, active: boolean | null) {
-    if (active === null) {
-      await this.db
-        .delete(dbt.grant)
-        .where(and(eq(dbt.grant.rid, role.id), eq(dbt.grant.code, permission)));
-    } else {
-      await this.db
-        .insert(dbt.grant)
-        .values({
-          rid: role.id,
-          code: permission,
-          active,
-        })
-        .onConflictDoUpdate({
-          target: [dbt.grant.rid, dbt.grant.code],
-          set: { active },
-        });
-    }
-    this.grantsCache.delete(role.code);
-  }
-
-  async grantList(role: Role, list: Grant[]) {
-    await this.db.transaction(async (tx) => {
-      await tx.delete(dbt.grant).where(eq(dbt.grant.rid, role.id));
-      await tx
-        .insert(dbt.grant)
-        .values(list.map((u) => ({ ...u, rid: role.id })));
-    });
-    this.grantsCache.delete(role.code);
-  }
-
-  /**
-   * 获取缓存的角色权限
-   */
-  listGranted(code: string): Promise<ReadonlyMap<string, boolean>> {
-    let grants = this.grantsCache.get(code);
-    if (!grants) {
-      grants = (async () => {
-        try {
-          const role = await this.db.query.role.findFirst({
-            where: { code },
-            columns: { id: true },
-            with: {
-              grants: { columns: cGrant },
-            },
-          });
-          return new Map<string, boolean>(
-            role?.grants.map((u) => [u.code, u.active]),
+  grant = {
+    set: async (role: Role, grant: Grant) => {
+      if (grant.active === undefined) {
+        await this.db
+          .delete(dbt.grant)
+          .where(
+            and(eq(dbt.grant.rid, role.id), eq(dbt.grant.code, grant.code)),
           );
-        } catch (error) {
-          this.grantsCache.delete(code);
-          throw error;
-        }
-      })();
-      this.grantsCache.set(code, grants);
-    }
-    return grants;
-  }
-
-  async list(
-    pager: PagedRequest,
-    condition?: SQL<unknown>,
-  ): Promise<PagedResult<Role>> {
-    const [total, items] = await Promise.all([
-      this.db.$count(dbt.role, condition),
-      this.db
-        .select()
-        .from(dbt.role)
-        .where(condition)
-        .limit(pager.count)
-        .offset(pager.skip)
-        .orderBy(asc(dbt.role.name), asc(dbt.role.code)),
-    ]);
-    return {
-      items,
-      total,
-    };
-  }
+      } else {
+        await this.db
+          .insert(dbt.grant)
+          .values({
+            rid: role.id,
+            code: grant.code,
+            active: grant.active,
+          })
+          .onConflictDoUpdate({
+            target: [dbt.grant.rid, dbt.grant.code],
+            set: { active: grant.active },
+          });
+      }
+      this.grantsCache.delete(role.code);
+    },
+    replace: async (role: Role, list: Grant[]) => {
+      await this.db.transaction(async (tx) => {
+        await tx.delete(dbt.grant).where(eq(dbt.grant.rid, role.id));
+        if (list.length)
+          await tx
+            .insert(dbt.grant)
+            .values(list.map((u) => ({ ...u, rid: role.id })));
+      });
+      this.grantsCache.delete(role.code);
+    },
+    /**
+     * 获取缓存的角色权限
+     */
+    list: (code: string): Promise<ReadonlyMap<string, boolean>> => {
+      let grants = this.grantsCache.get(code);
+      if (!grants) {
+        grants = (async () => {
+          try {
+            const role = await this.db.query.role.findFirst({
+              where: { code },
+              columns: { id: true },
+              with: {
+                grants: { columns: cGrant },
+              },
+            });
+            return new Map<string, boolean>(
+              role?.grants.map((u) => [u.code, u.active]),
+            );
+          } catch (error) {
+            this.grantsCache.delete(code);
+            throw error;
+          }
+        })();
+        this.grantsCache.set(code, grants);
+      }
+      return grants;
+    },
+  };
 }

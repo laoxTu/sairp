@@ -24,7 +24,7 @@ export class JwtAuth extends JwtBearerProvider<UserToken> {
   // Returning null (the user was deleted) rejects the token.
   async validate({ sub }: JwtClaims) {
     if (sub) {
-      const user = await this.usersRepository.findById(sub);
+      const user = await this.usersRepository.token.find(sub);
       if (user && !user.lock) return user;
     }
     return null;

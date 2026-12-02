@@ -1,35 +1,72 @@
-<div class="mx-auto flex flex-col w-full max-w-360 gap-8 py-3 px-6">
-  <div class="flex justify-between">
-    <div class="space-y-4 max-w-xl">
-      <h1 class="text-3xl font-bold text-zinc-900" i18n>角色与权限</h1>
-      <p class="text-sm font-normal text-zinc-500" i18n>
-        创建角色以及配置角色的权限。
-      </p>
-    </div>
+<div class="flex justify-between">
+  <div class="space-y-4 max-w-xl">
+    <h1 class="text-3xl font-bold text-zinc-900" i18n>角色与权限</h1>
+    <p class="text-sm font-normal text-zinc-500" i18n>
+      创建角色以及配置角色的权限。
+    </p>
+  </div>
 
-    <div class="flex gap-2 items-end">
-      <role-create [submit]="create" />
-    </div>
+  <div class="flex gap-2 items-end">
+    <role-create [submit]="create" />
   </div>
-  <div class="flex gap-6">
-    <div class="rounded bg-white/75 p-1">
-      <role-list
-        [virtualization]="roles"
-        [delete]="delete"
-        [(select)]="select"
-      />
-    </div>
-    <div class="rounded bg-white/75 p-6 w-full">
-      @let selected = select();
-      @if (selected) {
-        <role-update
-          [permissions]="permissions"
-          [id]="selected.id"
-          [submit]="update"
+</div>
+<div class="flex-1 flex gap-6">
+  <div class="space-y-2 rounded bg-white/75 p-1">
+    <form [formRoot]="form">
+      <p-inputgroup>
+        <input
+          pInputText
+          fluid
+          [formField]="form.filter"
+          i18n-placeholder
+          placeholder="搜索角色"
         />
-      } @else {
-        <div class="m-auto" i18n>请选择一个角色</div>
-      }
-    </div>
+        <p-inputgroup-addon>
+          <button pButton iconOnly variant="text" type="submit">
+            <i class="pi pi-search"></i>
+          </button>
+        </p-inputgroup-addon>
+      </p-inputgroup>
+    </form>
+    <p-scroller
+      class="w-full scrollbar-none"
+      [items]="list.items"
+      [loading]="list.loading"
+      [itemSize]="50"
+      [showLoader]="true"
+      [lazy]="true"
+      (onLazyLoad)="list.lazy($event)"
+    >
+      <ng-template #item let-item let-options="options">
+        @if (item) {
+          <div
+            pButton
+            fluid
+            variant="text"
+            class="justify-start!"
+            [class.active]="select()?.id === item.id"
+            (click)="select.set(item)"
+            (contextmenu)="onContextMenu($event, item)"
+          >
+            {{ item.name }} - {{ item.code }}
+          </div>
+        }
+      </ng-template>
+    </p-scroller>
   </div>
+  <div class="rounded bg-white/75 p-6 w-full">
+    @let selected = select();
+    @if (selected) {
+      <role-update
+        [permissions]="permissions"
+        [id]="selected.id"
+        [submit]="update"
+      />
+    } @else {
+      <div class="m-auto" i18n>请选择一个角色</div>
+    }
+  </div>
+</div>
+<div>
+  <p-contextmenu #rcm [model]="menus" />
 </div>

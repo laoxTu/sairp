@@ -1,0 +1,50 @@
+<button pButton (click)="visible = true">
+  <i class="pi pi-plus"></i><span i18n>新建用户</span>
+</button>
+<p-dialog
+  [(visible)]="visible"
+  [style]="forms.styles.popup"
+  i18n-header
+  header="新用户"
+>
+  <form [formRoot]="form" class="size-full flex flex-col">
+    <div class="grid grid-cols-1 py-2 gap-4 min-h-32">
+      <div class="flex flex-col">
+        <p-floatlabel variant="on">
+          <input id="create-email" pInputText fluid [formField]="form.email" />
+          <label for="create-email" i18n="@@email">邮箱</label>
+        </p-floatlabel>
+
+        <small
+          [class.hidden]="!forms.invalid(form.email())"
+          class="error-tip"
+          >{{ forms.error(form.email()) }}</small
+        >
+      </div>
+
+      <div class="flex flex-col">
+        <p-floatlabel variant="on">
+          <input id="create-name" pInputText fluid [formField]="form.name" />
+          <label for="create-name" i18n="@@name">名称</label>
+        </p-floatlabel>
+
+        <small [class.hidden]="!forms.invalid(form.name())" class="error-tip">{{
+          forms.error(form.name())
+        }}</small>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2">
+      <button
+        type="button"
+        pButton
+        severity="secondary"
+        (click)="visible = false"
+        i18n="@@cancel"
+      >
+        取消
+      </button>
+      <button pButton type="submit" i18n="@@create">创建</button>
+    </div>
+  </form>
+</p-dialog>

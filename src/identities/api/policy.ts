@@ -9,12 +9,12 @@ import { UsersService } from '../users/api/service.ts';
 export class GrantPolicy {
   constructor(private readonly users: UsersService) {}
 
-  async granted(user: UserToken | null, code: string) {
+  async check(user: UserToken | null, code: string) {
     if (!user) return false;
-    return await this.users.granted(user, code);
+    return await this.users.grant.check(user, code);
   }
 }
 
 export function Grant(permission: string = admin) {
-  return Can(GrantPolicy, 'granted', () => [permission]);
+  return Can(GrantPolicy, 'check', () => [permission]);
 }
