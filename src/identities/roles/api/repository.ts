@@ -1,11 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, SQL } from 'drizzle-orm';
 
-import type { DrizzleDb } from '@/generals/database/api/index.js';
-import { Drizzle } from '@/generals/database/api/index.js';
-import { Entity, PagedRequest, PagedResult } from '@/generals/index.js';
-import * as dbt from '@/generated/api/dbt.js';
-import { cUser } from '@/identities/users/api/index.js';
+import type { DrizzleDb } from '@/generals/api/db.js';
+import { Drizzle } from '@/generals/api/db.js';
+import { Entity, PagedRequest, PagedResult } from '@/generals/dtos.js';
+import * as dbt from '@g/api/dbt.js';
+import { cUser } from '@g/api/models.js';
 
 import { cGrant, Grant, Role, RoleCreate, RoleUpdate } from './models.js';
 

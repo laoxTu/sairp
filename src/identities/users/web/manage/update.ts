@@ -10,25 +10,31 @@ import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
 import { FloatLabelModule } from 'primeng/floatlabel';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { InputPasswordModule } from 'primeng/inputpassword';
 import { InputTextModule } from 'primeng/inputtext';
 import { LabelModule } from 'primeng/label';
+import { ProgressBarModule } from 'primeng/progressbar';
 import { TabsModule } from 'primeng/tabs';
+import { TagModule } from 'primeng/tag';
 
-import { ComponentBase, FormsService } from '@/generals/web/index.js';
-import { RoleListDto } from '@/identities/roles/dto.js';
+import { ComponentBase, FormsService } from '@/generals/web/components.js';
+import { RoleListDto, UserDto, UserUpdateDto } from '@g/dtos.js';
 
-import { UserDto, UserUpdateDto } from '../../index.ts';
-
-type UserUpdateView = Omit<UserUpdateDto, 'name' | 'roles'> & {
+type UserUpdateView = Omit<UserUpdateDto, 'name' | 'roles' | 'password'> & {
   name: string;
   roles: Set<string>;
+  password: string;
 };
 
 function defaultValue(): UserUpdateView {
   return {
     verified: false,
+    lock: false,
     name: '',
     avatar: '',
+    password: '',
     email: '',
     roles: new Set(),
   };
@@ -42,9 +48,14 @@ function defaultValue(): UserUpdateView {
     TabsModule,
     LabelModule,
     FloatLabelModule,
+    IconFieldModule,
     InputTextModule,
+    InputPasswordModule,
+    InputIconModule,
     CheckboxModule,
+    TagModule,
     ButtonModule,
+    ProgressBarModule,
   ],
   selector: 'user-update',
   templateUrl: `./update.html`,
@@ -54,6 +65,7 @@ export class UserUpdateComponent extends ComponentBase {
 
   protected readonly forms = inject(FormsService);
   protected visible = false;
+  protected mask = true;
   protected id = '';
   protected readonly entity = signal<UserUpdateView>(defaultValue());
 
@@ -64,7 +76,9 @@ export class UserUpdateComponent extends ComponentBase {
       email: entity.email,
       name: entity.name ?? '',
       avatar: entity.avatar,
+      password: '',
       verified: entity.verified,
+      lock: entity.lock,
       roles: new Set(entity.roles?.map((u) => u.id) ?? []),
     });
     this.refresh();

@@ -2,11 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, SQL } from 'drizzle-orm';
 import { LRUCache } from 'lru-cache';
 
-import type { DrizzleDb } from '@/generals/database/api/index.js';
-import { Drizzle } from '@/generals/database/api/index.js';
-import { Entity, PagedRequest, PagedResult } from '@/generals/index.js';
-import * as dbt from '@/generated/api/dbt.js';
-import { cRole, Role } from '@/identities/roles/api/index.js';
+import type { DrizzleDb } from '@/generals/api/db.js';
+import { Drizzle } from '@/generals/api/db.js';
+import { cRole, Role } from '@/identities/roles/api/models.js';
+import * as dbt from '@g/api/dbt.js';
+import type { Entity, PagedRequest, PagedResult } from '@g/dtos.js';
 
 import { normalizeEmail } from './constants.js';
 import { cUser, User, UserCreate, UserToken, UserUpdate } from './models.js';
@@ -76,14 +76,17 @@ export class UsersRepository {
       .set(input)
       .where(eq(dbt.user.id, id))
       .returning({ id: dbt.user.id });
+    this.usersCache.delete(id);
     return identity;
   }
 
   async delete(id: string) {
-    return await this.db
+    const result = await this.db
       .delete(dbt.user)
       .where(eq(dbt.user.id, id))
       .returning({ id: dbt.user.id });
+    this.usersCache.delete(id);
+    return result;
   }
 
   token = {

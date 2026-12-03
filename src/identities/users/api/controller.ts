@@ -9,23 +9,22 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { PagedResult } from '@/generals/dto.js';
-import { Grant as Granted } from '@/identities/api/index.js';
-
+import { Granted } from '@/identities/api/policy.js';
 import type {
+  PagedResult,
   UserCreateDto,
   UserDto,
   UserListDto,
   UserRequestDto,
   UserUpdateDto,
-} from '../index.ts';
+} from '@g/dtos.js';
 import {
   userCreateSchema,
   userRequestSchema,
   userUpdateSchema,
-} from '../index.ts';
+} from '@g/dtos.js';
 
-import { UsersService } from './service.ts';
+import { UsersService } from './service.js';
 
 @Controller('user')
 export class UserController {

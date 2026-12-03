@@ -12,7 +12,7 @@ import {
 
 import { at } from '@/generals/database/api/constants.js';
 
-import { sCreate, sDelete, sUpdate } from './constants.ts';
+import { sCreate, sDelete, sUpdate } from './constants.js';
 
 // 编辑中的预设，不保留历史信息
 export const user = pgTable(

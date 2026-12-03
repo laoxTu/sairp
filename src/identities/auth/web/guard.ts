@@ -8,7 +8,7 @@ import {
 
 import { admin } from '@/identities/permission.js';
 
-import { AuthService } from './auth.service.ts';
+import { AuthService } from './auth.service.js';
 
 // 未登录的人员无法访问，直接跳转登录页
 @Injectable({ providedIn: 'root' })

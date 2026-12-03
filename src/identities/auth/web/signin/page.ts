@@ -16,14 +16,11 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputPasswordModule } from 'primeng/inputpassword';
 import { InputTextModule } from 'primeng/inputtext';
 
-import {
-  ComponentBase,
-  FormsService,
-} from '@/generals/web/components/index.js';
+import { ComponentBase, FormsService } from '@/generals/web/components.js';
+import type { SignInDto } from '@g/dtos.js';
 
-import type { SignInDto } from '../../index.ts';
-import { errors } from '../../index.ts';
-import { AuthService } from '../auth.service.ts';
+import { errors } from '../../constants.js';
+import { AuthService } from '../auth.service.js';
 
 @Component({
   imports: [

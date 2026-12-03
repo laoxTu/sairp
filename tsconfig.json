@@ -5,13 +5,14 @@
     "experimentalDecorators": true,
     "isolatedModules": true,
     "module": "nodenext",
+    "moduleResolution": "NodeNext",
     "paths": {
       "@/*": ["./src/*"],
       "@api/*": ["./api/*"],
+      "@g/*": ["./src/generated/*"],
       "@plugins/*": ["./plugins/*"],
       "@web/*": ["./web/*"]
     },
-    "rewriteRelativeImportExtensions": true,
     "rootDir": ".",
     "skipLibCheck": true,
     "target": "ES2023",

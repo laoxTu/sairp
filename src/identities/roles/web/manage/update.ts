@@ -13,11 +13,10 @@ import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
 import { LabelModule } from 'primeng/label';
 
-import { ComponentBase, FormsService } from '@/generals/web/index.js';
-
-import { RoleUpdateDto } from '../../dto.ts';
-import { PermissionGroup } from '../index.ts';
-import { RoleProxy } from '../proxy.ts';
+import { ComponentBase, FormsService } from '@/generals/web/components.js';
+import { RoleUpdateDto } from '@g/dtos.js';
+import { RoleProxy } from '@g/web/proxy.js';
+import { PermissionGroup } from '@g/web/types.js';
 
 interface RoleUpdateView extends Omit<RoleUpdateDto, 'grants'> {
   grants: Record<string, boolean | undefined>;

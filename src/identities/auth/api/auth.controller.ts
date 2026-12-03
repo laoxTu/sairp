@@ -14,11 +14,11 @@ import { hours, minutes, SkipThrottle, Throttle } from '@nestjs/throttler';
 
 import type { UserTokenDto } from '@/identities/users/dto.js';
 
-import { errors } from '../constants.ts';
-import type { SignInDto, SignInResult, SignUpDto } from '../dto.ts';
-import { signInSchema, signUpSchema } from '../dto.ts';
+import { errors } from '../constants.js';
+import type { SignInDto, SignInResult, SignUpDto } from '../dto.js';
+import { signInSchema, signUpSchema } from '../dto.js';
 
-import { CredentialsService } from './credentials.service.ts';
+import { CredentialsService } from './credentials.service.js';
 
 @Public()
 @Controller('auth')

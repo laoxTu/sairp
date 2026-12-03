@@ -43,14 +43,15 @@
           />
           <p-inputicon (click)="mask = !mask" style="cursor: pointer">
             @if (mask) {
-              <svg data-p-icon="eye"></svg>
+              <i class="pi pi-eye"></i>
             } @else {
-              <svg data-p-icon="eye-slash"></svg>
+              <i class="pi pi-eye-slash"></i>
             }
           </p-inputicon>
         </p-icon-field>
         <label for="signup-password" i18n="@@password">密码</label>
       </p-floatlabel>
+      @let strengthInfo = forms.getPasswordStrength(model().password);
       <div class="flex py-1 gap-2" [class.hidden]="!strengthInfo">
         <p-progressbar
           class="m-auto flex-1"
@@ -79,7 +80,7 @@
       i18n="@@signup"
     >
       @if (signUp().submitting()) {
-        <svg data-p-icon="spinner" class="animate-spin" />
+        <i class="pi pi-spinner animate-spin"></i>
       }
       注册
     </button>

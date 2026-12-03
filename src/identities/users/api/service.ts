@@ -1,20 +1,18 @@
+import { PasswordHasher } from '@nestjs/authentication';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ilike, or } from 'drizzle-orm';
 
-import { PagedRequest } from '@/generals/dto.js';
-import * as dbt from '@/generated/api/dbt.js';
 import { RolesRepository } from '@/identities/roles/api/repository.js';
-
-import { UserCreateDto, UserUpdateDto } from '../index.ts';
-
-import { UsersRepository } from './repository.ts';
-
-import { UserToken } from './index.ts';
+import * as dbt from '@g/api/dbt.js';
+import { UserToken } from '@g/api/models.js';
+import { UsersRepository } from '@g/api/repository.js';
+import { PagedRequest, UserCreateDto, UserUpdateDto } from '@g/dtos.js';
 
 @Injectable()
 export class UsersService {
   constructor(
     private readonly users: UsersRepository,
+    private readonly passwordHasher: PasswordHasher,
     private readonly rolesRepository: RolesRepository,
   ) {}
 
@@ -36,14 +34,20 @@ export class UsersService {
     return user;
   }
 
-  async create(input: UserCreateDto) {
-    await this.users.create(input);
+  async create({ password, ...user }: UserCreateDto) {
+    await this.users.create({
+      ...user,
+      hash: await this.passwordHasher.hash(password),
+    });
   }
 
-  async update(id: string, input: UserUpdateDto) {
-    await this.users.update(id, input);
-    if (input.roles) {
-      await this.roles.replace(id, input.roles);
+  async update(id: string, { password, roles, ...user }: UserUpdateDto) {
+    await this.users.update(id, {
+      ...user,
+      hash: password ? await this.passwordHasher.hash(password) : undefined,
+    });
+    if (roles) {
+      await this.roles.replace(id, roles);
     }
   }
 

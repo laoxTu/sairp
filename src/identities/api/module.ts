@@ -12,12 +12,12 @@ import {
 import { minutes, normalizeIp, ThrottlerModule } from '@nestjs/throttler';
 
 import { accountEmail } from '@/identities/auth/api/account-email.js';
-import { AuthModule } from '@/identities/auth/api/index.js';
-import { UsersModule } from '@/identities/users/api/index.js';
+import { AuthModule } from '@/identities/auth/api/module.js';
+import { UsersModule } from '@/identities/users/api/module.js';
 
-import { RolesModule } from '../roles/api/module.ts';
+import { RolesModule } from '../roles/api/module.js';
 
-import { GrantPolicy } from './policy.ts';
+import { GrantPolicy } from './policy.js';
 
 @Module({
   imports: [

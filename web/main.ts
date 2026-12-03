@@ -11,7 +11,7 @@ import { providePrimeNG } from 'primeng/config';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 
-import { provideModules } from '@/generated/web/provides';
+import { provideModules } from '@g/web/provides';
 
 import { provideRouter } from './routes';
 import { theme } from './theme';

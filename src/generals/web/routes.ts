@@ -1,13 +1,12 @@
 import { AdminGrad } from '@/identities/auth/web/guard.js';
 
-import { ConsoleHomePage, HomePage } from '../../generals/web/home/index.ts';
-
-import { BlankLayout } from './blank-layout.ts';
-import { ConsoleLayout } from './console-layout/index.ts';
-import { MainLayout } from './main-layout/index.ts';
-import { SignLayout } from './sign-layout/index.ts';
-
-import { RouteConfigureContext } from './index.ts';
+import { BlankLayout } from './blank-layout.js';
+import { ConsoleLayout } from './console-layout/comp.js';
+import { ConsoleHomePage } from './console-layout/home.js';
+import { MainLayout } from './main-layout/comp.js';
+import { HomePage } from './main-layout/home.js';
+import { RouteConfigureContext } from './router.js';
+import { SignLayout } from './sign-layout/comp.js';
 
 export default function (ctx: RouteConfigureContext) {
   ctx.layouts.main = {

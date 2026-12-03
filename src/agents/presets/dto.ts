@@ -1,0 +1,30 @@
+import z from 'zod';
+
+import { Entity, pagedRequestSchema } from '@/generals/dtos.js';
+
+export const presetRequestSchema = pagedRequestSchema.extend({
+  filter: z.string().trim().optional(),
+});
+
+export type PresetRequestDto = z.infer<typeof presetRequestSchema>;
+
+export const presetSchema = z.object({
+  code: z.string().min(3).max(32).nonempty(),
+  tags: z.array(z.string().min(3).max(128).nonempty()),
+});
+
+export type PresetDtoBase = z.infer<typeof presetSchema>;
+
+export interface PresetListDto extends PresetDtoBase, Entity {}
+
+export interface PresetDto extends PresetDtoBase, Entity {}
+
+export const presetUpdateSchema = presetSchema.extend({});
+
+export type PresetUpdateDto = z.infer<typeof presetUpdateSchema> & {};
+
+export const presetCreateSchema = presetSchema.extend({});
+
+export type PresetCreateDto = z.infer<typeof presetCreateSchema> & {
+  desc: unknown;
+};

@@ -6,7 +6,7 @@
 // import { provider } from '@/generals/database/api/provider.js';
 // import { DrizzleDb } from '@/generals/database/api/types.js';
 
-// import { DrizzleAuthenticationStore } from './store.ts';
+// import { DrizzleAuthenticationStore } from './store.js';
 
 // type Database = DrizzleDb;
 

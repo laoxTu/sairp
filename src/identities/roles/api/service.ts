@@ -1,12 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ilike, or } from 'drizzle-orm';
 
-import { PagedRequest } from '@/generals/dto.js';
-import * as dbt from '@/generated/api/dbt.js';
-
-import { GrantDto, RoleCreateDto, RoleUpdateDto } from '../index.ts';
-
-import { RolesRepository } from './repository.ts';
+import { PagedRequest } from '@/generals/dtos.js';
+import * as dbt from '@g/api/dbt.js';
+import { RolesRepository } from '@g/api/repository.js';
+import { GrantDto, RoleCreateDto, RoleUpdateDto } from '@g/dtos.js';
 
 @Injectable()
 export class RolesService {

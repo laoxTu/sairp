@@ -5,10 +5,10 @@ import {
   ConsoleMenuContributor,
   MainMenuConfigureContext,
   MainMenuContributor,
-} from '@/generals/web/index.js';
+} from '@g/web/types.js';
 
-import { AuthService } from '../auth/web/auth.service.ts';
-import { admin } from '../permission.ts';
+import { AuthService } from '../auth/web/auth.service.js';
+import { admin } from '../permission.js';
 
 @Injectable({ providedIn: 'root' })
 export class IdentityMenuContributor implements MainMenuContributor {

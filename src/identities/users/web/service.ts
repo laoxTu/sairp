@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { UserDtoBase } from '@/identities/users/index.js';
+import { UserDtoBase } from '@g/dtos.js';
 
 @Injectable({
   providedIn: 'root',

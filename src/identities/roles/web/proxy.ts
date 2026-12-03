@@ -3,8 +3,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type { PagedResult } from '@/generals/dto.js';
-import type { RoleCreateDto, RoleDto, RoleListDto, RoleRequestDto, RoleUpdateDto } from '../index.ts';
+import type { PagedResult, RoleCreateDto, RoleDto, RoleListDto, RoleRequestDto, RoleUpdateDto } from '@g/dtos.js';
 
 @Service()
 export class RoleProxy {

@@ -8,19 +8,19 @@ import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 import { InputTextModule } from 'primeng/inputtext';
 import { ScrollerModule } from 'primeng/scroller';
 
-import { ComponentBase, Virtualization } from '@/generals/web/index.js';
-
+import { ComponentBase, Virtualization } from '@/generals/web/components.js';
 import {
   RoleCreateDto,
   RoleListDto,
   RoleRequestDto,
   RoleUpdateDto,
-} from '../../dto.ts';
-import { PermissionGroup, PermissionProvider } from '../index.ts';
-import { RoleProxy } from '../proxy.ts';
+} from '@g/dtos.js';
+import { PermissionProvider } from '@g/web/providers.js';
+import { RoleProxy } from '@g/web/proxy.js';
+import { PermissionGroup } from '@g/web/types.js';
 
-import { RoleCreateComponent } from './create.ts';
-import { RoleUpdateComponent } from './update.ts';
+import { RoleCreateComponent } from './create.js';
+import { RoleUpdateComponent } from './update.js';
 
 type RoleRequestView = Omit<RoleRequestDto, 'skip' | 'count'> & {
   filter: string;

@@ -1,5 +1,5 @@
 import { grant, role } from '@/identities/api/schemas.js';
-import { UserRef } from '@/identities/users/api/index.js';
+import type { UserRef } from '@g/api/models.js';
 
 export const cRole = { desc: false } as const;
 export const cGrant = { rid: false } as const;

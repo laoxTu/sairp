@@ -5,7 +5,8 @@ import {
 } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 
-import { UsersRepository, UserToken } from '@/identities/users/api/index.js';
+import type { UserToken } from '@g/api/models.js';
+import { UsersRepository } from '@g/api/repository.js';
 
 @Injectable()
 export class SessionAuth extends SessionCookieProvider<UserToken> {

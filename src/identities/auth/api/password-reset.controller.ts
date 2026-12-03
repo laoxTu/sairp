@@ -11,7 +11,7 @@ import { minutes, Throttle } from '@nestjs/throttler';
 import type { EmailDto, ResetPasswordDto, SignInResult } from '../dto.js';
 import { emailSchema, resetPasswordSchema } from '../dto.js';
 
-import { accountEmail } from './account-email.ts';
+import { accountEmail } from './account-email.js';
 
 @Public()
 @Controller('auth/password')

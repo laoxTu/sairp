@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { LogoComponent } from '../index.ts';
+import { LogoComponent } from '../components.js';
 
 @Component({
   imports: [RouterOutlet, LogoComponent],

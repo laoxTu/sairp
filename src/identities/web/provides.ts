@@ -1,13 +1,11 @@
-import { consoleMenus, Provider, register } from '@/generals/web/index.js';
-import { mainMenus } from '@/generals/web/main-layout/index.js';
-
-import { permissions } from '../roles/web/index.ts';
+import { Provider, register } from '@/generals/web/registry/types.js';
+import { consoleMenus, mainMenus, permissions } from '@g/web/providers.js';
 
 import {
   IdentityConsoleMenuContributor,
   IdentityMenuContributor,
-} from './menu.ts';
-import { IdentityPermissionContributor } from './permission.ts';
+} from './menu.js';
+import { IdentityPermissionContributor } from './permission.js';
 
 export default function (): Provider[] {
   return [

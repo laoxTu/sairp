@@ -8,13 +8,11 @@ import { MegaMenuModule } from 'primeng/megamenu';
 import { MenuModule } from 'primeng/menu';
 import { RippleModule } from 'primeng/ripple';
 
-import { ComponentBase } from '@/generals/web/components/index.js';
+import { ComponentBase, LogoComponent } from '@/generals/web/components.js';
 import { AuthService, UserConfig } from '@/identities/auth/web/auth.service.js';
-import { UsersService } from '@/identities/users/web/index.js';
+import { UsersService } from '@/identities/users/web/service.js';
 
-import { LogoComponent } from '../index.ts';
-
-import { MainMenuProvider } from './provider.ts';
+import { MainMenuProvider } from './provider.js';
 
 @Component({
   imports: [

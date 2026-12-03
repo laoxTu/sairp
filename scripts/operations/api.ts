@@ -3,7 +3,8 @@ import path from 'node:path';
 import fs from 'fs/promises';
 
 import { Descriptor } from './models.js';
-import { generateProxy } from './proxy.ts';
+import { generateProxy } from './proxy.js';
+import { generateExports } from './utils.js';
 
 /**
  * 生成schema集合，作为dbt(able)引用
@@ -46,7 +47,7 @@ async function generateRelation(root: string, descriptors: Descriptor[]) {
     try {
       await fs.access(filename);
       exports.push({
-        name: `...${id}`,
+        name: `  ...${id},`,
         import: `import ${id} from '${headinfo.alias}/${relative}/api/relations.js';`,
       });
     } catch {}
@@ -56,7 +57,7 @@ async function generateRelation(root: string, descriptors: Descriptor[]) {
   await fs.writeFile(
     path.join(root, 'src/generated/api/relations.ts'),
     `${exports.map((u) => u.import).join('\n')}\n\n` +
-      `export default { ${exports.map((u) => u.name).join(', ')} };`,
+      `export default {\n${exports.map((u) => u.name).join('\n')}\n};`,
   );
 }
 
@@ -79,7 +80,7 @@ async function generateModules(root: string, descriptors: Descriptor[]) {
     try {
       await fs.access(filename);
       exports.push({
-        name: `${api}Module`,
+        name: `  ${api}Module,`,
         import: `import { ${api}Module } from '${headinfo.alias}/${relative}/api/module.js';`,
       });
     } catch {}
@@ -89,7 +90,7 @@ async function generateModules(root: string, descriptors: Descriptor[]) {
   await fs.writeFile(
     path.join(root, 'src/generated/api/modules.ts'),
     `${exports.map((u) => u.import).join('\n')}\n\n` +
-      `export default [ ${exports.map((u) => u.name).join(', ')} ];`,
+      `export default [\n${exports.map((u) => u.name).join('\n')}\n];`,
   );
 }
 
@@ -103,5 +104,8 @@ export async function generateApi(root: string, descriptors: Descriptor[]) {
   await generateSchemas(root, descriptors);
   await generateRelation(root, descriptors);
   await generateModules(root, descriptors);
+  await generateExports(root, descriptors, 'dtos');
+  await generateExports(root, descriptors, 'api/models');
+  await generateExports(root, descriptors, 'api/repositories');
   await generateProxy();
 }

@@ -1,5 +1,5 @@
 import { user } from '@/identities/api/schemas.js';
-import { RoleCode, RoleRef } from '@/identities/roles/api/index.js';
+import type { RoleCode, RoleRef } from '@/identities/roles/api/models.js';
 
 export const cUser = { hash: false, stamp: false } as const;
 export type UserRef = Omit<typeof user.$inferSelect, keyof typeof cUser>;

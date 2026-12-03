@@ -1,6 +1,6 @@
 import { uuid } from 'drizzle-orm/pg-core';
 
-import { at } from '@/generals/database/api/index.js';
+import { at } from '@/generals/api/db.js';
 
 export const sCreate = {
   createdAt: at('created_at').notNull().defaultNow(),

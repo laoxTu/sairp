@@ -10,8 +10,8 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
-import { sCreate, sDelete, sUpdate } from '../../identities/api/constants.ts';
-import { sEntry } from '../../realms/api/constants.ts';
+import { sCreate, sDelete, sUpdate } from '../../identities/api/constants.js';
+import { sEntry } from '../../realms/api/constants.js';
 
 // 编辑中的预设，不保留历史信息
 export const preset = pgTable(
@@ -61,7 +61,7 @@ export const publish = pgTable(
       .default(sql`uuidv7()`),
     // 编码，用于确认预设的唯一性
     pid: uuid().notNull(),
-    // 标签，用于筛选
+    // 版本，每发布一次是一个版本
     ver: integer().notNull().default(0),
     ...sCreate,
     ...sDelete,

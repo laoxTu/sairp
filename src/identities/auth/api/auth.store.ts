@@ -8,9 +8,9 @@ import { AuthenticationStorage } from '@nestjs/authentication';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, isNull, lt, lte } from 'drizzle-orm';
 
-import type { DrizzleDb } from '@/generals/database/api/index.js';
-import { Drizzle } from '@/generals/database/api/index.js';
-import * as dbt from '@/generated/api/dbt.js';
+import type { DrizzleDb } from '@/generals/api/db.js';
+import { Drizzle } from '@/generals/api/db.js';
+import * as dbt from '@g/api/dbt.js';
 
 /**
  * Keeps dbt.session, refresh tokens, authenticators and pending links in

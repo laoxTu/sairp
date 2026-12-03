@@ -13,9 +13,8 @@ import {
   Post,
 } from '@nestjs/common';
 
-import type { UserToken } from '@/identities/users/api/index.js';
-
-import { EmailVerifyDto } from '../index.ts';
+import type { UserToken } from '@g/api/models.js';
+import type { EmailVerifyDto } from '@g/dtos.js';
 
 @Controller('auth/email')
 @Can.Anyone()

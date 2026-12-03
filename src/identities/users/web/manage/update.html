@@ -21,6 +21,7 @@
                     pInputText
                     fluid
                     [formField]="form.email"
+                    [class.p-invalid]="forms.invalid(form.email())"
                   />
                   <label for="update-email" i18n="@@email">邮箱</label>
                 </p-floatlabel>
@@ -39,6 +40,7 @@
                     pInputText
                     fluid
                     [formField]="form.name"
+                    [class.p-invalid]="forms.invalid(form.name())"
                   />
                   <label for="update-name" i18n="@@name">名称</label>
                 </p-floatlabel>
@@ -49,16 +51,68 @@
                   >{{ forms.error(form.name()) }}</small
                 >
               </div>
+              <div class="flex flex-col">
+                <p-floatlabel variant="on">
+                  <p-icon-field>
+                    <input
+                      id="update-password"
+                      pInputPassword
+                      fluid
+                      [(mask)]="mask"
+                      type="password"
+                      [formField]="form.password"
+                    />
+                    <p-inputicon (click)="mask = !mask" style="cursor: pointer">
+                      <i [class]="mask ? 'pi pi-eye' : 'pi pi-eye-slash'"></i>
+                    </p-inputicon>
+                  </p-icon-field>
+                  <label for="update-password" i18n="@@password">密码</label>
+                </p-floatlabel>
+                @let strengthInfo =
+                  forms.getPasswordStrength(entity().password);
+                <div class="flex py-1 gap-2" [class.hidden]="!strengthInfo">
+                  <p-progressbar
+                    class="m-auto flex-1"
+                    [value]="strengthInfo?.percent"
+                    [showValue]="false"
+                    [style]="{ height: '6px' }"
+                    [color]="strengthInfo?.color"
+                  />
+                  <p-tag
+                    [severity]="strengthInfo?.severity"
+                    [value]="strengthInfo?.label"
+                  />
+                </div>
 
-              <div class="flex items-center gap-2">
-                <p-checkbox
-                  [formField]="form.verified"
-                  [binary]="true"
-                  inputId="update-verified"
-                />
-                <label pLabel for="update-verified" class="text-sm" i18n
-                  >已校验邮箱</label
+                <small
+                  [class.hidden]="!forms.invalid(form.password())"
+                  class="error-tip"
+                  >{{ forms.error(form.password()) }}</small
                 >
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div class="flex items-center gap-2">
+                  <p-checkbox
+                    [formField]="form.verified"
+                    [binary]="true"
+                    inputId="update-verified"
+                  />
+                  <label pLabel for="update-verified" class="text-sm" i18n
+                    >已校验邮箱</label
+                  >
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <p-checkbox
+                    [formField]="form.lock"
+                    [binary]="true"
+                    inputId="update-lock"
+                  />
+                  <label pLabel for="update-verified" class="text-sm" i18n
+                    >已锁定</label
+                  >
+                </div>
               </div>
             </div>
           </p-tabpanel>

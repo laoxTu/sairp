@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 
-import { DatabaseModule } from '../database/api/index.js';
+import { DatabaseModule } from '../database/api/module.js';
 
 @Global()
 @Module({

@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
 
 import { PresetController } from './controller.js';
-import { PresetRepository } from './repository.js';
+import { PresetsRepository } from './repository.js';
+import { PresetsService } from './service.js';
 
 @Module({
   imports: [],
   controllers: [PresetController],
-  providers: [PresetRepository],
-  exports: [PresetRepository],
+  providers: [PresetsRepository, PresetsService],
+  exports: [PresetsRepository, PresetsService],
 })
 export class PresetModule {}

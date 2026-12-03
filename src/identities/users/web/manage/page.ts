@@ -9,21 +9,20 @@ import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 import { InputTextModule } from 'primeng/inputtext';
 import { PaginatorModule } from 'primeng/paginator';
 
-import { ComponentBase, Pagination } from '@/generals/web/index.js';
-import { RoleListDto } from '@/identities/roles/dto.js';
-import { RoleProxy } from '@/identities/roles/web/index.js';
-
+import { ComponentBase, Pagination } from '@/generals/web/components.js';
 import {
+  RoleListDto,
   UserCreateDto,
   UserListDto,
   UserRequestDto,
   UserUpdateDto,
-} from '../../dto.ts';
-import { UsersService } from '../index.ts';
-import { UserProxy } from '../proxy.ts';
+} from '@g/dtos.js';
+import { RoleProxy, UserProxy } from '@g/web/proxy.js';
 
-import { UserCreateComponent } from './create.ts';
-import { UserUpdateComponent } from './update.ts';
+import { UsersService } from '../service.js';
+
+import { UserCreateComponent } from './create.js';
+import { UserUpdateComponent } from './update.js';
 
 type UserRequestView = Omit<UserRequestDto, 'skip' | 'count'> & {
   filter: string;

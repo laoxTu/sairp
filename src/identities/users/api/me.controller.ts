@@ -5,7 +5,7 @@ import { Controller, Get } from '@nestjs/common';
 import type { UserToken } from '@/identities/users/api/models.js';
 import type { UserTokenDto } from '@/identities/users/dto.js';
 
-import { UsersService } from './service.ts';
+import { UsersService } from './service.js';
 
 @Controller('auth')
 @Can.Anyone()

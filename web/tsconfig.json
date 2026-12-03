@@ -11,6 +11,7 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "module": "preserve",
+    "moduleResolution": "bundler",
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,

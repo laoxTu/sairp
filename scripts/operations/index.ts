@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 
-import { graph } from '@/generals/index.js';
+import { graph } from '@/generals/utils.js';
 
 import { generateApi } from './api.js';
 import type { Descriptor, Headinfo, Manifest } from './models.js';

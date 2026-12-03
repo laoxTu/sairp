@@ -11,9 +11,9 @@ import { DialogModule } from 'primeng/dialog';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
 
-import { ComponentBase, FormsService } from '@/generals/web/index.js';
+import { ComponentBase, FormsService } from '@/generals/web/components.js';
 
-import { RoleCreateDto } from '../../dto.ts';
+import { RoleCreateDto } from '../../dto.js';
 
 function defaultValue(): RoleCreateDto {
   return {

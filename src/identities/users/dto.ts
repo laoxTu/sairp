@@ -1,8 +1,8 @@
 import z, { boolean } from 'zod';
 
-import { Entity, pagedRequestSchema } from '@/generals/index.js';
+import { Entity, pagedRequestSchema } from '@/generals/dtos.js';
 
-import { RoleListDto } from '../roles/dto.ts';
+import { RoleListDto } from '../roles/dto.js';
 
 export const userRequestSchema = pagedRequestSchema.extend({
   filter: z.string().trim().optional(),
@@ -15,6 +15,7 @@ export const userSchema = z.object({
   name: z.string().min(3).max(128).nullable(),
   avatar: z.string().min(3).max(128).nullable(),
   verified: boolean(),
+  lock: boolean(),
 });
 
 export type UserDtoBase = z.infer<typeof userSchema>;
@@ -28,13 +29,17 @@ export interface UserTokenDto extends UserDtoBase {
   grantedList: string[];
 }
 
-export const userUpdateSchema = userSchema.extend({});
+export const userUpdateSchema = userSchema.extend({
+  password: z.string().min(6).max(128).optional(),
+});
 
 export type UserUpdateDto = z.infer<typeof userUpdateSchema> & {
   roles?: string[];
 };
 
-export const userCreateSchema = userSchema.extend({});
+export const userCreateSchema = userSchema.extend({
+  password: z.string().min(6).max(128).nonempty(),
+});
 
 export type UserCreateDto = z.infer<typeof userCreateSchema> & {
   desc: unknown;

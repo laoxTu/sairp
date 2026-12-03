@@ -9,23 +9,22 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { PagedResult } from '@/generals/dto.js';
-import { Grant as Granted } from '@/identities/api/index.js';
-
+import { Granted } from '@/identities/api/policy.js';
 import type {
+  PagedResult,
   RoleCreateDto,
   RoleDto,
   RoleListDto,
   RoleRequestDto,
   RoleUpdateDto,
-} from '../index.ts';
+} from '@g/dtos.js';
 import {
   roleCreateSchema,
   roleRequestSchema,
   roleUpdateSchema,
-} from '../index.ts';
+} from '@g/dtos.js';
 
-import { RolesService } from './service.ts';
+import { RolesService } from './service.js';
 
 @Controller('role')
 export class RoleController {

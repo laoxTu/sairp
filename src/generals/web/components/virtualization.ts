@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 
-import { PagedRequest, PagedResult } from '@/generals/dto.js';
+import { PagedRequest, PagedResult } from '@/generals/dtos.js';
 
-import { ComponentBase } from './base.ts';
+import { ComponentBase } from './base.js';
 
 interface LazyEvent {
   first: number;

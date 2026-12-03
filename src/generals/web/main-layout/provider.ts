@@ -1,15 +1,8 @@
 import { Injectable, InjectionToken } from '@angular/core';
-import { MegaMenuItem } from 'primeng/api';
 
-import { Registerable, Registry } from '../registry.ts';
+import { Registry } from '../registry/provider.js';
 
-export interface MainMenuConfigureContext {
-  items: MegaMenuItem[];
-}
-
-export interface MainMenuContributor extends Registerable {
-  configure(context: MainMenuConfigureContext): void | Promise<void>;
-}
+import { MainMenuConfigureContext, MainMenuContributor } from './types.js';
 
 export const mainMenus = new InjectionToken<MainMenuContributor[]>(
   'menu_configurator',

@@ -1,13 +1,69 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 
-import { PresetRepository } from './repository.js';
+import { Granted } from '@/identities/api/policy.js';
+import type {
+  PresetCreateDto,
+  PresetDto,
+  PresetListDto,
+  PresetRequestDto,
+  PresetUpdateDto,
+} from '@g/dtos.js';
+import {
+  PagedResult,
+  presetCreateSchema,
+  presetRequestSchema,
+  presetUpdateSchema,
+} from '@g/dtos.js';
+
+import { PresetsService } from './service.js';
 
 @Controller('preset')
 export class PresetController {
-  constructor(private readonly presets: PresetRepository) {}
+  constructor(private readonly presets: PresetsService) {}
+
+  @Get('list')
+  @Granted()
+  list(
+    @Query({ schema: presetRequestSchema }) body: PresetRequestDto,
+  ): Promise<PagedResult<PresetListDto>> {
+    return this.presets.list(body, body.filter);
+  }
 
   @Get(':id')
-  async catelog(@Param('id') id: string): Promise<string[]> {
-    return await this.presets.catelog(id);
+  @Granted()
+  get(@Param('id') id: string): Promise<PresetDto> {
+    return this.presets.get(id);
+  }
+
+  @Post('create')
+  @Granted()
+  create(
+    @Body({ schema: presetCreateSchema }) body: PresetCreateDto,
+  ): Promise<void> {
+    return this.presets.create(body);
+  }
+
+  @Put('update/:id')
+  @Granted()
+  update(
+    @Param('id') id: string,
+    @Body({ schema: presetUpdateSchema }) body: PresetUpdateDto,
+  ): Promise<void> {
+    return this.presets.update(id, body);
+  }
+
+  @Delete('delete/:id')
+  @Granted()
+  delete(@Param('id') id: string): Promise<void> {
+    return this.presets.delete(id);
   }
 }

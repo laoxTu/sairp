@@ -5,7 +5,7 @@ import {
   ConsoleMenuContributor,
   MainMenuConfigureContext,
   MainMenuContributor,
-} from './index.ts';
+} from '@g/web/types.js';
 
 @Injectable({ providedIn: 'root' })
 export class GeneralMenuContributor implements MainMenuContributor {

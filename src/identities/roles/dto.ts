@@ -1,8 +1,8 @@
 import z from 'zod';
 
-import { Entity, pagedRequestSchema } from '@/generals/index.js';
+import { Entity, pagedRequestSchema } from '@/generals/dtos.js';
 
-import { UserListDto } from '../users/index.ts';
+import { UserListDto } from '../users/dto.js';
 
 export const roleRequestSchema = pagedRequestSchema.extend({
   filter: z.string().trim().optional(),

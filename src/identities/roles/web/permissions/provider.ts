@@ -1,24 +1,8 @@
 import { Injectable, InjectionToken } from '@angular/core';
 
-import { Registerable, Registry } from '@/generals/web/registry.js';
+import { Registry } from '@/generals/web/registry/provider.js';
 
-export interface PermissionItem {
-  name: string;
-  code: string;
-}
-
-export interface PermissionGroup {
-  name: string;
-  items: PermissionItem[];
-}
-
-export interface PermissionConfigureContext {
-  permissions: Record<string, PermissionGroup>;
-}
-
-export interface PermissionContributor extends Registerable {
-  configure(context: PermissionConfigureContext): void | Promise<void>;
-}
+import { PermissionConfigureContext, PermissionContributor } from './types.js';
 
 export const permissions = new InjectionToken<PermissionContributor[]>(
   'permissions',

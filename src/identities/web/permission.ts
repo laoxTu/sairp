@@ -1,7 +1,7 @@
 import {
   PermissionConfigureContext,
   PermissionContributor,
-} from '../roles/web/permissions/index.ts';
+} from '@g/web/types.js';
 
 export class IdentityPermissionContributor implements PermissionContributor {
   key = 'identity';

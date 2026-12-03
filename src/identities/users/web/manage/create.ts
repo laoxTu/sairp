@@ -9,11 +9,15 @@ import {
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { FloatLabelModule } from 'primeng/floatlabel';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { InputPasswordModule } from 'primeng/inputpassword';
 import { InputTextModule } from 'primeng/inputtext';
+import { ProgressBarModule } from 'primeng/progressbar';
+import { TagModule } from 'primeng/tag';
 
-import { ComponentBase, FormsService } from '@/generals/web/index.js';
-
-import { UserCreateDto } from '../../index.ts';
+import { ComponentBase, FormsService } from '@/generals/web/components.js';
+import { UserCreateDto } from '@g/dtos.js';
 
 type UserCreateView = UserCreateDto & {
   name: string;
@@ -24,8 +28,10 @@ function defaultValue(): UserCreateView {
     name: '',
     avatar: '',
     email: '',
+    password: '',
     desc: {},
     verified: false,
+    lock: false,
   };
 }
 
@@ -35,8 +41,13 @@ function defaultValue(): UserCreateView {
     FormRoot,
     DialogModule,
     FloatLabelModule,
+    IconFieldModule,
     InputTextModule,
+    InputPasswordModule,
+    InputIconModule,
+    TagModule,
     ButtonModule,
+    ProgressBarModule,
   ],
   selector: 'user-create',
   templateUrl: `./create.html`,
@@ -55,6 +66,7 @@ export class UserCreateComponent extends ComponentBase {
     }
     this._visible = visible;
   }
+  mask = true;
 
   protected readonly entity = signal<UserCreateView>(defaultValue());
 
@@ -65,6 +77,7 @@ export class UserCreateComponent extends ComponentBase {
     (path) => {
       required(path.email, { message: $localize`必须输入邮箱。` });
       required(path.name, { message: $localize`必须输入名称。` });
+      required(path.password, { message: $localize`必须输入密码。` });
       email(path.email, {
         message: $localize`邮箱格式不正确。`,
       });

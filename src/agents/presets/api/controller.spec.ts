@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { PresetController } from './controller.js';
-import { PresetRepository } from './repository.js';
+import { PresetsRepository } from './repository.js';
 
 describe('PresetController', () => {
   let presetController: PresetController;
@@ -13,7 +13,7 @@ describe('PresetController', () => {
       controllers: [PresetController],
       providers: [
         {
-          provide: PresetRepository,
+          provide: PresetsRepository,
           useValue: presetRepository,
         },
       ],

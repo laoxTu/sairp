@@ -8,9 +8,10 @@ import {
 } from '@nestjs/common';
 import { minutes, Throttle } from '@nestjs/throttler';
 
-import type { SignInDto } from '../dto.ts';
-import { signInSchema } from '../dto.ts';
-import { errors } from '../index.ts';
+import type { SignInDto } from '@g/dtos.js';
+import { signInSchema } from '@g/dtos.js';
+
+import { errors } from '../constants.js';
 
 import { CredentialsService } from './credentials.service.js';
 

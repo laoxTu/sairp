@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { UserTokenDto } from '@/identities/users/dto.js';
-import type { SignInDto, SignInResult, SignUpDto } from '../dto.ts';
+import type { SignInDto, SignInResult, SignUpDto } from '../dto.js';
 
 @Service()
 export class AuthProxy {

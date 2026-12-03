@@ -1,6 +1,6 @@
 import * as dbt from '@/identities/api/schemas.js';
 
-import { UserToken } from './models.ts';
+import { UserToken } from './models.js';
 
 // 用于格式化邮箱
 export function normalizeEmail(text: string) {

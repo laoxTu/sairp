@@ -1,8 +1,8 @@
 import { resource, signal, WritableSignal } from '@angular/core';
 
-import { PagedRequest, PagedResult } from '@/generals/dto.js';
+import { PagedRequest, PagedResult } from '@/generals/dtos.js';
 
-import { ComponentBase } from './base.ts';
+import { ComponentBase } from './base.js';
 
 export class Pagination<T, Q extends PagedRequest> {
   private readonly _pager: WritableSignal<Q>;

@@ -1,9 +1,9 @@
 import { Can, Policy } from '@nestjs/authorization';
 
-import { UserToken } from '@/identities/users/api/index.js';
+import { UserToken } from '@/identities/users/api/models.js';
 
-import { admin } from '../index.ts';
-import { UsersService } from '../users/api/service.ts';
+import { admin } from '../permission.js';
+import { UsersService } from '../users/api/service.js';
 
 @Policy()
 export class GrantPolicy {
@@ -15,6 +15,6 @@ export class GrantPolicy {
   }
 }
 
-export function Grant(permission: string = admin) {
+export function Granted(permission: string = admin) {
   return Can(GrantPolicy, 'check', () => [permission]);
 }

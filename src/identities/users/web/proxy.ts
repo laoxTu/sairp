@@ -3,8 +3,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type { PagedResult } from '@/generals/dto.js';
-import type { UserCreateDto, UserDto, UserListDto, UserRequestDto, UserUpdateDto } from '../index.ts';
+import type { PagedResult, UserCreateDto, UserDto, UserListDto, UserRequestDto, UserUpdateDto } from '@g/dtos.js';
 
 @Service()
 export class UserProxy {

@@ -5,8 +5,8 @@ import {
 } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 
-import type { UserToken } from '@/identities/users/api/index.js';
-import { UsersRepository } from '@/identities/users/api/index.js';
+import type { UserToken } from '@g/api/models.js';
+import { UsersRepository } from '@g/api/repository.js';
 
 @Injectable()
 export class JwtAuth extends JwtBearerProvider<UserToken> {

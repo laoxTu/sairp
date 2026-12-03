@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { SignInPage } from './page.ts';
+import { SignInPage } from './page.js';
 
 describe('SignInPage', () => {
   beforeEach(async () => {
@@ -24,7 +24,9 @@ describe('SignInPage', () => {
 
     expect(page.querySelector('input[type="email"]')).toBeTruthy();
     expect(page.querySelector('input[type="password"]')).toBeTruthy();
-    expect(page.querySelector('button[type="submit"]')?.textContent).toContain('登录');
+    expect(page.querySelector('button[type="submit"]')?.textContent).toContain(
+      '登录',
+    );
   });
 
   it('shows the required messages when submitted empty', async () => {
@@ -35,7 +37,11 @@ describe('SignInPage', () => {
     form?.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('请输入邮箱地址。');
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('请输入密码。');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      '请输入邮箱地址。',
+    );
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      '请输入密码。',
+    );
   });
 });

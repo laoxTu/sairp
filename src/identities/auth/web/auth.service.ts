@@ -4,10 +4,10 @@ import { inject, Service } from '@angular/core';
 import { UserDtoBase } from '@/identities/users/dto.js';
 import { MeProxy } from '@/identities/users/web/me.proxy.js';
 
-import { SignInDto } from '../dto.ts';
+import { SignInDto } from '../dto.js';
 
-import { AuthProxy } from './auth.proxy.ts';
-import { SessionsProxy } from './sessions.proxy.ts';
+import { AuthProxy } from './auth.proxy.js';
+import { SessionsProxy } from './sessions.proxy.js';
 
 export interface UserConfig extends UserDtoBase {
   grants: ReadonlySet<string>;

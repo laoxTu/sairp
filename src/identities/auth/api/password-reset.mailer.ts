@@ -7,7 +7,7 @@ import { Injectable } from '@nestjs/common';
 import type { Mailable } from '@nestjs/mail';
 import { Mailer } from '@nestjs/mail';
 
-import { UsersRepository } from '@/identities/users/api/index.js';
+import { UsersRepository } from '@/identities/users/api/repository.js';
 
 @Injectable()
 export class PasswordResetMail implements Mailable<PasswordResetLink> {

@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 
-import { RoleController } from './controller.ts';
-import { RolesRepository } from './repository.ts';
-import { RolesService } from './service.ts';
+import { RoleController } from './controller.js';
+import { RolesRepository } from './repository.js';
+import { RolesService } from './service.js';
 
 @Module({
   controllers: [RoleController],

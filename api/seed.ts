@@ -2,9 +2,9 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
-import modules from '@/generated/api/modules.js';
 import { RolesRepository } from '@/identities/roles/api/repository.js';
 import { UsersRepository } from '@/identities/users/api/repository.js';
+import modules from '@g/api/modules.js';
 
 @Module({
   imports: modules,

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
-import modules from '@/generated/api/modules.js';
+import modules from '@g/api/modules.js';
 
 @Module({
   imports: modules,
