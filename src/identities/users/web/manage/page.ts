@@ -125,7 +125,7 @@ export class UserManagePage extends ComponentBase {
   protected delete = async (user: UserListDto) => {
     try {
       if (
-        await this.confirm(
+        await this.message.confirm(
           $localize`确定要删除用户 [${user.name}:user:] 吗？`,
           {
             icon: 'pi pi-trash',
@@ -134,10 +134,12 @@ export class UserManagePage extends ComponentBase {
       ) {
         await this.proxy.delete(user.id);
         this.list.update({});
-        this.success($localize`用户 [${user.name}:user:] 已删除。`);
+        await this.message.success(
+          $localize`用户 [${user.name}:user:] 已删除。`,
+        );
       }
     } catch (err) {
-      this.handle(err);
+      await this.handle(err);
     }
   };
   ngOnInit() {

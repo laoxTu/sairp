@@ -102,7 +102,7 @@ export class RoleManagePage extends ComponentBase {
   protected delete = async (role: RoleListDto) => {
     try {
       if (
-        await this.confirm(
+        await this.message.confirm(
           $localize`确定要删除角色 [${role.name}:role:] 吗？`,
           {
             icon: 'pi pi-trash',
@@ -112,10 +112,12 @@ export class RoleManagePage extends ComponentBase {
         await this.proxy.delete(role.id);
         this.list.update({});
         if (this.select()?.id === role.id) this.select.set(undefined);
-        this.success($localize`角色 [${role.name}:role:] 已删除。`);
+        await this.message.success(
+          $localize`角色 [${role.name}:role:] 已删除。`,
+        );
       }
     } catch (err) {
-      this.handle(err);
+      await this.handle(err);
     }
   };
 

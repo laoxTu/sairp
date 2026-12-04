@@ -88,11 +88,13 @@ export class UserCreateComponent extends ComponentBase {
           try {
             const entity = field().value();
             await this.submit()(entity);
-            this.success($localize`成功创建用户 [${entity.name}:user:]`);
+            await this.message.success(
+              $localize`成功创建用户 [${entity.name}:user:]`,
+            );
             this.visible = false;
             this.refresh();
           } catch (err) {
-            this.handle(err);
+            await this.handle(err);
           }
         },
         // A rejected submit should show the messages under the fields.

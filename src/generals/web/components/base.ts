@@ -3,10 +3,9 @@ import { ChangeDetectorRef, inject } from '@angular/core';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import format from 'string-format';
 
-export abstract class ComponentBase {
+export abstract class ServiceBase {
   protected readonly toast = inject(MessageService);
   protected readonly confirmation = inject(ConfirmationService);
-  protected readonly cdr = inject(ChangeDetectorRef);
   protected readonly errors: Record<string, string> = {};
 
   error(errors: Record<string, string>) {
@@ -15,43 +14,47 @@ export abstract class ComponentBase {
     }
   }
 
-  refresh() {
-    this.cdr.markForCheck();
-  }
-
-  confirm(message: string, config?: Partial<Confirmation>): Promise<boolean> {
-    return new Promise((resolve) => {
-      this.confirmation.confirm({
-        message,
-        header: $localize`确认`,
-        rejectButtonProps: {
-          label: $localize`:@@default.cancel:取消`,
-          severity: 'secondary',
-          outlined: true,
-        },
-        acceptButtonProps: {
-          label: $localize`:@@default.save:确认`,
-        },
-        accept: () => {
-          resolve(true);
-        },
-        reject: () => {
-          resolve(false);
-        },
-        ...(config ?? {}),
+  readonly message = {
+    error: async (detail: string, summary?: string) => {
+      this.toast.add({
+        severity: 'error',
+        summary: summary ?? $localize`错误`,
+        detail,
       });
-    });
-  }
+    },
+    success: async (detail: string, summary?: string) => {
+      this.toast.add({
+        severity: 'success',
+        summary,
+        detail,
+      });
+    },
+    confirm: (message: string, config?: Partial<Confirmation>) => {
+      return new Promise((resolve) => {
+        this.confirmation.confirm({
+          message,
+          header: $localize`确认`,
+          rejectButtonProps: {
+            label: $localize`:@@default.cancel:取消`,
+            severity: 'secondary',
+            outlined: true,
+          },
+          acceptButtonProps: {
+            label: $localize`:@@default.save:确认`,
+          },
+          accept: () => {
+            resolve(true);
+          },
+          reject: () => {
+            resolve(false);
+          },
+          ...(config ?? {}),
+        });
+      });
+    },
+  } as const;
 
-  success(detail: string, summary?: string) {
-    this.toast.add({
-      summary,
-      detail,
-      severity: 'success',
-    });
-  }
-
-  handle(err: unknown) {
+  async handle(err: unknown) {
     console.error(err);
     let detail: string | undefined;
     if (typeof err === 'string') {
@@ -68,11 +71,15 @@ export abstract class ComponentBase {
       }
     }
 
-    this.toast.add({
-      severity: 'error',
-      summary: $localize`:@@default.error:错误`,
-      detail,
-    });
+    await this.message.error(detail ?? '', $localize`:@@default.error:错误`);
+  }
+}
+
+export abstract class ComponentBase extends ServiceBase {
+  protected readonly cdr = inject(ChangeDetectorRef);
+
+  refresh() {
+    this.cdr.markForCheck();
   }
 }
 

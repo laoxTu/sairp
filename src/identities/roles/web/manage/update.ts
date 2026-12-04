@@ -121,9 +121,11 @@ export class RoleUpdateComponent extends ComponentBase {
                   active: u[1],
                 })),
             });
-            this.success($localize`成功更新角色 [${entity.name}:role:]`);
+            await this.message.success(
+              $localize`成功更新角色 [${entity.name}:role:]`,
+            );
           } catch (err) {
-            this.handle(err);
+            await this.handle(err);
           }
         },
         // A rejected submit should show the messages under the fields.

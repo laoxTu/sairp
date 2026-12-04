@@ -118,11 +118,13 @@ export class UserUpdateComponent extends ComponentBase {
               ...entity,
               roles: [...entity.roles],
             });
-            this.success($localize`成功更新用户 [${entity.name}:user:]`);
+            await this.message.success(
+              $localize`成功更新用户 [${entity.name}:user:]`,
+            );
             this.visible = false;
             this.refresh();
           } catch (err) {
-            this.handle(err);
+            await this.handle(err);
           }
         },
         // A rejected submit should show the messages under the fields.

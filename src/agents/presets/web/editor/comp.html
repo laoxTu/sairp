@@ -1,0 +1,19 @@
+<tree-folder [node]="service.context.root">
+  <ng-template #node let-node>
+    <tree-node [node]="node" (contextmenu)="onContextMenu($event, node)" />
+  </ng-template>
+</tree-folder>
+
+<p-contextmenu #contextmenu [model]="menusItems">
+  <ng-template #item let-item>
+    <a pRipple class="flex items-center px-3 py-2 cursor-pointer">
+      <span class="ms-2">{{ item.label }}</span>
+      @if (item.shortcut) {
+        <span
+          class="ms-auto border border-surface rounded-sm bg-emphasis text-muted-color text-xs p-1"
+          >{{ item.shortcut }}</span
+        >
+      }
+    </a>
+  </ng-template>
+</p-contextmenu>

@@ -69,11 +69,13 @@ export class RoleCreateComponent extends ComponentBase {
           try {
             const entity = field().value();
             await this.submit()(entity);
-            this.success($localize`成功创建角色 [${entity.name}:role:]`);
+            await this.message.success(
+              $localize`成功创建角色 [${entity.name}:role:]`,
+            );
             this.visible = false;
             this.refresh();
           } catch (err) {
-            this.handle(err);
+            await this.handle(err);
           }
         },
         // A rejected submit should show the messages under the fields.
