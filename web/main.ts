@@ -6,6 +6,7 @@ import zh from '@angular/common/locales/zh';
 import { Component, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouterOutlet } from '@angular/router';
+import { provideMonacoEditor } from 'ngx-monaco-editor-v2';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -32,6 +33,7 @@ bootstrapApplication(App, {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(),
+    provideMonacoEditor(),
     provideHttpClient(
       withInterceptors([
         (req, next) => {

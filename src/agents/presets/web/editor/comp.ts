@@ -1,27 +1,54 @@
-import { Component, inject, viewChild } from '@angular/core';
-import { MenuItem } from 'primeng/api';
+import {
+  Component,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { EditorComponent } from 'ngx-monaco-editor-v2';
 import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
 
 import { SPACE_CONTEXT_SERVICE } from '@/agents/spaces/web/service.js';
-import { SpaceEditorFolder } from '@/agents/spaces/web/tree/folder.js';
+import { SpaceEditorTree } from '@/agents/spaces/web/tree/comp.js';
 import { SpaceEditorNode } from '@/agents/spaces/web/tree/node.js';
-import { SpaceNode } from '@/agents/spaces/web/views.js';
 import { ComponentBase } from '@/generals/web/components.js';
+
+import { PresetSpaceService } from '../service.js';
 
 @Component({
   templateUrl: `./comp.html`,
   standalone: true,
-  imports: [SpaceEditorFolder, SpaceEditorNode, ContextMenuModule],
+  imports: [
+    SpaceEditorTree,
+    SpaceEditorNode,
+    ContextMenuModule,
+    EditorComponent,
+    FormsModule,
+  ],
+  providers: [
+    PresetSpaceService,
+    {
+      provide: SPACE_CONTEXT_SERVICE,
+      useExisting: PresetSpaceService,
+    },
+  ],
 })
-export class PresetEditorTree extends ComponentBase {
-  readonly service = inject(SPACE_CONTEXT_SERVICE);
+export class PresetEditor extends ComponentBase {
+  readonly service = inject(PresetSpaceService);
   readonly menu = viewChild<ContextMenu>('contextmenu');
-  menusItems: MenuItem[] = [];
+  readonly dragPreview = viewChild<ElementRef<HTMLElement>>('dragPreview');
+  readonly dragPreviewText = signal('');
 
-  onContextMenu(event: any, node: SpaceNode) {
-    const menu = this.menu();
-    if (!menu) return;
-    this.menusItems = this.service.menu(node);
-    menu.show(event);
+  constructor() {
+    super();
+    this.service._view = () => ({
+      dragPreview: this.dragPreview,
+      dragPreviewText: this.dragPreviewText,
+      contextMenu: this.menu,
+    });
   }
+
+  editorOptions = { theme: 'vs-light', language: 'javascript' };
+  code = 'function x() {\n  console.log("Hello world!");\n}';
 }

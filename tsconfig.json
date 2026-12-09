@@ -24,5 +24,10 @@
     "types": ["vitest/globals", "node"]
   },
   "exclude": ["**/node_modules", "**/dist"],
-  "include": ["**/*.ts", "src", "src/identities/auth/web/signin/.spec.ts"]
+  "include": [
+    "**/*.ts",
+    "src",
+    "src/identities/auth/web/signin/.spec.ts",
+    "src/agents/spaces/web/service.ts"
+  ]
 }

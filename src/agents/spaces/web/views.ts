@@ -22,31 +22,36 @@ export class SpaceFolder {
   }
 }
 
-export class SpaceItem {
-  // 标记该项状态
-  state?: EditState;
-  readonly path: string;
-  readonly level: number;
-  protected _content?: Promise<any>;
+export class SpaceItemContent {
   constructor(
-    public readonly name: string,
-    public readonly folder: SpaceFolder,
-    public accessor: () => Promise<any>,
-  ) {
-    this.path = `${folder.path}/${name}`;
-    this.level = folder.level + 1;
-  }
+    public readonly accessor: () => Promise<any>,
+    public readonly icon?: string,
+  ) {}
 
-  get content(): Promise<any> {
+  protected _content?: Promise<any>;
+  get value(): Promise<any> {
     return (this._content ??= this.accessor().catch((error) => {
       this._content = undefined;
       throw error;
     }));
   }
+}
 
-  invalidate() {
-    this._content = undefined;
+export class SpaceItem {
+  // 标记该项状态
+  state?: EditState;
+  readonly path: string;
+  readonly level: number;
+  constructor(
+    public readonly name: string,
+    public readonly folder: SpaceFolder,
+    public readonly content: SpaceItemContent,
+  ) {
+    this.path = `${folder.path}/${name}`;
+    this.level = folder.level + 1;
   }
+
+  readonly viewtab = signal('');
 }
 
 export type SpaceNode = SpaceItem | SpaceFolder;
@@ -63,6 +68,19 @@ export type SpaceClipboard = {
   iscut: boolean;
 };
 
+export class SpaceCroup {
+  // 改组中打开的节点
+  readonly nodes = signal<SpaceItem[]>([]);
+  // 该组中激活的标签
+  readonly node = signal<SpaceItem | null>(null);
+}
+
+export class SpaceLayout {
+  constructor(public readonly type: 'horizontal' | 'vertical') {}
+  // 改组中打开的节点
+  readonly groups = signal<(SpaceCroup | SpaceLayout)[]>([new SpaceCroup()]);
+}
+
 export class SpaceContext {
   readonly root = new SpaceFolder('', undefined!);
   readonly clipboard = signal<SpaceClipboard | null>(null);
@@ -74,6 +92,8 @@ export class SpaceContext {
   readonly dropFolder = signal<SpaceFolder | null>(null);
   // 当前激活的节点
   readonly curNodes = signal<Set<SpaceNode>>(new Set());
+
+  readonly layout = signal<SpaceLayout>(new SpaceLayout('horizontal'));
 
   constructor() {
     this.root.expanded.set(true);
@@ -144,9 +164,9 @@ export class SpaceContext {
     return item;
   }
 
-  createItem(folder: SpaceFolder, name: string, accessor: () => Promise<any>) {
+  createItem(folder: SpaceFolder, name: string, content: SpaceItemContent) {
     const origin = folder.items.get(name);
-    const target = new SpaceItem(name, folder, accessor);
+    const target = new SpaceItem(name, folder, content);
     target.state = !origin || origin.state === 'create' ? 'create' : 'update';
     folder.items.set(name, target);
     folder.dirty();
@@ -185,8 +205,13 @@ export class SpaceContext {
       node.state === 'delete'
     )
       return false;
-    this.createItem(folder, name, async () =>
-      structuredClone(await node.content),
+    this.createItem(
+      folder,
+      name,
+      new SpaceItemContent(
+        async () => structuredClone(await node.content.value),
+        node.content.icon,
+      ),
     );
     folder.dirty();
     return true;
@@ -214,6 +239,8 @@ export class SpaceContext {
   }
 
   hasConflict(folder: SpaceFolder, node: SpaceNode): boolean {
+    if (node.folder === folder) return false;
+
     if (node instanceof SpaceItem) {
       const target = folder.items.get(node.name);
       return target !== undefined && target.state !== 'delete';

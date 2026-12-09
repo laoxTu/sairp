@@ -5,6 +5,7 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { MenuItem } from 'primeng/api';
+import { ContextMenu } from 'primeng/contextmenu';
 
 import { ServiceBase } from '@/generals/web/components.js';
 
@@ -19,6 +20,7 @@ import {
 export interface SpaceView {
   dragPreview: Signal<ElementRef<HTMLElement> | undefined>;
   dragPreviewText: WritableSignal<string>;
+  contextMenu: Signal<ContextMenu | undefined>;
 }
 
 export abstract class SpaceService extends ServiceBase {
@@ -29,7 +31,8 @@ export abstract class SpaceService extends ServiceBase {
     let hasConflict = false;
     for (const item of nodes) {
       if (item instanceof SpaceFolder) {
-        if (item === folder || item.path.startsWith(folder.path + '/')) {
+        if (item === folder) return;
+        if (folder.path.startsWith(item.path + '/')) {
           await this.message.error($localize`不可以复制到内部文件夹！`);
           return;
         }
@@ -54,19 +57,17 @@ export abstract class SpaceService extends ServiceBase {
     const node = this.context.nameNode();
     if (!node) return;
     // 白名单外一律剔除
-    const value = [...(name?.trim() ?? '')]
-      .filter((c) => /[\p{Script=Han}A-Za-z0-9_\/-]/u.test(c))
-      .join('');
-    if (!value || value.length > 32) {
-      this.toast.add({
-        severity: 'error',
-        summary: $localize`命名错误`,
-        detail: $localize`名称只能包含汉字、字母、数字、下划线和短横线`,
-      });
+    const value = name?.trim();
+    if (!value) {
+      if (!node.name) this.context.delete(node);
     } else {
       this.context.move(node, node.folder, value);
     }
     this.context.nameNode.set(null);
+  }
+
+  editname() {
+    this.context.nameNode.set(this.context.lastNode());
   }
 
   async delete() {
@@ -87,6 +88,15 @@ export abstract class SpaceService extends ServiceBase {
     }
     const res: MenuItem[] = [
       {
+        label: $localize`新目录`,
+        command: () => {
+          const folder = node instanceof SpaceItem ? node.folder : node;
+          const target = context.createFolder(folder, '');
+          folder.expanded.set(true);
+          this.context.nameNode.set(target);
+        },
+      },
+      {
         label: $localize`粘贴`,
         shortcut: '⌘+V',
         get disabled() {
@@ -94,29 +104,32 @@ export abstract class SpaceService extends ServiceBase {
         },
         command: () => this.paste(),
       },
-      {
-        label: $localize`复制`,
-        shortcut: '⌘+C',
-        command: () => this.copy(),
-      },
-      {
-        label: $localize`剪切`,
-        shortcut: '⌘+X',
-        command: () => this.cut(),
-      },
-      {
-        label: $localize`重命名`,
-        shortcut: 'F2',
-        command: () => {
-          context.nameNode.set(context.lastNode());
-        },
-      },
-      {
-        label: $localize`删除`,
-        shortcut: '⇧+Delete',
-        command: () => this.delete(),
-      },
     ];
+
+    if (node.folder) {
+      res.push(
+        {
+          label: $localize`复制`,
+          shortcut: '⌘+C',
+          command: () => this.copy(),
+        },
+        {
+          label: $localize`剪切`,
+          shortcut: '⌘+X',
+          command: () => this.cut(),
+        },
+        {
+          label: $localize`重命名`,
+          shortcut: 'F2',
+          command: () => this.editname(),
+        },
+        {
+          label: $localize`删除`,
+          shortcut: '⇧+Delete',
+          command: () => this.delete(),
+        },
+      );
+    }
 
     return res;
   }
@@ -141,6 +154,7 @@ export abstract class SpaceService extends ServiceBase {
     if (!clipboard || !select) return;
     const folder = select instanceof SpaceItem ? select.folder : select;
     const { nodes, iscut } = clipboard;
+    folder.expanded.set(true);
     await this.move([...nodes], folder, !iscut);
   }
 
@@ -220,6 +234,14 @@ export abstract class SpaceService extends ServiceBase {
     if (target instanceof SpaceFolder) target.expanded.update((u) => !u);
   }
 
+  menusItems: MenuItem[] = [];
+  onContextMenu(event: any, node: SpaceNode) {
+    const menu = this.view.contextMenu();
+    if (!menu) return;
+    this.menusItems = this.menu(node);
+    menu.show(event);
+  }
+
   /**
    * 开始拖动节点
    */
@@ -240,15 +262,24 @@ export abstract class SpaceService extends ServiceBase {
 
   dragOver(event: DragEvent, node: SpaceNode) {
     event.preventDefault();
-    const folder: SpaceFolder = node instanceof SpaceItem ? node.folder : node;
+    event.stopPropagation();
+    if (node instanceof SpaceItem) {
+      this.context.dropFolder.set(node.folder);
+      return;
+    }
+
+    const element = event.currentTarget as HTMLElement;
+    const rect = element.getBoundingClientRect();
+    const ratio = (event.clientY - rect.top) / rect.height;
+
+    const folder: SpaceFolder =
+      ratio >= 0.1 && ratio <= 0.9 ? node : node.folder;
+
     this.context.dropFolder.set(folder);
   }
 
-  dragLeave(event: DragEvent, node: SpaceNode) {
-    const folder: SpaceFolder = node instanceof SpaceItem ? node.folder : node;
-    if (this.context.dropFolder() === folder) {
-      this.context.dropFolder.set(null);
-    }
+  dragLeave(event: DragEvent) {
+    this.context.dropFolder.set(null);
   }
 
   dragEnd(event: DragEvent, node: SpaceNode) {
@@ -256,12 +287,12 @@ export abstract class SpaceService extends ServiceBase {
     this.context.dropFolder.set(null);
   }
 
-  drop(event: DragEvent, node: SpaceNode) {
+  drop(event: DragEvent) {
     event.preventDefault();
 
     const source = this.context.dragNodes()?.reverse();
-    if (source)
-      this.move(source, node instanceof SpaceItem ? node.folder : node);
+    const target = this.context.dropFolder();
+    if (source && target) this.move(source, target);
 
     this.context.dropFolder.set(null);
   }

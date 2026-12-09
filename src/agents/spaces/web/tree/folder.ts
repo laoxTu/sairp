@@ -1,11 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  Component,
-  computed,
-  contentChild,
-  input,
-  TemplateRef,
-} from '@angular/core';
+import { Component, computed, input, TemplateRef } from '@angular/core';
 
 import {
   sortByName,
@@ -14,32 +8,33 @@ import {
 } from '@/agents/spaces/web/types.js';
 import { ComponentBase } from '@/generals/web/components.js';
 
-interface TreeNodeContext {
+export interface TreeNodeContext {
   $implicit: SpaceNode;
 }
 
 @Component({
   selector: 'tree-folder',
-  template: `<ng-container
-      [ngTemplateOutlet]="nodeTemplate()"
-      [ngTemplateOutletContext]="{
-        $implicit: node(),
-      }"
-    />
-
-    @if (node().expanded()) {
-      @for (item of nodes(); track item.name) {
-        <tree-folder [node]="item" />
+  template: `
+    @for (item of nodes(); track item.name) {
+      <ng-container
+        [ngTemplateOutlet]="nodeTemplate()"
+        [ngTemplateOutletContext]="{
+          $implicit: item,
+        }"
+      />
+      @if (item.expanded()) {
+        <tree-folder [node]="item" [nodeTemplate]="nodeTemplate()" />
       }
-      @for (item of items(); track item.name) {
-        <ng-container
-          [ngTemplateOutlet]="nodeTemplate()"
-          [ngTemplateOutletContext]="{
-            $implicit: item,
-          }"
-        />
-      }
-    } `,
+    }
+    @for (item of items(); track item.name) {
+      <ng-container
+        [ngTemplateOutlet]="nodeTemplate()"
+        [ngTemplateOutletContext]="{
+          $implicit: item,
+        }"
+      />
+    }
+  `,
   styles: `
     :host {
       display: contents;
@@ -49,8 +44,7 @@ interface TreeNodeContext {
 })
 export class SpaceEditorFolder extends ComponentBase {
   readonly node = input.required<SpaceFolder>();
-  readonly nodeTemplate =
-    contentChild.required<TemplateRef<TreeNodeContext>>('node');
+  readonly nodeTemplate = input.required<TemplateRef<TreeNodeContext>>();
   readonly nodes = computed(() => {
     this.node().version();
     return [...this.node().nodes.values()]
