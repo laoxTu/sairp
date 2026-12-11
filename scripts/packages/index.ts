@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
-import { versions } from './versions.ts';
+import { versions } from './versions.js';
 
 // 用于保证所有package.json中的版本一致
 const pm = 'pnpm@12.18.0';

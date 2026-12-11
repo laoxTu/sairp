@@ -1,0 +1,40 @@
+@let window = input();
+@let members = window.members();
+@let member = window.member;
+@for (member of members; track member.node.path) {
+  <div
+    [draggable]="true"
+    (click)="onTabClick($event, member)"
+    (dragstart)="onTabDragStart($event, member)"
+    (dragover)="onTabDragOver($event, member)"
+  >
+    {{ window.getName(member) }}
+    <span (click)="onTabClose($event, member)"
+      ><i class="pi pi-times"></i
+    ></span>
+  </div>
+}
+@let views = member.views();
+@if (views.length) {
+  <div>
+    <div (click)="onViewClick($event, null)" i18n>属性</div>
+    @for (view of views; track view.field.key) {
+      <div (click)="onViewClick($event, view)">
+        {{ view.field.name }}
+      </div>
+    }
+  </div>
+}
+@let view = member.view();
+<div (dragover)="onViewDragOver($event)">
+  @if (!view) {
+    <ng-container
+      *ngComponentOutlet="member.desc.component; inputs: { member }"
+    />
+  }
+  <ngx-monaco-editor
+    (onInit)="onEditorInit($event)"
+    [class.hidden]="!view"
+    style="height: 100%"
+  />
+</div>

@@ -28,6 +28,6 @@
     "**/*.ts",
     "src",
     "src/identities/auth/web/signin/.spec.ts",
-    "src/agents/spaces/web/service.ts"
+    "src/spaces/web/service.ts"
   ]
 }

@@ -1,0 +1,31 @@
+@let layout = input();
+@let items = layout.items();
+@if (items.length === 0) {
+  <span class="rounded-md bg-surface-100 dark:bg-surface-800 text-color">
+    1
+  </span>
+} @else if (items.length === 1) {
+  @for (item of items; track $index) {
+    @if (isGroup(item)) {
+      <space-editor-window [input]="item" />
+    } @else {
+      <space-editor-layout [input]="item" />
+    }
+  }
+} @else {
+  <p-splitter
+    (onResizeEnd)="onResizeEndEvent($event)"
+    [layout]="layout.direction"
+    [panelSizes]="layout.sizes()"
+  >
+    @for (item of items; track $index) {
+      <p-splitter-panel [minSize]="10" class="flex items-center justify-center">
+        @if (isGroup(item)) {
+          <space-editor-window [input]="item" />
+        } @else {
+          <space-editor-layout [input]="item" />
+        }
+      </p-splitter-panel>
+    }
+  </p-splitter>
+}

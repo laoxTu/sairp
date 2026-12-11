@@ -47,6 +47,9 @@
             ],
             "browser": "main.ts",
             "index": "index.html",
+            "loader": {
+              ".ttf": "file"
+            },
             "localize": true,
             "outputPath": {
               "base": "../dist/web",

@@ -1,0 +1,40 @@
+@let node = input();
+<div
+  (click)="onClick($event)"
+  (contextmenu)="onContextMenu($event)"
+  (dragstart)="onDragStart($event)"
+  (dragover)="onDragOver($event)"
+  (dragend)="onDragEnd($event)"
+  [class]="cssClass()"
+  [draggable]="draggable()"
+  [style.padding-left.px]="node.level * 16"
+  class="rounded tree-node"
+>
+  <i
+    [class]="service.getTreeIcon(node)"
+    class="m-auto w-5 before:text-sm before:text-center"
+  ></i>
+  @if (isNaming()) {
+    <input
+      #name
+      (click)="$event.stopPropagation()"
+      (contextmenu)="$event.stopPropagation()"
+      (dragstart)="$event.stopPropagation()"
+      (input)="onInput($event)"
+      (blur)="onRename(name)"
+      (keydown.enter)="onRename(name)"
+      (keydown.escape)="onRename()"
+      [defaultValue]="node.name"
+      autofocus
+      class="h-5! rounded! text-sm! leading-5! px-0.5! border-blue-400!"
+      fluid
+      pInputText
+    />
+  } @else {
+    <span
+      [class.text-neutral-400]="isCuting()"
+      class="flex-1 h-5 text-sm leading-5 px-0.5 border-xl border-transparent"
+    >{{ node.name }}</span
+    >
+  }
+</div>

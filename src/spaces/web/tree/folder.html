@@ -1,0 +1,9 @@
+@for (item of folders; track item.name) {
+  <space-tree-node [input]="item" />
+  @if (item.expanded()) {
+    <space-tree-folder [input]="item" />
+  }
+}
+@for (item of members; track item.name) {
+  <space-tree-node [input]="item" />
+}

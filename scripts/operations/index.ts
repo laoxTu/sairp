@@ -5,7 +5,7 @@ import { graph } from '@/generals/utils.js';
 
 import { generateApi } from './api.js';
 import type { Descriptor, Headinfo, Manifest } from './models.js';
-import { generateWeb } from './web.ts';
+import { generateWeb } from './web.js';
 
 /**
  * 收集某一源码集合下的模块

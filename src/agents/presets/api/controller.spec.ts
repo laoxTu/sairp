@@ -24,7 +24,12 @@ describe('PresetController', () => {
 
   describe('root', () => {
     it('should return "[]"', async () => {
-      expect(await presetController.catelog('a')).toEqual([]);
+      expect(
+        await presetController.list({
+          skip: 0,
+          count: 0,
+        }),
+      ).toEqual([]);
     });
   });
 });

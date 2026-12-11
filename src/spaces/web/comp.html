@@ -1,0 +1,43 @@
+@let root = service.root();
+@let layout  =this.service.layout();
+<div
+  tabindex="0"
+  class="flex h-dvh w-full"
+  (dragleave)="onDragLeave($event)"
+  (dragend)="onDragEnd($event)"
+  (drop)="onDrop($event)"
+  (keydown)="onKeyDown($event)"
+>
+  @if (root) {
+    <div
+      class="w-96 bg-neutral-50"
+      (dragover)="onRootDragOver($event)"
+      (click)="onRootClick($event)"
+      (contextmenu)="onRootContextMenu($event)"
+    >
+      <space-tree-folder [input]="root" />
+    </div>
+  }
+  <div class="flex-1">
+    <space-editor-layout [input]="layout" />
+  </div>
+</div>
+
+<p-contextmenu #contextmenu [model]="service.menusItems">
+  <ng-template #item let-item>
+    <a class="flex text-xs items-center p-1 cursor-pointer">
+      <span class="ms-2">{{ item.label }}</span>
+      @if (item.shortcut) {
+        <span class="ms-auto me-2 text-muted-color">{{ item.shortcut }}</span>
+      }
+    </a>
+  </ng-template>
+</p-contextmenu>
+
+<div #dragPreview class="absolute px-4">
+  @if (dragPreviewText()) {
+    <div class="rounded border bg-white border-blue-300 p-1">
+      {{ dragPreviewText() }}
+    </div>
+  }
+</div>

@@ -1,7 +1,7 @@
 // 检查版本是否有更新项
 import { NpmRegistry } from 'npm-registry-sdk';
 
-import { versions } from './versions.ts';
+import { versions } from './versions.js';
 
 const registry = new NpmRegistry();
 const latestVersions: Record<string, string> = {};
