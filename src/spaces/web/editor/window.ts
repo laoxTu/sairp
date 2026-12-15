@@ -1,18 +1,14 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EditorComponent } from 'ngx-monaco-editor-v2';
+import { MenuItem } from 'primeng/api';
 import { SplitterModule } from 'primeng/splitter';
 
 import { ComponentBase } from '@/generals/web/components.js';
 import { SPACE_CONTEXT_SERVICE } from '@/spaces/web/service.js';
-import {
-  CodeEditor,
-  SpaceEditorMember,
-  SpaceEditorMemberView,
-  SpaceEditorWindow,
-  SpacePosition,
-} from '@/spaces/web/types.js';
+
+import { CodeEditor, SpaceEditorMember, SpaceEditorWindow } from './types.js';
 
 @Component({
   selector: 'space-editor-window',
@@ -25,52 +21,80 @@ export class SpaceEditorWindowComponent extends ComponentBase {
   readonly input = input.required<SpaceEditorWindow>();
 
   onEditorInit(editor: CodeEditor) {
+    // 注意：此方法应仅对每个 Editor 实例执行一次，避免重复注册事件监听器。
     this.input().editor = editor;
+    const dom = editor.getDomNode()!;
+
+    const clear = () => {
+      this.service.clipSession.set(null);
+    };
+
+    // Monaco 内部复制、剪切
+    dom.addEventListener('copy', clear, true);
+    dom.addEventListener('cut', clear, true);
+
+    // Monaco 内部粘贴
+    const paste = editor.onDidPaste(clear);
+
+    editor.onDidDispose(() => {
+      dom.removeEventListener('copy', clear, true);
+      dom.removeEventListener('cut', clear, true);
+      paste.dispose();
+    });
   }
 
-  onTabClick(event: MouseEvent, member: SpaceEditorMember) {
-    void this.service.clickEditor(event, this.input(), member);
+  onTabClick(event: MouseEvent, index: number) {
+    event.stopPropagation();
+    const window = this.input();
+    this.service.area.set('editor');
+    this.service.editorSession.set({ window });
+    window.select(index);
+  }
+
+  onTabContextMenu(event: any, member: SpaceEditorMember) {
+    const menuItems: MenuItem[] = [];
+    this.service.generateTabMenu(menuItems, this.input(), member);
+    this.service.elements?.().triggerMenu(event, menuItems);
   }
 
   onTabDragStart(event: DragEvent, member: SpaceEditorMember) {
-    void this.service.setDragSource(event, {
+    this.service.dragSession.set({
+      source: {
+        type: 'editor',
+        window: this.input(),
+        members: [member],
+      },
+      target: signal(null),
+    });
+
+    event.dataTransfer!.effectAllowed = 'move';
+    this.service.elements?.().triggerDrag(event, member.node.name);
+  }
+
+  onTabDragOver(event: DragEvent, member: SpaceEditorMember) {
+    this.service.setDropTarget(event, {
       type: 'editor',
       window: this.input(),
       member,
     });
   }
 
-  onTabDragOver(event: DragEvent, member: SpaceEditorMember) {
-    const p = 0.1;
-    const element = event.currentTarget as HTMLElement;
-    const rect = element.getBoundingClientRect();
-    const ratio = (event.clientX - rect.left) / rect.width;
-    const position: SpacePosition | null =
-      ratio < p ? 'left' : ratio > 1 - p ? 'right' : null;
-    void this.service.setDropTarget(event, member, position);
-  }
-
   onTabClose(event: MouseEvent, member: SpaceEditorMember) {
-    void this.service.deleteMember(this.input(), member);
+    const window = this.input();
+    window.delete([member]);
   }
 
-  onViewClick(event: MouseEvent, view: SpaceEditorMemberView | null) {
+  onViewClick(event: MouseEvent, index: number | null) {
+    event.stopPropagation();
     const window = this.input();
-    void this.service.clickEditor(event, window, window.member, view);
+    this.service.area.set('editor');
+    window.member.select(index);
   }
 
   onViewDragOver(event: DragEvent) {
-    const p = 0.1;
-    const element = event.currentTarget as HTMLElement;
-    const rect = element.getBoundingClientRect();
-    const h = (event.clientX - rect.left) / rect.width;
-    const v = (event.clientY - rect.top) / rect.height;
-    let position: SpacePosition | null = null;
-    if (h < p) position = 'left';
-    else if (h > 1 - p) position = 'right';
-    else if (v < p) position = 'top';
-    else if (v > 1 - p) position = 'bottom';
-
-    void this.service.setDropTarget(event, this.input(), position);
+    this.service.setDropTarget(event, {
+      type: 'editor',
+      window: this.input(),
+    });
   }
 }

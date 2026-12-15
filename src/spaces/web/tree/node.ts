@@ -5,19 +5,25 @@ import {
   ElementRef,
   inject,
   input,
+  signal,
   viewChild,
 } from '@angular/core';
+import { MenuItem } from 'primeng/api';
 import { InputTextModule } from 'primeng/inputtext';
 
 import { ComponentBase } from '@/generals/web/components.js';
 
-import { SPACE_CONTEXT_SERVICE } from '../service.js';
-import {
-  instanceofSpaceTreeNode,
-  SpacePosition,
-  SpaceTreeMember,
-  SpaceTreeNode,
-} from '../views.js';
+import { SPACE_CONTEXT_SERVICE, SpaceService } from '../service.js';
+
+import { SpaceTreeFolder, SpaceTreeMember, SpaceTreeNode } from './types.js';
+
+export function selectTreeNode(service: SpaceService, node: SpaceTreeNode) {
+  service.treeSession.update((u) => ({
+    current: node,
+    name: false,
+    actives: u.actives.has(node) ? u.actives : new Set([node]),
+  }));
+}
 
 @Component({
   selector: 'space-tree-node',
@@ -29,40 +35,41 @@ export class SpaceTreeNodeComponent extends ComponentBase {
   readonly service = inject(SPACE_CONTEXT_SERVICE);
   readonly input = input.required<SpaceTreeNode>();
   readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('name');
-  readonly isNaming = computed(() => this.service.nameNode() === this.input());
+  readonly isNaming = computed(() => {
+    const { name, current } = this.service.treeSession();
+    return name && current === this.input();
+  });
   readonly isCuting = computed(() => {
     const clipboard = this.service.clipSession();
     return clipboard?.isCut && clipboard.nodes.has(this.input());
   });
   readonly isDrop = computed(() => {
     const target = this.service.dragSession()?.target();
+    if (!target || target.type !== 'tree') return false;
+    const {
+      node: item,
+      position: { y },
+    } = target;
     const node = this.input();
-    if (!target) return false;
-    const { item, position } = target;
-
-    // 拖放到树节点或文件夹
-    if (instanceofSpaceTreeNode(item)) {
-      const folder =
-        item instanceof SpaceTreeMember || position !== null
-          ? item.folder
-          : item;
-      return folder === node || node.path.startsWith(folder.path + '/');
-    }
-
-    return false;
+    const folder =
+      item instanceof SpaceTreeMember || (y >= 0.1 && y <= 0.9)
+        ? item.folder
+        : item;
+    return folder === node || node.path.startsWith(folder.path + '/');
   });
-  readonly draggable = computed(() => this.service.nameNode() !== this.input());
+  readonly draggable = computed(() => !this.isNaming());
   readonly cssClass = computed(() => {
     const node = this.input();
-    if (this.service.nameNode() === node) return '';
+    const { name, current, actives } = this.service.treeSession();
+    if (name && current === node) return '';
     const arr: string[] = [];
-    if (this.service.lastNode() === node) {
+    if (current === node) {
       arr.push('border');
     }
 
     if (this.isDrop()) {
       arr.push('drop');
-    } else if (this.service.curNodes().has(node)) {
+    } else if (actives.has(node)) {
       if (this.service.area() === 'tree') arr.push('deep');
       else arr.push('light');
     }
@@ -85,36 +92,111 @@ export class SpaceTreeNodeComponent extends ComponentBase {
     input.value = input.value.replace(/[^\p{Script=Han}a-zA-Z0-9_-]/gu, '');
   }
 
-  onClick(event: MouseEvent) {
-    void this.service.clickTree(event, this.input());
+  async onClick(event: MouseEvent) {
+    this.service.area.set('tree');
+
+    const { current: origin } = this.service.treeSession();
+    const target = this.input();
+
+    // 只有原来有选择节点才会进入跨选操作
+    if (event.shiftKey && origin) {
+      const nodes = this.service.visibleNodes();
+      const start = nodes.indexOf(origin);
+      const end = nodes.indexOf(target);
+
+      if (start !== -1 && end !== -1) {
+        this.service.treeSession.update((u) => ({
+          ...u,
+          name: false,
+          actives: new Set(
+            nodes.slice(Math.min(start, end), Math.max(start, end) + 1),
+          ),
+        }));
+        return;
+      }
+    }
+
+    if (event.ctrlKey || event.metaKey) {
+      this.service.treeSession.update((u) => {
+        const actives = new Set(u.actives);
+        if (!actives.delete(target)) actives.add(target);
+
+        return {
+          name: false,
+          current: target,
+          actives: actives,
+        };
+      });
+      return;
+    }
+
+    this.service.treeSession.update((u) => ({
+      name: false,
+      current: target,
+      actives: new Set([target]),
+    }));
+
+    if (target instanceof SpaceTreeFolder) {
+      target.expanded.update((u) => !u);
+    } else await this.service.onTreeMembersOpen();
   }
 
   onContextMenu(event: PointerEvent) {
-    void this.service.triggerMenu(event, this.input());
+    selectTreeNode(this.service, this.input());
+    const menuItems: MenuItem[] = [];
+    this.service.generateTreeMenu(menuItems);
+    this.service.elements?.().triggerMenu(event, menuItems);
   }
 
   onDragStart(event: DragEvent) {
-    void this.service.setDragSource(event, {
-      type: 'tree',
-      nodes: this.service.activeNodes(this.input()),
+    selectTreeNode(this.service, this.input());
+    const items = [...this.service.treeSession().actives];
+    if (!items.length) return;
+    this.service.dragSession.set({
+      source: {
+        type: 'tree',
+        nodes: items,
+      },
+      target: signal(null),
     });
+
+    event.dataTransfer!.effectAllowed = 'move';
+    const text = items.length > 1 ? `${items.length}` : items[0].name;
+    this.service.elements?.().triggerDrag(event, text);
   }
 
   onDragOver(event: DragEvent) {
-    const p = 0.1;
-    const element = event.currentTarget as HTMLElement;
-    const rect = element.getBoundingClientRect();
-    const ratio = (event.clientY - rect.top) / rect.height;
-    const position: SpacePosition | null =
-      ratio < p ? 'top' : ratio > 1 - p ? 'bottom' : null;
-    void this.service.setDropTarget(event, this.input(), position);
+    this.service.setDropTarget(event, {
+      type: 'tree',
+      node: this.input(),
+    });
   }
 
   onDragEnd(event: DragEvent) {
-    void this.service.dragEnd();
+    this.service.dragSession.set(null);
   }
 
-  onRename(name?: HTMLInputElement) {
-    void this.service.handleRename(name?.value);
+  async onRename(element?: HTMLInputElement) {
+    const { current, name } = this.service.treeSession();
+    if (!current || !name) return;
+    // 白名单外一律剔除
+    const value = element?.value.trim();
+    if (!value) {
+      if (!current.name) current.delete();
+    } else if (current.name !== value) {
+      const target =
+        current instanceof SpaceTreeFolder
+          ? current.folder.folders.get(value)
+          : current.folder.members.get(value);
+      if (target && target.state !== 'delete') {
+        await this.message.error($localize`当前文件夹已有重名文件。`);
+      } else {
+        current.copy(current.folder, value, true);
+      }
+    }
+    this.service.treeSession.update((u) => ({
+      ...u,
+      name: false,
+    }));
   }
 }

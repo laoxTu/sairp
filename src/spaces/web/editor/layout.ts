@@ -2,12 +2,12 @@ import { Component, input } from '@angular/core';
 import { SplitterModule, SplitterResizeEndEvent } from 'primeng/splitter';
 
 import { ComponentBase } from '@/generals/web/components.js';
+
 import {
   SpaceEditorItem,
   SpaceEditorLayout,
   SpaceEditorWindow,
-} from '@/spaces/web/types.js';
-
+} from './types.js';
 import { SpaceEditorWindowComponent } from './window.js';
 
 @Component({
@@ -24,7 +24,7 @@ export class SpaceEditorLayoutComponent extends ComponentBase {
   readonly input = input.required<SpaceEditorLayout>();
 
   onResizeEndEvent(event: SplitterResizeEndEvent) {
-    this.input().sizes.set(event.sizes as number[]);
+    this.input().sizes = event.sizes as number[];
   }
 
   isGroup(item: SpaceEditorItem) {

@@ -1,12 +1,13 @@
 @let window = input();
-@let members = window.members();
+@let members = window.members;
 @let member = window.member;
 @for (member of members; track member.node.path) {
   <div
     [draggable]="true"
-    (click)="onTabClick($event, member)"
+    (click)="onTabClick($event, $index)"
     (dragstart)="onTabDragStart($event, member)"
     (dragover)="onTabDragOver($event, member)"
+    (contextmenu)="onTabContextMenu($event, member)"
   >
     {{ window.getName(member) }}
     <span (click)="onTabClose($event, member)"
@@ -14,18 +15,18 @@
     ></span>
   </div>
 }
-@let views = member.views();
+@let views = member.views;
 @if (views.length) {
   <div>
     <div (click)="onViewClick($event, null)" i18n>属性</div>
     @for (view of views; track view.field.key) {
-      <div (click)="onViewClick($event, view)">
+      <div (click)="onViewClick($event, $index)">
         {{ view.field.name }}
       </div>
     }
   </div>
 }
-@let view = member.view();
+@let view = member.view;
 <div (dragover)="onViewDragOver($event)">
   @if (!view) {
     <ng-container

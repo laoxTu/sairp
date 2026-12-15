@@ -1,5 +1,5 @@
 @let layout = input();
-@let items = layout.items();
+@let items = layout.items;
 @if (items.length === 0) {
   <span class="rounded-md bg-surface-100 dark:bg-surface-800 text-color">
     1
@@ -16,7 +16,7 @@
   <p-splitter
     (onResizeEnd)="onResizeEndEvent($event)"
     [layout]="layout.direction"
-    [panelSizes]="layout.sizes()"
+    [panelSizes]="layout.sizes"
   >
     @for (item of items; track $index) {
       <p-splitter-panel [minSize]="10" class="flex items-center justify-center">

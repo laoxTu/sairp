@@ -5,9 +5,18 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { MenuItem } from 'primeng/api';
 import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
 
 import { ComponentBase } from '@/generals/web/components.js';
+import {
+  SpaceDirection,
+  SpaceEditorLayout,
+  SpaceEditorMember,
+  SpaceEditorWindow,
+} from '@/spaces/web/editor/types.js';
+import { selectTreeNode } from '@/spaces/web/tree/node.js';
+import { SpaceTreeMember, SpaceTreeNode } from '@/spaces/web/tree/types.js';
 
 import { SpaceEditorLayoutComponent } from './editor/layout.js';
 import { SPACE_CONTEXT_SERVICE } from './service.js';
@@ -29,52 +38,171 @@ export class SpaceComponent extends ComponentBase {
   readonly dragPreview = viewChild<ElementRef<HTMLElement>>('dragPreview');
   readonly dragPreviewText = signal('');
 
+  private menuItems: MenuItem[] = [];
   constructor() {
     super();
     this.service.elements = () => ({
-      triggerDrag: (event: DragEvent) => {
-        const nodes = [...this.service.curNodes()];
-        if (!event.dataTransfer || !nodes.length) return;
-        this.dragPreviewText.set(
-          nodes.length === 1 ? nodes[0].name : `${nodes.length}`,
-        );
+      triggerDrag: (event, text) => {
+        if (!event.dataTransfer || !text) return;
+        this.dragPreviewText.set(text);
         const element = this.dragPreview()?.nativeElement;
         if (element) {
           event.dataTransfer!.setDragImage(element, 0, 0);
         }
         this.dragPreviewText.set('');
       },
-      triggerMenu: (event: MouseEvent) => {
+      triggerMenu: (event, menuItems) => {
         this.contextMenu()?.show(event);
+        this.menuItems = menuItems;
       },
     });
   }
 
-  onKeyDown(event: KeyboardEvent) {
-    void this.service.handleShortcut(event);
+  async onKeyDown(event: KeyboardEvent) {
+    const shortcuts = this.service.shortcuts.filter(
+      (s) =>
+        (event.ctrlKey === s.ctrl || event.metaKey === s.ctrl) &&
+        event.altKey === s.alt &&
+        event.shiftKey === s.shift &&
+        event.key === s.key,
+    );
+
+    if (shortcuts.length) await shortcuts[0].invoke();
   }
 
   onDragLeave(event: DragEvent) {
-    this.service.dragLeave();
+    this.service.dragSession()?.target.set(null);
   }
 
-  onDragEnd(event: DragEvent) {
-    this.service.dragEnd();
-  }
+  async onDrop(event: DragEvent) {
+    const session = this.service.dragSession();
+    if (!session) return;
+    event.preventDefault();
 
-  onDrop(event: DragEvent) {
-    void this.service.dropItem(event);
+    const source = session.source;
+    const target = session.target();
+    if (!target) return;
+
+    switch (target.type) {
+      case 'tree':
+        const { node, position } = target;
+        // 获取需要放置的文件夹
+        const folder =
+          node instanceof SpaceTreeMember || position !== null
+            ? node.folder
+            : node;
+        const [move, items] =
+          source.type === 'tree'
+            ? [true, source.nodes]
+            : [false, source.members.map((u) => u.node)];
+        await this.service.onTreeClipApply(folder, items, move);
+        break;
+      case 'editor':
+        const {
+          window,
+          member,
+          position: { x, y },
+        } = target;
+
+        const createMembers = async (nodes: SpaceTreeNode[]) => {
+          return await Promise.all(
+            nodes
+              .filter((u) => u instanceof SpaceTreeMember)
+              .map((u) => this.service.createEditorMember(u)),
+          );
+        };
+        const i = (member: SpaceEditorMember) => {
+          return window.members.findIndex((u) => u === member);
+        };
+        if (member) {
+          // 拖动到tab上
+          const index = x < 0.5 ? i(member) : i(member) + 1;
+          switch (source.type) {
+            case 'tree':
+              window.insert(await createMembers(source.nodes), index);
+              break;
+            case 'editor':
+              source.window.move(window, source.members, index);
+              break;
+          }
+        } else {
+          const inRect = () => {
+            return x < 0.9 && x > 0.1 && y < 0.9 && y > 0.1;
+          };
+
+          const applyWindow = (members: SpaceEditorMember[]) => {
+            const layout = window.layout;
+            if (!layout) return;
+            const result = new SpaceEditorWindow(members);
+            const position = layout.items.findIndex((u) => u === window);
+            const direction: SpaceDirection =
+              x <= 0.1 || x >= 0.9 ? 'horizontal' : 'vertical';
+            const before = direction === 'horizontal' ? x <= 0.1 : y <= 0.1;
+
+            if (layout.direction === direction) {
+              const index = before ? position : position + 1;
+              layout.insert(result, index);
+            } else {
+              const next = new SpaceEditorLayout(
+                direction === 'horizontal' ? 'vertical' : 'horizontal',
+              );
+              layout.insert(next, position);
+              next.insert(window, 0);
+              next.insert(result, before ? 0 : 1);
+            }
+          };
+          switch (source.type) {
+            case 'tree':
+              const members = await createMembers(source.nodes);
+              if (inRect()) {
+                window.insert(members, i(window.member) + 1);
+              } else {
+                applyWindow(members);
+              }
+              break;
+
+            case 'editor':
+              if (inRect()) {
+                source.window.move(
+                  window,
+                  source.members,
+                  i(window.member) + 1,
+                );
+              } else {
+                applyWindow(source.members);
+              }
+              break;
+          }
+        }
+        break;
+    }
   }
 
   onRootDragOver(event: DragEvent) {
-    void this.service.setDropTarget(event, this.service.root(), null);
+    const node = this.service.folder();
+    if (!node) return;
+    void this.service.setDropTarget(event, {
+      type: 'tree',
+      node,
+    });
   }
 
   onRootClick(event: MouseEvent) {
-    void this.service.clickTree(event, this.service.root());
+    const node = this.service.folder();
+    if (!node) return;
+    this.service.treeSession.set({
+      current: node,
+      actives: new Set([node]),
+      name: false,
+    });
   }
 
   onRootContextMenu(event: PointerEvent) {
-    this.service.triggerMenu(event, this.service.root());
+    const node = this.service.folder();
+    if (!node) return;
+    selectTreeNode(this.service, node);
+    const menuItems: MenuItem[] = [];
+    this.service.generateTreeMenu(menuItems);
+    this.service.elements?.().triggerMenu(event, menuItems);
   }
 }

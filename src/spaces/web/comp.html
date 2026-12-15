@@ -1,10 +1,9 @@
-@let root = service.root();
+@let root = service.folder();
 @let layout  =this.service.layout();
 <div
   tabindex="0"
   class="flex h-dvh w-full"
   (dragleave)="onDragLeave($event)"
-  (dragend)="onDragEnd($event)"
   (drop)="onDrop($event)"
   (keydown)="onKeyDown($event)"
 >
@@ -23,7 +22,7 @@
   </div>
 </div>
 
-<p-contextmenu #contextmenu [model]="service.menusItems">
+<p-contextmenu #contextmenu [model]="menuItems">
   <ng-template #item let-item>
     <a class="flex text-xs items-center p-1 cursor-pointer">
       <span class="ms-2">{{ item.label }}</span>

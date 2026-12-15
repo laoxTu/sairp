@@ -1,9 +1,9 @@
 import { Component, input } from '@angular/core';
 
 import { ComponentBase } from '@/generals/web/components.js';
-import { SpaceTreeFolder } from '@/spaces/web/types.js';
 
 import { SpaceTreeNodeComponent } from './node.js';
+import { SpaceTreeFolder } from './types.js';
 
 @Component({
   selector: 'space-tree-folder',

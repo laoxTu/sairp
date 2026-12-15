@@ -5,7 +5,7 @@ import {
   SpaceEditorMemberDesc,
   SpaceTreeFolder,
   SpaceTreeMember,
-} from '@/spaces/web/views.js';
+} from '@/spaces/web/types.js';
 
 @Injectable()
 export class PresetSpaceService extends SpaceService {
@@ -15,7 +15,7 @@ export class PresetSpaceService extends SpaceService {
   constructor() {
     super();
     const root = new SpaceTreeFolder('', undefined!);
-    this.root.set(root);
+    this.folder.set(root);
     const a = root.createFolder('a');
     const f = a.createFolder('f');
     const g = a.createMember('g', () =>
