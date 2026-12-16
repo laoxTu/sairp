@@ -1,10 +1,10 @@
 import { WritableSignal } from '@angular/core';
 
-import { SpaceEditorMember, SpaceEditorWindow } from './editor/types.js';
-import { SpaceTreeNode } from './tree/types.js';
+import { SpaceEditorMember, SpaceEditorWindow } from './editors/types.js';
+import { SpaceTreeNode } from './trees/types.js';
 
-export * from './editor/types.js';
-export * from './tree/types.js';
+export * from './editors/types.js';
+export * from './trees/types.js';
 
 export interface SpacePosition {
   x: number;
@@ -72,5 +72,5 @@ export interface Shortcut {
   ctrl: boolean;
   alt: boolean;
   key: string;
-  invoke: () => Promise<boolean>;
+  invoke: () => Promise<boolean> | boolean;
 }

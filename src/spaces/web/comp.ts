@@ -9,18 +9,17 @@ import { MenuItem } from 'primeng/api';
 import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
 
 import { ComponentBase } from '@/generals/web/components.js';
+
+import { SpaceEditorLayoutComponent } from './editors/layout.js';
 import {
   SpaceDirection,
   SpaceEditorLayout,
   SpaceEditorMember,
-  SpaceEditorWindow,
-} from '@/spaces/web/editor/types.js';
-import { selectTreeNode } from '@/spaces/web/tree/node.js';
-import { SpaceTreeMember, SpaceTreeNode } from '@/spaces/web/tree/types.js';
-
-import { SpaceEditorLayoutComponent } from './editor/layout.js';
+} from './editors/types.js';
 import { SPACE_CONTEXT_SERVICE } from './service.js';
-import { SpaceTreeFolderComponent } from './tree/folder.js';
+import { SpaceTreeFolderComponent } from './trees/folder.js';
+import { selectTreeNode } from './trees/node.js';
+import { SpaceTreeMember, SpaceTreeNode } from './trees/types.js';
 
 @Component({
   selector: 'space',
@@ -64,10 +63,11 @@ export class SpaceComponent extends ComponentBase {
         (event.ctrlKey === s.ctrl || event.metaKey === s.ctrl) &&
         event.altKey === s.alt &&
         event.shiftKey === s.shift &&
-        event.key === s.key,
+        event.key.toLocaleLowerCase() === s.key,
     );
-
-    if (shortcuts.length) await shortcuts[0].invoke();
+    for (const shortcut of shortcuts) {
+      if (await shortcut.invoke()) return;
+    }
   }
 
   onDragLeave(event: DragEvent) {
@@ -133,7 +133,7 @@ export class SpaceComponent extends ComponentBase {
           const applyWindow = (members: SpaceEditorMember[]) => {
             const layout = window.layout;
             if (!layout) return;
-            const result = new SpaceEditorWindow(members);
+            const result = this.service.createWindow(members);
             const position = layout.items.findIndex((u) => u === window);
             const direction: SpaceDirection =
               x <= 0.1 || x >= 0.9 ? 'horizontal' : 'vertical';

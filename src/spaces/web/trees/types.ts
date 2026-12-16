@@ -1,10 +1,35 @@
 import { computed, signal } from '@angular/core';
 
 export type SpaceState = 'create' | 'update' | 'delete';
-export interface SpaceItem {
+export interface SpaceItemDescriptor {
+  // 类型
+  type: string;
+  // 当前开启单独编辑器的字段
+  fields: Set<string>;
+}
+export interface SpaceItem<T = Record<string, any>> {
   // 描述信息
-  desc: string[];
-  content: Record<string, any>;
+  descriptor: SpaceItemDescriptor;
+  content: T;
+}
+
+export function createAccessor(item: SpaceItem, field: string) {
+  const _parts = field.split('.');
+  const _name = _parts.pop()!;
+  const property = () => {
+    return _parts.reduce((p, c) => {
+      // 由模型决定，不校验 但模型需要规范，不让不同数据种类的命名重名，以防错误
+      return p[c] ?? (p[c] = {});
+    }, item.content);
+  };
+  return {
+    get value(): string | undefined {
+      return property()[_name];
+    },
+    set value(value: string) {
+      property()[_name] = value;
+    },
+  };
 }
 
 export type SpaceItemAccessor = () => Promise<SpaceItem>;
@@ -266,9 +291,8 @@ export class SpaceTreeMember extends SpaceTreeNodeBase<SpaceTreeMember> {
   override deleteImpl() {
     if (this.state === 'create') {
       this.folder.members.delete(this.name);
-    } else {
-      this.state = 'delete';
     }
+    this.state = 'delete';
   }
 }
 

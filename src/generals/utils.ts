@@ -81,3 +81,25 @@ export const graph = {
     },
   },
 };
+
+export const math = {
+  clamp(value: number, min: number, max: number) {
+    return value < min ? min : value > max ? max : value;
+  },
+};
+
+export const array = {
+  separate<T>(arr: T[], predicate: (t: T, i: number) => boolean) {
+    const origins: T[] = [];
+    const targets: T[] = [];
+    for (let i = 0; i < arr.length; i++) {
+      const item = arr[i];
+      if (predicate(item, i)) {
+        targets.push(item);
+      } else {
+        origins.push(item);
+      }
+    }
+    return { origins, targets };
+  },
+};

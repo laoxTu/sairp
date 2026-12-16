@@ -1,16 +1,17 @@
 import { computed, signal, Type } from '@angular/core';
 import { editor } from 'monaco-editor';
 
-import { SpaceItem, SpaceTreeMember } from '@/spaces/web/tree/types.js';
+import { array, math } from '@/generals/utils.js';
+import {
+  createAccessor,
+  SpaceItem,
+  SpaceTreeMember,
+} from '@/spaces/web/trees/types.js';
 
 export type EditorOptions = editor.IStandaloneEditorConstructionOptions;
 export type TextModel = editor.ITextModel;
 export type CodeEditor = editor.IStandaloneCodeEditor;
 export type SpaceDirection = 'horizontal' | 'vertical';
-
-function clamp(value: number, min: number, max: number) {
-  return value < min ? min : value > max ? max : value;
-}
 
 let monacoInstance: Promise<typeof import('monaco-editor')> | null = null;
 export const monaco = {
@@ -25,7 +26,7 @@ export const monaco = {
 export class SpaceEditorMember {
   // 该元素激活的标签，里面可能有属性编辑器或文本编辑器
   private readonly _view = signal<SpaceEditorMemberView | null>(null);
-  private readonly _views;
+  private readonly _views = signal<SpaceEditorMemberView[]>([]);
   private disposed = false;
 
   get view() {
@@ -40,12 +41,43 @@ export class SpaceEditorMember {
     return this._views();
   }
 
-  constructor(
+  private constructor(
+    public readonly item: SpaceItem,
     public readonly node: SpaceTreeMember,
-    public readonly desc: SpaceEditorMemberDesc,
-    views: SpaceEditorMemberView[],
-  ) {
-    this._views = signal<SpaceEditorMemberView[]>(views);
+    public readonly desc: ItemTypeDescriptor,
+  ) {}
+
+  async create(key: string) {
+    const { editor, Uri } = await monaco.instance;
+    const field = this.desc.fields[key];
+    const item = await this.node.value;
+    const model = editor.createModel(
+      '',
+      'plaintext',
+      Uri.from({
+        scheme: 'inmemory',
+        authority: 'space',
+        path: `/${this.node.path}/${key}`,
+      }),
+    );
+    const view = new SpaceEditorMemberView(model, item, key, field);
+    model.setValue(view.accessor.value ?? '');
+    model.onDidChangeContent(() => {
+      view.accessor.value = model.getValue();
+    });
+    this._views.update((u) => [...u, view]);
+  }
+
+  delete(key: string) {
+    const { origins, targets } = array.separate(
+      this._views(),
+      (u) => u.key === key,
+    );
+    this._views.set(origins);
+    if (targets.length) {
+      this.disposeViews(targets);
+      targets[0].item.descriptor.fields.delete(key);
+    }
   }
 
   select(index: number | null) {
@@ -54,41 +86,29 @@ export class SpaceEditorMember {
       return null;
     } else {
       const views = this._views();
-      const view = views[clamp(index, 0, views.length)];
+      const view = views[math.clamp(index, 0, views.length)];
       this._view.set(view);
       return view;
     }
   }
 
-  static async create(node: SpaceTreeMember, desc: SpaceEditorMemberDesc) {
+  static async create(node: SpaceTreeMember, desc: ItemTypeDescriptor) {
     const item = await node.value;
-    const views: SpaceEditorMemberView[] = [];
-    const { editor, Uri } = await monaco.instance;
-    for (const fieldName of item.desc) {
-      const field = desc.fields[fieldName];
-      const model = editor.createModel(
-        '',
-        field.options.language ?? 'plaintext',
-        Uri.from({
-          scheme: 'inmemory',
-          authority: 'space',
-          path: `/${node.path}/${fieldName}`,
-        }),
-      );
-      const view = new SpaceEditorMemberView(model, item, field);
-      model.setValue(view.value ?? '');
-      model.onDidChangeContent(() => {
-        view.value = model.getValue();
-      });
-      views.push(view);
+    const member = new SpaceEditorMember(await node.value, node, desc);
+    for (const fieldName of item.descriptor.fields) {
+      await member.create(fieldName);
     }
-    return new SpaceEditorMember(node, desc, views);
+    return member;
   }
 
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    for (const view of this._views()) {
+    this.disposeViews(this._views());
+  }
+
+  private disposeViews(views: SpaceEditorMemberView[]) {
+    for (const view of views) {
       view.model.dispose();
     }
   }
@@ -118,14 +138,17 @@ export class SpaceEditorWindow extends SpaceEditorItemBase {
     this._editor = editor;
     this.review(this._member().view);
   }
-  get member() {
+  get member(): SpaceEditorMember {
     return this._member();
   }
-  get members() {
+  get members(): SpaceEditorMember[] {
     return this._members();
   }
 
-  constructor(initial: SpaceEditorMember[]) {
+  constructor(
+    public readonly id: number,
+    initial: SpaceEditorMember[],
+  ) {
     super();
     this._members = signal<SpaceEditorMember[]>(initial);
     this._member = signal<SpaceEditorMember>(initial[0]);
@@ -139,7 +162,7 @@ export class SpaceEditorWindow extends SpaceEditorItemBase {
 
   select(index: number) {
     const members = this._members();
-    const member = members[clamp(index, 0, members.length)];
+    const member = members[math.clamp(index, 0, members.length)];
     this._member.set(member);
     return member;
   }
@@ -161,7 +184,7 @@ export class SpaceEditorWindow extends SpaceEditorItemBase {
 
   insert(values: SpaceEditorMember[], position?: number) {
     const targets = [...this._members()];
-    const i = clamp(position ?? targets.length, 0, targets.length);
+    const i = math.clamp(position ?? targets.length, 0, targets.length);
     const exists = new Set(targets.map((u) => u.node));
     const members: SpaceEditorMember[] = [];
     for (const u of values) {
@@ -185,29 +208,22 @@ export class SpaceEditorWindow extends SpaceEditorItemBase {
     position?: number,
   ) {
     const hash = new Set(members);
-    const origins = this._members();
-    let index = origins.length;
-    const targets: SpaceEditorMember[] = [];
-    const inserts: SpaceEditorMember[] = [];
-    for (let i = 0; i < origins.length; i++) {
-      const member = origins[i];
-      if (hash.has(member)) {
-        inserts.push(member);
-        index--;
-      } else {
-        targets.push(member);
-      }
-    }
+    let index = this._members().length;
+    const { origins, targets } = array.separate(this._members(), (t, i) => {
+      const result = hash.has(t);
+      if (result && position && i < position) index--;
+      return result;
+    });
 
     if (target === this) {
       // window 相同，只做排序
-      const i = clamp(index, 0, targets.length);
-      targets.splice(i, 0, ...inserts);
-      this._members.set(targets);
+      const i = math.clamp(index, 0, origins.length);
+      origins.splice(i, 0, ...targets);
+      this._members.set(origins);
     } else {
-      this._members.set(targets);
-      target.insert(inserts, position);
-      if (!targets.length) {
+      this._members.set(origins);
+      target.insert(targets, position);
+      if (!origins.length) {
         this._layout?.delete(this);
       }
     }
@@ -217,7 +233,7 @@ export class SpaceEditorWindow extends SpaceEditorItemBase {
     if (!this._editor) return;
 
     if (view) {
-      const { language, ...options } = view.field.options;
+      const options = view.field.options(view.item);
       this._editor.updateOptions(options);
       this._editor.setModel(view.model);
     } else {
@@ -305,10 +321,11 @@ export class SpaceEditorLayout extends SpaceEditorItemBase {
     item._layout = this;
 
     const items = [...this._items()];
-    const i = clamp(position, 0, items.length);
+    const i = math.clamp(position, 0, items.length);
     items.splice(i, 0, item);
     this._items.set(items);
   }
+
   delete(item: SpaceEditorItem) {
     const items = [...this._items()];
     const index = items.findIndex((u) => u === item);
@@ -319,6 +336,19 @@ export class SpaceEditorLayout extends SpaceEditorItemBase {
     item.dispose();
     if (!items.length) {
       this._layout?.delete(this);
+    }
+  }
+
+  validate() {
+    for (const item of this._items()) {
+      if (item instanceof SpaceEditorLayout) {
+        item.validate();
+      } else {
+        const members = item.members.filter((u) => u.node.state === 'delete');
+        if (members.length) {
+          item.delete(members);
+        }
+      }
     }
   }
 
@@ -337,49 +367,29 @@ export type SpaceEditorItem = SpaceEditorWindow | SpaceEditorLayout;
 /**
  * 可单独编辑的属性
  */
-export interface SpaceEditorField {
-  key: string;
+export interface SpaceEditorField<T = any> {
   name: string;
-  options: EditorOptions;
+  options: (item: SpaceItem<T>) => EditorOptions;
 }
 
 export class SpaceEditorMemberView {
-  private readonly _parts;
-  private readonly _name;
+  readonly accessor;
 
   constructor(
     public readonly model: TextModel,
     public readonly item: SpaceItem,
+    public readonly key: string,
     public readonly field: SpaceEditorField,
   ) {
-    this._parts = field.key.split('.');
-    this._name = this._parts.pop()!;
-  }
-
-  get value(): string | undefined {
-    return this.property()[this._name];
-  }
-
-  set value(value: string) {
-    if (this.model.getValue() !== value) {
-      this.model.setValue(value);
-    }
-    this.property()[this._name] = value;
-  }
-
-  private property() {
-    return this._parts.reduce((p, c) => {
-      // 由模型决定，不校验 但模型需要规范，不让不同数据种类的命名重名，以防错误
-      return p[c] ?? (p[c] = {});
-    }, this.item.content);
+    this.accessor = createAccessor(item, key);
   }
 }
 
-/**
- * TODO 这是一个待注册的项目
- * 根据不同的文件类型，可能需要不同的属性
- */
-export interface SpaceEditorMemberDesc {
-  fields: Record<string, SpaceEditorField>;
-  component: Type<unknown> | null;
+export interface ItemTypeDescriptor<T = any> {
+  // 显示名称
+  name: string;
+  fields: Record<string, SpaceEditorField<T>>;
+  // 默认值
+  default: T;
+  component: Type<unknown>;
 }

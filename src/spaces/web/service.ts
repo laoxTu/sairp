@@ -2,8 +2,10 @@ import { InjectionToken, signal } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 
 import { ServiceBase } from '@/generals/web/components.js';
+import { defaultEditor } from '@/spaces/web/editors/default.js';
 
 import {
+  ItemTypeDescriptor,
   Shortcut,
   sortByName,
   SpaceClipSession,
@@ -11,7 +13,6 @@ import {
   SpaceDropItem,
   SpaceEditorLayout,
   SpaceEditorMember,
-  SpaceEditorMemberDesc,
   SpaceEditorSession,
   SpaceEditorWindow,
   SpaceTreeFolder,
@@ -26,14 +27,23 @@ export interface SpaceElements {
 }
 
 export abstract class SpaceService extends ServiceBase {
+  private _idCache = 1;
   elements?: () => SpaceElements;
   readonly shortcuts: Shortcut[] = [];
+  readonly descriptors = new Map<string, ItemTypeDescriptor>();
   readonly clipSession = signal<SpaceClipSession | null>(null);
   readonly dragSession = signal<SpaceDragSession | null>(null);
   readonly layout = signal<SpaceEditorLayout>(new SpaceEditorLayout());
   readonly folder = signal<SpaceTreeFolder | null>(null);
   // 当前激活的区域，涉及到快捷键生效
   readonly area = signal<'tree' | 'editor'>('tree');
+
+  protected constructor() {
+    super();
+    this.generateShortcut(this.shortcuts);
+    this.generateDescriptors(this.descriptors);
+  }
+
   // 树状态
   readonly treeSession = signal<SpaceTreeSession>({
     actives: new Set(),
@@ -80,6 +90,7 @@ export abstract class SpaceService extends ServiceBase {
         current: null,
         name: false,
       });
+      this.layout().validate();
     }
   }
 
@@ -117,7 +128,7 @@ export abstract class SpaceService extends ServiceBase {
     });
   }
 
-  onTreeNodeRename() {
+  async onTreeNodeRename() {
     this.treeSession.update((u) => ({
       ...u,
       name: true,
@@ -133,7 +144,7 @@ export abstract class SpaceService extends ServiceBase {
         .map((u) => this.createEditorMember(u)),
     );
     if (!window) {
-      const window = new SpaceEditorWindow(members);
+      const window = this.createWindow(members);
       this.layout().insert(window, 0);
       this.editorSession.set({ window });
     } else {
@@ -141,8 +152,27 @@ export abstract class SpaceService extends ServiceBase {
     }
   }
 
+  async createTreeMember(type: string) {
+    const { current } = this.treeSession();
+    if (!current) return;
+    const folder =
+      current instanceof SpaceTreeFolder ? current : current.folder;
+    const descriptor = this.getDescriptor(type);
+    const member = folder.createMember('', async () => ({
+      descriptor: { type, fields: new Set() },
+      content: structuredClone(descriptor.default),
+    }));
+    this.treeSession.set({
+      name: true,
+      current: member,
+      actives: new Set([member]),
+    });
+    folder.expanded.set(true);
+  }
+
   async createEditorMember(target: SpaceTreeMember) {
-    const editor = this.getEditor(target);
+    const item = await target.value;
+    const editor = this.getDescriptor(item.descriptor.type);
     return await SpaceEditorMember.create(target, editor);
   }
 
@@ -150,6 +180,15 @@ export abstract class SpaceService extends ServiceBase {
     const { current } = this.treeSession();
     if (current instanceof SpaceTreeFolder) {
       items.push(
+        {
+          label: $localize`新文件`,
+          items: Object.entries(this.descriptors).map(
+            ([k, v]: [string, ItemTypeDescriptor]) => ({
+              label: v.name,
+              command: () => this.createTreeMember(k),
+            }),
+          ),
+        },
         {
           label: $localize`新目录`,
           command: () => {
@@ -247,6 +286,10 @@ export abstract class SpaceService extends ServiceBase {
     );
   }
 
+  createWindow(members: SpaceEditorMember[]) {
+    return new SpaceEditorWindow(this._idCache++, members);
+  }
+
   /**
    * 更新window激活状态，排除已经消失的window
    */
@@ -258,8 +301,86 @@ export abstract class SpaceService extends ServiceBase {
     });
   }
 
-  abstract getEditor(member: SpaceTreeMember): SpaceEditorMemberDesc;
+  generateDescriptors(descriptors: Map<string, ItemTypeDescriptor>) {
+    descriptors.set('default', defaultEditor);
+  }
+  generateShortcut(shortcuts: Shortcut[]) {
+    shortcuts.push(
+      {
+        shift: false,
+        ctrl: true,
+        alt: false,
+        key: 'c',
+        invoke: async () => {
+          if (this.area() === 'tree') {
+            await this.onTreeNodeCopy(false);
+            return true;
+          }
+          return false;
+        },
+      },
+      {
+        shift: false,
+        ctrl: true,
+        alt: false,
+        key: 'x',
+        invoke: async () => {
+          if (this.area() === 'tree') {
+            await this.onTreeNodeCopy(true);
+            return true;
+          }
+          return false;
+        },
+      },
+      {
+        shift: false,
+        ctrl: true,
+        alt: false,
+        key: 'v',
+        invoke: async () => {
+          if (this.area() === 'tree') {
+            await this.onTreeNodePaste();
+            return true;
+          }
+          return false;
+        },
+      },
+      {
+        shift: false,
+        ctrl: false,
+        alt: false,
+        key: 'f2',
+        invoke: async () => {
+          if (this.area() === 'tree') {
+            await this.onTreeNodeRename();
+            return true;
+          }
+          return false;
+        },
+      },
+      {
+        shift: true,
+        ctrl: false,
+        alt: false,
+        key: 'delete',
+        invoke: async () => {
+          if (this.area() === 'tree') {
+            await this.onTreeNodeDelete();
+            return true;
+          }
+          return false;
+        },
+      },
+    );
+  }
 
+  getDescriptor(type: string) {
+    const editor = this.descriptors.get(type);
+    if (!editor) {
+      throw new Error($localize`未能找到相应类型目标${type}`);
+    }
+    return editor;
+  }
   getTreeIcon(node: SpaceTreeNode) {
     if (node instanceof SpaceTreeFolder)
       return node.expanded()
