@@ -51,6 +51,9 @@ export class FormsService {
 
   styles = {
     popup: { minWidth: '24rem', maxWidth: '95%' },
+    grid: 'grid md:grid-cols-2 lg:grid-cols-4 gap-2 grid-flow-dense',
+    full: 'md:col-span-2 lg:col-span-4',
+    half: 'lg:col-span-2',
   };
 
   getPasswordStrength(value: string): PasswordStrength | null {

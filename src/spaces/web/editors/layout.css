@@ -1,0 +1,27 @@
+.cover {
+  position: absolute;
+  display: none;
+  inset: 0;
+  background-color: var(--color-gray-300);
+  pointer-events: none;
+  z-index: 10;
+}
+.cover.left {
+  display: block;
+  right: 90%;
+}
+.cover.right {
+  display: block;
+  left: 90%;
+}
+.cover.top {
+  display: block;
+  bottom: 90%;
+}
+.cover.bottom {
+  display: block;
+  top: 90%;
+}
+.cover.center {
+  display: block;
+}

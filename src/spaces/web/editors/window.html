@@ -1,41 +1,69 @@
 @let window = input();
-@let members = window.members;
-@let member = window.member;
-@for (member of members; track member.node.path) {
-  <div
-    [draggable]="true"
-    (click)="onTabClick($event, $index)"
-    (dragstart)="onTabDragStart($event, member)"
-    (dragover)="onTabDragOver($event, member)"
-    (contextmenu)="onTabContextMenu($event, member)"
-  >
-    {{ window.getName(member) }}
-    <span (click)="onTabClose($event, member)"
-      ><i class="pi pi-times"></i
-    ></span>
-  </div>
-}
-@let views = member.views;
-@if (views.length) {
-  <div>
-    <div (click)="onViewClick($event, null)" i18n>属性</div>
-    @for (view of views; track view.key) {
-      <div (click)="onViewClick($event, $index)">
-        {{ view.field.name }}
-      </div>
-    }
-  </div>
-}
-@let view = member.view;
-<div (dragover)="onViewDragOver($event)">
-  @if (!view) {
-    <ng-container
-      *ngComponentOutlet="member.desc.component; inputs: { member, window }"
-    />
+@let members = window.members();
+@let member = window.member();
+<div class="bg-gray-100 flex" (dragover)="onTabDragOver($event, null)">
+  @for (item of members; track item.node.path) {
+    <div
+      class="member-tab"
+      [class.active]="member === item"
+      [draggable]="true"
+      (click)="onTabClick($event, $index)"
+      (dragstart)="onTabDragStart($event, item)"
+      (dragover)="onTabDragOver($event, item)"
+      (contextmenu)="onTabContextMenu($event, item)"
+    >
+      <i [class]="service.getTreeIcon(item.node)" class="icon"></i>
+      <span class="text">{{ getName(item) }}</span>
+      <span class="close-icon" (click)="onTabClose($event, item)">
+        <i class="pi pi-times"></i>
+      </span>
+    </div>
   }
-  <ngx-monaco-editor
-    (onInit)="onEditorInit($event)"
-    [class.hidden]="!view"
-    style="height: 100%"
-  />
+</div>
+<div class="relative flex flex-col flex-1" (dragover)="onDragOver($event)">
+  @let view = member?.field();
+  @if (member) {
+    @let views = member.item.views();
+    @let fields = member.item.descriptor.fields;
+
+    <div class="flex">
+      <div
+        class="field-tab"
+        [class.active]="!view"
+        (click)="onFieldClick($event)"
+      >
+        <span class="text" i18n>属性</span>
+      </div>
+      @for (key of views; track key) {
+        <div
+          class="field-tab"
+          [class.active]="view === key"
+          (click)="onFieldClick($event, $index)"
+        >
+          <span class="text">{{ fields[key]?.name ?? key }}</span>
+          <span class="close-icon" (click)="onFieldClose($event, key)">
+            <i class="pi pi-times"></i>
+          </span>
+        </div>
+      }
+    </div>
+  }
+  <div class="flex-1">
+    @if (member && !view) {
+      <ng-container
+        *ngComponentOutlet="
+          member.item.descriptor.component;
+          inputs: { member, window }
+        "
+      />
+    }
+    <ngx-monaco-editor
+      (onInit)="onEditorInit($event)"
+      [options]="options()"
+      [(ngModel)]="accessor().value"
+      [class.hidden!]="!view"
+      style="height: 100%"
+    />
+  </div>
+  <div class="cover" [class]="cover()"></div>
 </div>

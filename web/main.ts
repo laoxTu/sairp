@@ -1,5 +1,4 @@
 /// <reference types="@angular/localize" />
-
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import zh from '@angular/common/locales/zh';

@@ -4,7 +4,6 @@
   (contextmenu)="onContextMenu($event)"
   (dragstart)="onDragStart($event)"
   (dragover)="onDragOver($event)"
-  (dragend)="onDragEnd($event)"
   [class]="cssClass()"
   [draggable]="draggable()"
   [style.padding-left.px]="node.level * 16"
@@ -34,7 +33,7 @@
     <span
       [class.text-neutral-400]="isCuting()"
       class="flex-1 h-5 text-sm leading-5 px-0.5 border-xl border-transparent"
-    >{{ node.name }}</span
+      >{{ node.name }}</span
     >
   }
 </div>

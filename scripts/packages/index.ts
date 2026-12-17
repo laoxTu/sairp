@@ -42,7 +42,6 @@ async function update(file: string) {
 }
 
 export async function invoke(root: string) {
-  await update(`${root}/package.json`);
   await update(`${root}/web/package.json`);
   await update(`${root}/api/package.json`);
 }

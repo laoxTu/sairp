@@ -7,19 +7,17 @@ import {
 } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
+import { RippleModule } from 'primeng/ripple';
+import { SplitterModule } from 'primeng/splitter';
 
 import { ComponentBase } from '@/generals/web/components.js';
 
 import { SpaceEditorLayoutComponent } from './editors/layout.js';
-import {
-  SpaceDirection,
-  SpaceEditorLayout,
-  SpaceEditorMember,
-} from './editors/types.js';
 import { SPACE_CONTEXT_SERVICE } from './service.js';
 import { SpaceTreeFolderComponent } from './trees/folder.js';
 import { selectTreeNode } from './trees/node.js';
-import { SpaceTreeMember, SpaceTreeNode } from './trees/types.js';
+import { positionFromDrag } from './trees/types.js';
+import { SpaceEditorMember } from './types.js';
 
 @Component({
   selector: 'space',
@@ -28,6 +26,8 @@ import { SpaceTreeMember, SpaceTreeNode } from './trees/types.js';
     SpaceTreeFolderComponent,
     SpaceEditorLayoutComponent,
     ContextMenuModule,
+    RippleModule,
+    SplitterModule,
   ],
 })
 export class SpaceComponent extends ComponentBase {
@@ -51,8 +51,12 @@ export class SpaceComponent extends ComponentBase {
         this.dragPreviewText.set('');
       },
       triggerMenu: (event, menuItems) => {
-        this.contextMenu()?.show(event);
-        this.menuItems = menuItems;
+        const cm = this.contextMenu();
+        if (cm) {
+          cm.target = event.currentTarget;
+          cm.show(event);
+          this.menuItems = menuItems;
+        }
       },
     });
   }
@@ -71,125 +75,126 @@ export class SpaceComponent extends ComponentBase {
   }
 
   onDragLeave(event: DragEvent) {
+    event.stopPropagation();
+    console.debug(`dragleave`);
     this.service.dragSession()?.target.set(null);
   }
 
   async onDrop(event: DragEvent) {
     const session = this.service.dragSession();
     if (!session) return;
-    event.preventDefault();
+    this.service.dragSession.set(null);
 
     const source = session.source;
     const target = session.target();
     if (!target) return;
+    console.debug(`drop`, source, target);
+    if (target.type === 'tree') {
+      // 获取需要放置的文件夹
+      const folder = this.service.getDropFolder(target);
+      const [move, items] =
+        source.type === 'tree'
+          ? [true, source.nodes]
+          : [false, source.members.map((u) => u.node)];
+      await this.service.onTreeClipApply(folder, items, move);
+      return;
+    }
 
-    switch (target.type) {
-      case 'tree':
-        const { node, position } = target;
-        // 获取需要放置的文件夹
-        const folder =
-          node instanceof SpaceTreeMember || position !== null
-            ? node.folder
-            : node;
-        const [move, items] =
-          source.type === 'tree'
-            ? [true, source.nodes]
-            : [false, source.members.map((u) => u.node)];
-        await this.service.onTreeClipApply(folder, items, move);
-        break;
-      case 'editor':
-        const {
+    if (target.type === 'window') {
+      const {
+        window,
+        member,
+        position: { x },
+      } = target;
+
+      // 拖动到tab上
+      const index = () => {
+        if (!member) return undefined;
+        const index = window.members().indexOf(member);
+        return x < 0.5 ? index : index + 1;
+      };
+      if (source.type === 'tree') {
+        window.insert(
+          await this.service.createEditorMembers(source.nodes),
+          index(),
+        );
+      } else if (source.type === 'editor') {
+        source.window.moveto(window, predicate(source.members), index());
+      }
+    } else if (target.type === 'layout') {
+      const {
+        layout,
+        window,
+        position: { x, y },
+      } = target;
+      const inRect = () => {
+        return x < 0.9 && x > 0.1 && y < 0.9 && y > 0.1;
+      };
+
+      if (window) {
+        const member = window.member();
+        const index = () =>
+          member ? window.members().indexOf(member) + 1 : undefined;
+
+        const split = (members: SpaceEditorMember[]) => {
+          const direction = x <= 0.1 || x >= 0.9 ? 'horizontal' : 'vertical';
+          const before = direction === 'horizontal' ? x <= 0.1 : y <= 0.1;
+          const position = layout.items().indexOf(window);
+          const next = layout.createWindow(direction, before, position);
+          next.insert(members);
+          this.service.editorSession.set({
+            window: next,
+          });
+        };
+
+        this.service.editorSession.set({
           window,
-          member,
-          position: { x, y },
-        } = target;
-
-        const createMembers = async (nodes: SpaceTreeNode[]) => {
-          return await Promise.all(
-            nodes
-              .filter((u) => u instanceof SpaceTreeMember)
-              .map((u) => this.service.createEditorMember(u)),
-          );
-        };
-        const i = (member: SpaceEditorMember) => {
-          return window.members.findIndex((u) => u === member);
-        };
-        if (member) {
-          // 拖动到tab上
-          const index = x < 0.5 ? i(member) : i(member) + 1;
-          switch (source.type) {
-            case 'tree':
-              window.insert(await createMembers(source.nodes), index);
-              break;
-            case 'editor':
-              source.window.move(window, source.members, index);
-              break;
+        });
+        if (source.type === 'tree') {
+          const members = await this.service.createEditorMembers(source.nodes);
+          if (inRect()) {
+            window.insert(members, index());
+          } else {
+            split(members);
           }
-        } else {
-          const inRect = () => {
-            return x < 0.9 && x > 0.1 && y < 0.9 && y > 0.1;
-          };
-
-          const applyWindow = (members: SpaceEditorMember[]) => {
-            const layout = window.layout;
-            if (!layout) return;
-            const result = this.service.createWindow(members);
-            const position = layout.items.findIndex((u) => u === window);
-            const direction: SpaceDirection =
-              x <= 0.1 || x >= 0.9 ? 'horizontal' : 'vertical';
-            const before = direction === 'horizontal' ? x <= 0.1 : y <= 0.1;
-
-            if (layout.direction === direction) {
-              const index = before ? position : position + 1;
-              layout.insert(result, index);
-            } else {
-              const next = new SpaceEditorLayout(
-                direction === 'horizontal' ? 'vertical' : 'horizontal',
-              );
-              layout.insert(next, position);
-              next.insert(window, 0);
-              next.insert(result, before ? 0 : 1);
-            }
-          };
-          switch (source.type) {
-            case 'tree':
-              const members = await createMembers(source.nodes);
-              if (inRect()) {
-                window.insert(members, i(window.member) + 1);
-              } else {
-                applyWindow(members);
-              }
-              break;
-
-            case 'editor':
-              if (inRect()) {
-                source.window.move(
-                  window,
-                  source.members,
-                  i(window.member) + 1,
-                );
-              } else {
-                applyWindow(source.members);
-              }
-              break;
+        } else if (source.type === 'editor') {
+          if (inRect()) {
+            source.window.moveto(window, predicate(source.members), index());
+          } else {
+            split(source.members);
           }
         }
-        break;
+      } else {
+        const window = layout.createWindow();
+        if (source.type === 'tree') {
+          const members = await this.service.createEditorMembers(source.nodes);
+          window.insert(members);
+        } else if (source.type === 'editor') {
+          throw new Error('window not created');
+        }
+        this.service.editorSession.set({
+          window,
+        });
+      }
+    }
+
+    function predicate(members: SpaceEditorMember[]) {
+      const hash = new Set(members);
+      return (u: SpaceEditorMember) => hash.has(u);
     }
   }
 
   onRootDragOver(event: DragEvent) {
-    const node = this.service.folder();
-    if (!node) return;
-    void this.service.setDropTarget(event, {
+    event.preventDefault();
+    event.stopPropagation();
+    this.service.dragSession()?.target.set({
       type: 'tree',
-      node,
+      position: positionFromDrag(event),
     });
   }
 
-  onRootClick(event: MouseEvent) {
-    const node = this.service.folder();
-    if (!node) return;
+  onRootClick(_: MouseEvent) {
+    const node = this.service.folder;
     this.service.treeSession.set({
       current: node,
       actives: new Set([node]),
@@ -198,9 +203,7 @@ export class SpaceComponent extends ComponentBase {
   }
 
   onRootContextMenu(event: PointerEvent) {
-    const node = this.service.folder();
-    if (!node) return;
-    selectTreeNode(this.service, node);
+    selectTreeNode(this.service, this.service.folder);
     const menuItems: MenuItem[] = [];
     this.service.generateTreeMenu(menuItems);
     this.service.elements?.().triggerMenu(event, menuItems);

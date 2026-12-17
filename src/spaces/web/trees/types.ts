@@ -1,35 +1,116 @@
-import { computed, signal } from '@angular/core';
+import { computed, signal, Type } from '@angular/core';
+import { editor } from 'monaco-editor';
 
 export type SpaceState = 'create' | 'update' | 'delete';
-export interface SpaceItemDescriptor {
-  // 类型
-  type: string;
-  // 当前开启单独编辑器的字段
-  fields: Set<string>;
+export type EditorOptions = editor.IStandaloneEditorConstructionOptions;
+export type CodeEditor = editor.IStandaloneCodeEditor;
+export type SpaceDirection = 'horizontal' | 'vertical';
+export interface SpacePosition {
+  x: number;
+  y: number;
 }
-export interface SpaceItem<T = Record<string, any>> {
-  // 描述信息
-  descriptor: SpaceItemDescriptor;
-  content: T;
+export function positionDirection(p: SpacePosition) {
+  if (p.x <= 0.1) return 'left';
+  if (p.x >= 0.9) return 'right';
+  if (p.y <= 0.1) return 'top';
+  if (p.y >= 0.9) return 'bottom';
+  return 'center';
+}
+export function positionFromDrag(event: DragEvent): SpacePosition {
+  const element = event.currentTarget as HTMLElement;
+  const rect = element.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) / rect.width,
+    y: (event.clientY - rect.top) / rect.height,
+  };
+}
+export interface ItemDescriptor<T = any> {
+  // 显示名称
+  name: string;
+  fields: Record<
+    string,
+    {
+      name: string;
+      options: (item: SpaceItem) => EditorOptions;
+    }
+  >;
+  // 默认值
+  default: T;
+  component: Type<unknown>;
+}
+export interface SpaceItemView {
+  value?: string;
 }
 
-export function createAccessor(item: SpaceItem, field: string) {
-  const _parts = field.split('.');
-  const _name = _parts.pop()!;
+function createAccessor<T = string>(
+  obj: any,
+  parts: string[],
+  name: string,
+  defaultValue?: T,
+) {
   const property = () => {
-    return _parts.reduce((p, c) => {
+    return parts.reduce((p, c) => {
       // 由模型决定，不校验 但模型需要规范，不让不同数据种类的命名重名，以防错误
       return p[c] ?? (p[c] = {});
-    }, item.content);
+    }, obj);
   };
   return {
-    get value(): string | undefined {
-      return property()[_name];
+    get value(): T | typeof defaultValue {
+      return property()[name] ?? defaultValue;
     },
-    set value(value: string) {
-      property()[_name] = value;
+    set value(value: T) {
+      property()[name] = value;
     },
   };
+}
+
+export class SpaceItem {
+  public readonly fields = signal<Record<string, SpaceItemView>>({});
+  public readonly views = computed(() => {
+    return Object.keys(this.fields()).sort((a, b) => a.localeCompare(b));
+  });
+  constructor(
+    // 描述信息
+    public readonly type: string,
+    public readonly descriptor: ItemDescriptor,
+    public readonly content: Record<string, any> = {},
+    public readonly metadata: Record<string, any> = {},
+  ) {}
+
+  create(key: string) {
+    const fields = this.fields();
+    let result = fields[key];
+    if (!result) {
+      result = this.getField(key);
+      this.fields.update((u) => ({
+        ...u,
+        [key]: result,
+      }));
+    }
+    return result;
+  }
+
+  delete(key: string) {
+    this.fields.update((u) => {
+      const n = { ...u };
+      delete n[key];
+      return n;
+    });
+  }
+
+  getMeta<T = string>(key: string, name: string, defaultValue?: T) {
+    return createAccessor<T>(this.metadata, key.split('.'), name, defaultValue);
+  }
+
+  getField<T = string>(key: string, defaultValue?: T) {
+    const parts = key.split('.');
+    const name = parts.pop()!;
+    return createAccessor<T>(this.content, parts, name, defaultValue);
+  }
+}
+
+export function treeItemPosition({ y }: SpacePosition) {
+  return y <= 0.1 ? 'before' : y >= 0.9 ? 'behind' : 'middle';
 }
 
 export type SpaceItemAccessor = () => Promise<SpaceItem>;
@@ -283,9 +364,18 @@ export class SpaceTreeMember extends SpaceTreeNodeBase<SpaceTreeMember> {
   }
 
   override copyImpl(folder: SpaceTreeFolder, name: string): SpaceTreeMember {
-    return folder.createMember(name, async () =>
-      structuredClone(await this.value),
-    );
+    return folder.createMember(name, async () => {
+      const item = await this.value;
+      const target = new SpaceItem(
+        item.type,
+        item.descriptor,
+        structuredClone(item.content),
+      );
+      for (const key of item.views()) {
+        item.create(key);
+      }
+      return target;
+    });
   }
 
   override deleteImpl() {

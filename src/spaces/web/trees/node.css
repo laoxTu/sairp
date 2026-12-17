@@ -1,22 +1,21 @@
-
 .tree-node {
-    display: flex;
-    border: 1px solid transparent;
+  display: flex;
+  border: 1px solid transparent;
 }
 
 .tree-node:hover,
 .tree-node.light {
-    background-color: var(--color-gray-200);
+  background-color: var(--color-gray-100);
 }
 
 .tree-node.drop {
-    background-color: var(--color-blue-100);
+  background-color: var(--color-blue-100);
 }
 
 .tree-node.deep {
-    background-color: var(--color-gray-400);
+  background-color: var(--color-gray-200);
 }
 
 .tree-node.border {
-    border-color: var(--color-blue-400);
+  border-color: var(--color-blue-400);
 }

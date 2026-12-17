@@ -1,33 +1,40 @@
-@let root = service.folder();
-@let layout  =this.service.layout();
-<div
+@let root = service.folder;
+@let layout = service.layout;
+<p-splitter
   tabindex="0"
-  class="flex h-dvh w-full"
+  class="h-dvh w-full"
+  // (onResizeEnd)="onResizeEndEvent($event)"
+  [layout]="layout.direction"
+  [panelSizes]="layout.sizes()"
   (dragleave)="onDragLeave($event)"
   (drop)="onDrop($event)"
   (keydown)="onKeyDown($event)"
 >
-  @if (root) {
+  <p-splitter-panel [minSize]="10" [size]="20" class="bg-neutral-50">
     <div
-      class="w-96 bg-neutral-50"
+      class="size-full"
       (dragover)="onRootDragOver($event)"
       (click)="onRootClick($event)"
       (contextmenu)="onRootContextMenu($event)"
     >
       <space-tree-folder [input]="root" />
     </div>
-  }
-  <div class="flex-1">
+  </p-splitter-panel>
+
+  <p-splitter-panel [minSize]="10" class="flex-1 bg-white">
     <space-editor-layout [input]="layout" />
-  </div>
-</div>
+  </p-splitter-panel>
+</p-splitter>
 
 <p-contextmenu #contextmenu [model]="menuItems">
   <ng-template #item let-item>
-    <a class="flex text-xs items-center p-1 cursor-pointer">
+    <a pRipple class="flex text-xs items-center p-1 cursor-pointer">
       <span class="ms-2">{{ item.label }}</span>
       @if (item.shortcut) {
         <span class="ms-auto me-2 text-muted-color">{{ item.shortcut }}</span>
+      }
+      @if (item.items) {
+        <i class="pi pi-angle-right ms-auto rotate-90 lg:rotate-0"></i>
       }
     </a>
   </ng-template>

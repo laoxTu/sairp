@@ -1,15 +1,14 @@
 import { WritableSignal } from '@angular/core';
 
-import { SpaceEditorMember, SpaceEditorWindow } from './editors/types.js';
-import { SpaceTreeNode } from './trees/types.js';
+import {
+  SpaceEditorLayout,
+  SpaceEditorMember,
+  SpaceEditorWindow,
+} from './editors/types.js';
+import { SpacePosition, SpaceTreeNode } from './trees/types.js';
 
 export * from './editors/types.js';
 export * from './trees/types.js';
-
-export interface SpacePosition {
-  x: number;
-  y: number;
-}
 
 export interface SpaceTreeSession {
   // 是否重命名节点
@@ -42,20 +41,32 @@ export interface EditorDragSource {
   window: SpaceEditorWindow;
   members: SpaceEditorMember[];
 }
-export interface TreeDropItem {
+export interface TreeDropTarget {
   type: 'tree';
-  node: SpaceTreeNode;
+  node?: SpaceTreeNode;
+  position: SpacePosition;
 }
 
-export interface EditorDropItem {
-  type: 'editor';
+export interface LayoutDropTarget {
+  type: 'layout';
+  layout: SpaceEditorLayout;
+  window?: SpaceEditorWindow;
+  position: SpacePosition;
+}
+
+/**
+ * 窗口的上标签
+ */
+export interface WindowDropTarget {
+  type: 'window';
   window: SpaceEditorWindow;
-  member?: SpaceEditorMember;
+  member?: SpaceEditorMember | null;
+  position: SpacePosition;
 }
 
 export type SpaceDragSource = TreeDragSource | EditorDragSource;
-export type SpaceDropItem = TreeDropItem | EditorDropItem;
-export type SpaceDropTarget = SpaceDropItem & { position: SpacePosition };
+export type SpaceDropTarget =
+  TreeDropTarget | LayoutDropTarget | WindowDropTarget;
 /**
  * 拖拽相关状态
  */

@@ -1,25 +1,28 @@
 @let layout = input();
-@let items = layout.items;
+@let items = layout.items();
 @if (items.length === 0) {
-  <span class="rounded-md bg-surface-100 dark:bg-surface-800 text-color">
-    1
-  </span>
-} @else if (items.length === 1) {
-  @for (item of items; track $index) {
-    @if (isGroup(item)) {
-      <space-editor-window [input]="item" />
-    } @else {
-      <space-editor-layout [input]="item" />
-    }
-  }
+  <div
+    class="relative flex flex-col justify-center align-middle size-full gap-2"
+    (dragover)="onDragOver($event)"
+  >
+    <img class="size-40 self-center" src="favicon.svg" alt="" />
+    <span class="rounded-md text-center" i18n>
+      你还没有打开任何文件，请打开一个文件。
+    </span>
+    <div class="cover" [class]="cover()"></div>
+  </div>
 } @else {
   <p-splitter
+    class="size-full"
     (onResizeEnd)="onResizeEndEvent($event)"
     [layout]="layout.direction"
-    [panelSizes]="layout.sizes"
+    [panelSizes]="layout.sizes()"
   >
     @for (item of items; track $index) {
-      <p-splitter-panel [minSize]="10" class="flex items-center justify-center">
+      <p-splitter-panel
+        [minSize]="10"
+        class="flex relative items-center justify-center"
+      >
         @if (isGroup(item)) {
           <space-editor-window [input]="item" />
         } @else {

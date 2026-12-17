@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EditorComponent } from 'ngx-monaco-editor-v2';
 import { MenuItem } from 'primeng/api';
@@ -7,23 +7,81 @@ import { SplitterModule } from 'primeng/splitter';
 
 import { ComponentBase } from '@/generals/web/components.js';
 import { SPACE_CONTEXT_SERVICE } from '@/spaces/web/service.js';
+import {
+  CodeEditor,
+  positionDirection,
+  positionFromDrag,
+  SpaceItemView,
+} from '@/spaces/web/trees/types.js';
 
-import { CodeEditor, SpaceEditorMember, SpaceEditorWindow } from './types.js';
+import { SpaceEditorMember, SpaceEditorWindow } from './types.js';
 
+const defaultOptions = {};
 @Component({
   selector: 'space-editor-window',
   templateUrl: './window.html',
-  styleUrls: ['./window.css'],
+  styleUrls: ['./window.css', './layout.css'],
   imports: [SplitterModule, NgComponentOutlet, EditorComponent, FormsModule],
 })
 export class SpaceEditorWindowComponent extends ComponentBase {
   readonly service = inject(SPACE_CONTEXT_SERVICE);
   readonly input = input.required<SpaceEditorWindow>();
 
+  readonly defaultAccessor: SpaceItemView = { value: '' };
+  readonly options = computed(() => {
+    const member = this.input().member();
+    if (member) {
+      const { item, field } = member;
+      const {
+        descriptor: { fields },
+      } = item;
+      const key = field();
+      if (key && fields[key]) {
+        return fields[key].options(item);
+      }
+    }
+    return defaultOptions;
+  });
+
+  readonly accessor = computed(() => {
+    const member = this.input().member();
+    if (member) {
+      const {
+        item: { fields },
+        field,
+      } = member;
+      const key = field();
+      const accessor = key ? fields()[key] : undefined;
+      console.debug('accessor key', key, accessor);
+      if (accessor) {
+        return accessor;
+      }
+    }
+    return this.defaultAccessor;
+  });
+  readonly cover = computed(() => {
+    const target = this.service.dragSession()?.target();
+    const window = this.input();
+    if (
+      target &&
+      target.type === 'layout' &&
+      target.layout === window.layout &&
+      target.window === window
+    ) {
+      return positionDirection(target.position);
+    }
+    return undefined;
+  });
+
+  getName(member: SpaceEditorMember) {
+    return this.input().names()[member.node.path];
+  }
+
   onEditorInit(editor: CodeEditor) {
-    // 注意：此方法应仅对每个 Editor 实例执行一次，避免重复注册事件监听器。
-    this.input().editor = editor;
-    const dom = editor.getDomNode()!;
+    console.log('Monaco Editor initialized:', editor);
+    const dom = editor.getDomNode();
+
+    if (!dom) return;
 
     const clear = () => {
       this.service.clipSession.set(null);
@@ -43,6 +101,10 @@ export class SpaceEditorWindowComponent extends ComponentBase {
     });
   }
 
+  onFieldClose(event: MouseEvent, field: string) {
+    this.input().member()?.item.delete(field);
+  }
+
   onTabClick(event: MouseEvent, index: number) {
     event.stopPropagation();
     const window = this.input();
@@ -58,6 +120,7 @@ export class SpaceEditorWindowComponent extends ComponentBase {
   }
 
   onTabDragStart(event: DragEvent, member: SpaceEditorMember) {
+    event.stopPropagation();
     this.service.dragSession.set({
       source: {
         type: 'editor',
@@ -71,30 +134,38 @@ export class SpaceEditorWindowComponent extends ComponentBase {
     this.service.elements?.().triggerDrag(event, member.node.name);
   }
 
-  onTabDragOver(event: DragEvent, member: SpaceEditorMember) {
-    this.service.setDropTarget(event, {
-      type: 'editor',
-      window: this.input(),
+  onTabDragOver(event: DragEvent, member: SpaceEditorMember | null) {
+    event.preventDefault();
+    event.stopPropagation();
+    const window = this.input();
+    if (!window.layout) return;
+    this.service.dragSession()?.target.set({
+      type: 'window',
+      window,
       member,
+      position: positionFromDrag(event),
     });
   }
 
   onTabClose(event: MouseEvent, member: SpaceEditorMember) {
-    const window = this.input();
-    window.delete([member]);
-  }
-
-  onViewClick(event: MouseEvent, index: number | null) {
     event.stopPropagation();
-    const window = this.input();
-    this.service.area.set('editor');
-    window.member.select(index);
+    this.input().delete((u) => u === member);
   }
 
-  onViewDragOver(event: DragEvent) {
-    this.service.setDropTarget(event, {
-      type: 'editor',
-      window: this.input(),
+  onFieldClick(event: MouseEvent, index?: number) {
+    event.stopPropagation();
+    this.service.area.set('editor');
+    this.input().member()?.select(index);
+  }
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    const window = this.input();
+    if (!window.layout) return;
+    this.service.dragSession()?.target.set({
+      type: 'layout',
+      window: window,
+      layout: window.layout,
+      position: positionFromDrag(event),
     });
   }
 }

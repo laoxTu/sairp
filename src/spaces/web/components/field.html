@@ -1,0 +1,19 @@
+<p-floatlabel variant="on">
+  <textarea
+    #textarea
+    fluid
+    pTextarea
+    [id]="id()"
+    [(ngModel)]="accessor().value"
+    style="min-height: 100px"
+    [style.height.px]="height().value"
+  ></textarea>
+  <label [for]="id()">{{ label() }}</label>
+</p-floatlabel>
+<ng-content />
+<div class="toggle-button">
+  <div class="container" (click)="onClick()">
+    <i class="icon pi pi-file-edit"></i>
+    <i class="icon pi pi-slash" [class.hidden!]="!exists()"></i>
+  </div>
+</div>

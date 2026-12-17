@@ -1,0 +1,28 @@
+:host {
+  position: relative;
+}
+.toggle-button {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+}
+.container {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 0.25rem;
+  opacity: 0;
+}
+.container:hover {
+  opacity: 1;
+  background-color: var(--color-gray-100);
+}
+.container:active {
+  background-color: var(--color-gray-200);
+}
+.icon {
+  position: absolute;
+  inset: 0;
+  align-self: center;
+  justify-self: center;
+}

@@ -4,10 +4,10 @@ allowBuilds:
   lmdb: true
   msgpackr-extract: true
 minimumReleaseAgeExclude:
-  - '@nestjs/common@12.5.1'
-  - '@nestjs/core@12.5.1'
-  - '@nestjs/platform-express@12.5.1'
-  - '@nestjs/testing@12.5.1'
+  - '@nestjs/common@12.5.1 || 12.7.0'
+  - '@nestjs/core@12.5.1 || 12.7.0'
+  - '@nestjs/platform-express@12.5.1 || 12.7.0'
+  - '@nestjs/testing@12.5.1 || 12.7.0'
   - '@oxlint/binding-android-arm-eabi@1.94.0'
   - '@oxlint/binding-android-arm64@1.94.0'
   - '@oxlint/binding-darwin-arm64@1.94.0'
@@ -28,3 +28,4 @@ minimumReleaseAgeExclude:
   - '@oxlint/binding-win32-ia32-msvc@1.94.0'
   - '@oxlint/binding-win32-x64-msvc@1.94.0'
   - oxlint@1.94.0
+  - vite@8.4.4

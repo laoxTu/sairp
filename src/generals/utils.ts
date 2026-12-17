@@ -89,6 +89,12 @@ export const math = {
 };
 
 export const array = {
+  select<T>(arr: T[], index: number) {
+    console.debug(`select ${index}`);
+    if (!arr.length) return undefined;
+    index = math.clamp(index, 0, arr.length - 1);
+    return arr.at(index);
+  },
   separate<T>(arr: T[], predicate: (t: T, i: number) => boolean) {
     const origins: T[] = [];
     const targets: T[] = [];
@@ -101,5 +107,11 @@ export const array = {
       }
     }
     return { origins, targets };
+  },
+  insert<T>(arr: T[], values: T[], position?: number) {
+    const l = arr.length;
+    const i = math.clamp(position ?? l, 0, l);
+    arr.splice(i, 0, ...values);
+    return arr;
   },
 };

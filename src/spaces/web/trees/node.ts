@@ -15,7 +15,7 @@ import { ComponentBase } from '@/generals/web/components.js';
 
 import { SPACE_CONTEXT_SERVICE, SpaceService } from '../service.js';
 
-import { SpaceTreeFolder, SpaceTreeMember, SpaceTreeNode } from './types.js';
+import { positionFromDrag, SpaceTreeFolder, SpaceTreeNode } from './types.js';
 
 export function selectTreeNode(service: SpaceService, node: SpaceTreeNode) {
   service.treeSession.update((u) => ({
@@ -44,18 +44,15 @@ export class SpaceTreeNodeComponent extends ComponentBase {
     return clipboard?.isCut && clipboard.nodes.has(this.input());
   });
   readonly isDrop = computed(() => {
-    const target = this.service.dragSession()?.target();
-    if (!target || target.type !== 'tree') return false;
-    const {
-      node: item,
-      position: { y },
-    } = target;
     const node = this.input();
-    const folder =
-      item instanceof SpaceTreeMember || (y >= 0.1 && y <= 0.9)
-        ? item.folder
-        : item;
-    return folder === node || node.path.startsWith(folder.path + '/');
+    const target = this.service.dragSession()?.target();
+    if (target?.type === 'tree') {
+      const folder = this.service.getDropFolder(target);
+      return (
+        folder && (folder === node || node.path.startsWith(folder.path + '/'))
+      );
+    }
+    return false;
   });
   readonly draggable = computed(() => !this.isNaming());
   readonly cssClass = computed(() => {
@@ -93,6 +90,7 @@ export class SpaceTreeNodeComponent extends ComponentBase {
   }
 
   async onClick(event: MouseEvent) {
+    event.stopPropagation();
     this.service.area.set('tree');
 
     const { current: origin } = this.service.treeSession();
@@ -130,11 +128,11 @@ export class SpaceTreeNodeComponent extends ComponentBase {
       return;
     }
 
-    this.service.treeSession.update((u) => ({
+    this.service.treeSession.set({
       name: false,
       current: target,
       actives: new Set([target]),
-    }));
+    });
 
     if (target instanceof SpaceTreeFolder) {
       target.expanded.update((u) => !u);
@@ -149,6 +147,7 @@ export class SpaceTreeNodeComponent extends ComponentBase {
   }
 
   onDragStart(event: DragEvent) {
+    event.stopPropagation();
     selectTreeNode(this.service, this.input());
     const items = [...this.service.treeSession().actives];
     if (!items.length) return;
@@ -166,14 +165,13 @@ export class SpaceTreeNodeComponent extends ComponentBase {
   }
 
   onDragOver(event: DragEvent) {
-    this.service.setDropTarget(event, {
+    event.preventDefault();
+    event.stopPropagation();
+    this.service.dragSession()?.target.set({
       type: 'tree',
       node: this.input(),
+      position: positionFromDrag(event),
     });
-  }
-
-  onDragEnd(event: DragEvent) {
-    this.service.dragSession.set(null);
   }
 
   async onRename(element?: HTMLInputElement) {

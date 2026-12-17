@@ -1,243 +1,123 @@
-import { computed, signal, Type } from '@angular/core';
-import { editor } from 'monaco-editor';
+import { computed, signal } from '@angular/core';
+import { v7 } from 'uuid';
 
-import { array, math } from '@/generals/utils.js';
+import { array } from '@/generals/utils.js';
 import {
-  createAccessor,
+  SpaceDirection,
   SpaceItem,
   SpaceTreeMember,
 } from '@/spaces/web/trees/types.js';
-
-export type EditorOptions = editor.IStandaloneEditorConstructionOptions;
-export type TextModel = editor.ITextModel;
-export type CodeEditor = editor.IStandaloneCodeEditor;
-export type SpaceDirection = 'horizontal' | 'vertical';
-
-let monacoInstance: Promise<typeof import('monaco-editor')> | null = null;
-export const monaco = {
-  get instance() {
-    return (monacoInstance ??= import('monaco-editor'));
-  },
-};
 
 /**
  * 编辑器标签页状态
  */
 export class SpaceEditorMember {
   // 该元素激活的标签，里面可能有属性编辑器或文本编辑器
-  private readonly _view = signal<SpaceEditorMemberView | null>(null);
-  private readonly _views = signal<SpaceEditorMemberView[]>([]);
-  private disposed = false;
-
-  get view() {
-    return this._view();
-  }
-  get views() {
-    if (this.disposed) {
-      throw new Error(
-        `SpaceEditorMember "${this.node.path}" has been disposed.`,
-      );
-    }
-    return this._views();
-  }
+  private readonly _active = signal<string | undefined>(undefined);
+  readonly field = computed(() => {
+    const field = this._active();
+    return field && this.item.fields()[field] ? field : undefined;
+  });
 
   private constructor(
     public readonly item: SpaceItem,
     public readonly node: SpaceTreeMember,
-    public readonly desc: ItemTypeDescriptor,
   ) {}
 
-  async create(key: string) {
-    const { editor, Uri } = await monaco.instance;
-    const field = this.desc.fields[key];
-    const item = await this.node.value;
-    const model = editor.createModel(
-      '',
-      'plaintext',
-      Uri.from({
-        scheme: 'inmemory',
-        authority: 'space',
-        path: `/${this.node.path}/${key}`,
-      }),
-    );
-    const view = new SpaceEditorMemberView(model, item, key, field);
-    model.setValue(view.accessor.value ?? '');
-    model.onDidChangeContent(() => {
-      view.accessor.value = model.getValue();
-    });
-    this._views.update((u) => [...u, view]);
+  select(index?: number) {
+    const fields = this.item.views();
+    const value =
+      index !== undefined && fields.length
+        ? array.select(fields, index)
+        : undefined;
+    this._active.set(value);
+    console.debug('select', value);
+    return value;
   }
 
-  delete(key: string) {
-    const { origins, targets } = array.separate(
-      this._views(),
-      (u) => u.key === key,
-    );
-    this._views.set(origins);
-    if (targets.length) {
-      this.disposeViews(targets);
-      targets[0].item.descriptor.fields.delete(key);
-    }
-  }
-
-  select(index: number | null) {
-    if (index === null) {
-      this._view.set(null);
-      return null;
-    } else {
-      const views = this._views();
-      const view = views[math.clamp(index, 0, views.length)];
-      this._view.set(view);
-      return view;
-    }
-  }
-
-  static async create(node: SpaceTreeMember, desc: ItemTypeDescriptor) {
-    const item = await node.value;
-    const member = new SpaceEditorMember(await node.value, node, desc);
-    for (const fieldName of item.descriptor.fields) {
-      await member.create(fieldName);
-    }
-    return member;
-  }
-
-  dispose() {
-    if (this.disposed) return;
-    this.disposed = true;
-    this.disposeViews(this._views());
-  }
-
-  private disposeViews(views: SpaceEditorMemberView[]) {
-    for (const view of views) {
-      view.model.dispose();
-    }
-  }
-}
-
-export class SpaceEditorItemBase {
-  _layout?: SpaceEditorLayout;
-  get layout() {
-    return this._layout;
+  static async create(node: SpaceTreeMember) {
+    return new SpaceEditorMember(await node.value, node);
   }
 }
 
 /**
  * 编辑器窗口状态
  */
-export class SpaceEditorWindow extends SpaceEditorItemBase {
+export class SpaceEditorWindow {
+  readonly id = v7();
   // 改组中打开的节点
-  private readonly _members;
+  readonly members = signal<SpaceEditorMember[]>([]);
   // 该组中激活的标签
-  private readonly _member;
-  private _editor: CodeEditor | null = null;
-
-  get editor() {
-    return this._editor;
-  }
-  set editor(editor) {
-    this._editor = editor;
-    this.review(this._member().view);
-  }
-  get member(): SpaceEditorMember {
-    return this._member();
-  }
-  get members(): SpaceEditorMember[] {
-    return this._members();
-  }
-
-  constructor(
-    public readonly id: number,
-    initial: SpaceEditorMember[],
-  ) {
-    super();
-    this._members = signal<SpaceEditorMember[]>(initial);
-    this._member = signal<SpaceEditorMember>(initial[0]);
-  }
-
-  dispose() {
-    for (const member of this._members()) {
-      member.dispose();
-    }
-  }
+  readonly member = signal<SpaceEditorMember | undefined>(undefined);
+  layout?: SpaceEditorLayout;
 
   select(index: number) {
-    const members = this._members();
-    const member = members[math.clamp(index, 0, members.length)];
-    this._member.set(member);
+    const member = array.select(this.members(), index);
+    this.member.set(member);
     return member;
   }
 
-  delete(members: SpaceEditorMember[]) {
-    const remains: SpaceEditorMember[] = [];
-    const deletes = new Set(members);
-    for (const member of this._members()) {
-      if (deletes.has(member)) member.dispose();
-      else remains.push(member);
+  delete(predicate: (t: SpaceEditorMember, i: number) => boolean) {
+    const member = this.member();
+    const members: SpaceEditorMember[] = this.members();
+    const remains: SpaceEditorMember[] = members.filter(
+      (v, i) => !predicate(v, i),
+    );
+    if (members.length === remains.length) return false;
+    this.members.set(remains);
+    if (!remains.some((u) => u === member)) {
+      this.select(0);
     }
-    this._members.set(remains);
     if (!remains.length) {
-      this._layout?.delete(this);
-    } else if (deletes.has(this._member())) {
-      this._member.set(remains[0]);
+      this.layout?.delete((u) => u === this);
     }
+    return true;
   }
 
   insert(values: SpaceEditorMember[], position?: number) {
-    const targets = [...this._members()];
-    const i = math.clamp(position ?? targets.length, 0, targets.length);
-    const exists = new Set(targets.map((u) => u.node));
-    const members: SpaceEditorMember[] = [];
-    for (const u of values) {
-      if (exists.has(u.node)) {
-        u.dispose();
-        continue;
-      }
-      exists.add(u.node);
-      members.push(u);
-    }
-    if (members.length) {
-      targets.splice(i, 0, ...members);
-      this._members.set(targets);
-      this._member.set(members[0]);
+    const targets = [...this.members()];
+    const hash = new Set(targets.map((u) => u.node.path));
+    values = values.filter((u) => !hash.has(u.node.path));
+    this.members.set(array.insert(targets, values, position));
+    if (values.length) {
+      this.member.set(values[0]);
     }
   }
 
-  move(
-    target: SpaceEditorWindow,
-    members: SpaceEditorMember[],
+  /**
+   * 移动成员节点到目标位置
+   */
+  moveto(
+    window: SpaceEditorWindow,
+    predicate: (t: SpaceEditorMember, i: number) => boolean,
     position?: number,
   ) {
-    const hash = new Set(members);
-    let index = this._members().length;
-    const { origins, targets } = array.separate(this._members(), (t, i) => {
-      const result = hash.has(t);
-      if (result && position && i < position) index--;
-      return result;
-    });
+    // 源，需要
+    const targets = [...window.members()];
+    position ??= targets.length;
+    // 记录目标位置，如果窗口一致，则需要此值
+    let index = position;
+    const { origins, targets: moves } = array.separate(
+      this.members(),
+      (u, i) => {
+        const b = predicate(u, i);
+        if (i < position && b) index--;
+        return b;
+      },
+    );
 
-    if (target === this) {
-      // window 相同，只做排序
-      const i = math.clamp(index, 0, origins.length);
-      origins.splice(i, 0, ...targets);
-      this._members.set(origins);
+    if (window === this) {
+      // 原地排序, 无额外操作，直接设置
+      targets.splice(index, 0, ...moves);
+      window.members.set(targets);
     } else {
-      this._members.set(origins);
-      target.insert(targets, position);
+      // 先删除原来的，再设置目标
+      targets.splice(position, 0, ...moves);
+      window.members.set(targets);
+      this.members.set(origins);
       if (!origins.length) {
-        this._layout?.delete(this);
+        this.layout?.delete((u) => u === this);
       }
-    }
-  }
-
-  review(view: SpaceEditorMemberView | null) {
-    if (!this._editor) return;
-
-    if (view) {
-      const options = view.field.options(view.item);
-      this._editor.updateOptions(options);
-      this._editor.setModel(view.model);
-    } else {
-      this._editor.setModel(null);
     }
   }
 
@@ -249,11 +129,13 @@ export class SpaceEditorWindow extends SpaceEditorItemBase {
     }
     const result: Record<string, string> = {};
     resolve(
-      this._members().map((u) => ({
+      this.members().map((u) => ({
         parts: u.node.path.split('/'),
         member: u,
       })),
     );
+
+    console.debug(`name`, result);
     return result;
 
     function resolve(entries: NameEntry[], depth = 0) {
@@ -286,74 +168,104 @@ export class SpaceEditorWindow extends SpaceEditorItemBase {
 
     function combine(entry: NameEntry, depth: number) {
       result[entry.member.node.path] =
-        `${entry.member.node.name} ${entry.parts.slice(-depth - 1, -1).join('/')}`;
+        `${entry.member.node.name} ${entry.parts.slice(-Math.max(1, depth), -1).join('/')}`;
     }
   });
-
-  getName(member: SpaceEditorMember) {
-    return this.names()[member.node.path];
-  }
 }
 
 /**
  * 布局状态结构，不算信号元素
  */
-export class SpaceEditorLayout extends SpaceEditorItemBase {
-  protected readonly _items = signal<SpaceEditorItem[]>([]);
-  protected readonly _sizes = signal<number[]>([]);
-  get sizes() {
-    return this._sizes();
-  }
-  set sizes(sizes) {
-    this._sizes.set(sizes);
-  }
-  get items() {
-    return this._items();
-  }
-  constructor(public readonly direction: SpaceDirection = 'horizontal') {
-    super();
-  }
-  dispose() {}
-  insert(item: SpaceEditorItem, position: number) {
-    if (item.layout === this) return;
-    if (item.layout)
-      item.layout._items.update((u) => u.filter((u) => u !== item));
-    item._layout = this;
+export class SpaceEditorLayout {
+  readonly items = signal<SpaceEditorItem[]>([]);
+  readonly sizes = signal<number[]>([]);
+  layout?: SpaceEditorLayout;
+  constructor(public readonly direction: SpaceDirection) {}
 
-    const items = [...this._items()];
-    const i = math.clamp(position, 0, items.length);
-    items.splice(i, 0, item);
-    this._items.set(items);
-  }
-
-  delete(item: SpaceEditorItem) {
-    const items = [...this._items()];
-    const index = items.findIndex((u) => u === item);
-    if (index < 0) return;
-    items.splice(index, 1);
-    this._items.set(items);
-    item._layout = undefined;
-    item.dispose();
-    if (!items.length) {
-      this._layout?.delete(this);
-    }
-  }
-
-  validate() {
-    for (const item of this._items()) {
-      if (item instanceof SpaceEditorLayout) {
-        item.validate();
-      } else {
-        const members = item.members.filter((u) => u.node.state === 'delete');
-        if (members.length) {
-          item.delete(members);
+  createWindow(
+    direction?: SpaceDirection,
+    before?: boolean,
+    position?: number,
+  ) {
+    direction ??= this.direction;
+    const window = new SpaceEditorWindow();
+    if (position === undefined) {
+      this.insert([window]);
+    } else {
+      const items = this.items();
+      const item = items.at(position);
+      if (item instanceof SpaceEditorWindow) {
+        if (direction === this.direction) {
+          this.insert([window], before ? position : position + 1);
+        } else {
+          const layout = new SpaceEditorLayout(direction);
+          this.insert([layout], position);
+          this.delete((u) => u === item);
+          layout.insert(before ? [window, item] : [item, window]);
         }
+      } else {
+        console.debug(this, direction, before, position);
+        // 不是window，不能随便修改布局，防止错乱，直接报错提修改
+        throw new Error('create window should use a window position');
       }
     }
+
+    return window;
+  }
+
+  insert(values: SpaceEditorItem[], position?: number) {
+    for (const value of values) {
+      if (value.layout) {
+        throw new Error('item already in a layout');
+      }
+      value.layout = this;
+    }
+    this.items.set(array.insert([...this.items()], values, position));
+  }
+
+  delete(predicate: (t: SpaceEditorItem, i: number) => boolean) {
+    const origins = this.items();
+    const targets = origins.filter((u, i) => {
+      if (predicate(u, i)) {
+        u.layout = undefined;
+        return false;
+      }
+      return true;
+    });
+    if (targets.length === origins.length) return false;
+    this.items.set(targets);
+    if (targets.length === 0) {
+      this.layout?.delete((u) => u === this);
+    }
+    this.compact();
+    return true;
+  }
+
+  /**
+   * 这里是子集仅剩一个 window时，可能会与父级合并
+   * 父级与本级的排列一定是互斥的，所以window作为
+   * 元素直接插入到目标位置
+   */
+  compact() {
+    const items = this.items();
+    if (items.length !== 1) return false;
+    const layout = this.layout;
+    const target = items[0];
+    if (target instanceof SpaceEditorWindow && layout) {
+      const results = [...layout.items()];
+      const index = results.indexOf(this);
+      if (index < 0) return false;
+      // 处理move
+      results.splice(index, 1, target);
+      layout.items.set(results);
+      target.layout = layout;
+      layout.compact();
+    }
+    return true;
   }
 
   firstWindow(): SpaceEditorWindow | null {
-    for (const item of this._items()) {
+    for (const item of this.items()) {
       if (item instanceof SpaceEditorWindow) return item;
       const window = item.firstWindow();
       if (window) return window;
@@ -363,33 +275,3 @@ export class SpaceEditorLayout extends SpaceEditorItemBase {
 }
 
 export type SpaceEditorItem = SpaceEditorWindow | SpaceEditorLayout;
-
-/**
- * 可单独编辑的属性
- */
-export interface SpaceEditorField<T = any> {
-  name: string;
-  options: (item: SpaceItem<T>) => EditorOptions;
-}
-
-export class SpaceEditorMemberView {
-  readonly accessor;
-
-  constructor(
-    public readonly model: TextModel,
-    public readonly item: SpaceItem,
-    public readonly key: string,
-    public readonly field: SpaceEditorField,
-  ) {
-    this.accessor = createAccessor(item, key);
-  }
-}
-
-export interface ItemTypeDescriptor<T = any> {
-  // 显示名称
-  name: string;
-  fields: Record<string, SpaceEditorField<T>>;
-  // 默认值
-  default: T;
-  component: Type<unknown>;
-}
