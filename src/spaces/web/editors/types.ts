@@ -51,6 +51,32 @@ export class SpaceEditorWindow {
   readonly member = signal<SpaceEditorMember | undefined>(undefined);
   layout?: SpaceEditorLayout;
 
+  /**
+   * 根据移动列表，重新计算成员
+   */
+  async retrace(
+    dict: Record<string, SpaceTreeMember>,
+    factory: (node: SpaceTreeMember) => Promise<SpaceEditorMember>,
+  ): Promise<void> {
+    console.debug(`retrace`, this);
+    const list = [...this.members()];
+    const member = this.member();
+    let changed = false;
+    for (let i = 0; i < list.length; i++) {
+      const origin = list[i];
+      const node = dict[origin.node.path];
+      if (!node) continue;
+      console.debug(`retrace`, origin.node, node);
+      const target = await factory(node);
+      list[i] = target;
+      changed = true;
+      if (member === origin) {
+        this.member.set(target);
+      }
+    }
+    if (changed) this.members.set(list);
+  }
+
   select(index: number) {
     const member = array.select(this.members(), index);
     this.member.set(member);

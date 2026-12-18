@@ -73,6 +73,10 @@ export class SpaceTreeNodeComponent extends ComponentBase {
     return arr.join(' ');
   });
 
+  icon() {
+    return this.service.getTreeIcon(this.input());
+  }
+
   constructor() {
     super();
     effect(() => {
@@ -189,7 +193,9 @@ export class SpaceTreeNodeComponent extends ComponentBase {
       if (target && target.state !== 'delete') {
         await this.message.error($localize`当前文件夹已有重名文件。`);
       } else {
-        current.copy(current.folder, value, true);
+        const changes = {};
+        current.copy(current.folder, value, true, changes);
+        await this.service.onEditorValidateRetrace(changes);
       }
     }
     this.service.treeSession.update((u) => ({

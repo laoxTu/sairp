@@ -121,15 +121,18 @@ export abstract class SpaceService extends ServiceBase {
       if (!(await this.message.confirm($localize`是否覆盖所有同名文件？`))) {
         return;
       }
+    const dict: Record<string, SpaceTreeMember> = {};
     for (const item of nodes) {
-      item.copy(folder, item.name, move);
+      item.copy(folder, item.name, move, dict);
     }
     this.treeSession.set({
       current: folder,
       name: false,
       actives: new Set([folder]),
     });
-    if (move) this.onEditorValidateDeletion();
+    if (move) {
+      await this.onEditorValidateRetrace(dict);
+    }
   }
 
   async onTreeNodeRename() {
@@ -246,7 +249,7 @@ export abstract class SpaceService extends ServiceBase {
         },
         {
           label: $localize`删除`,
-          shortcut: '⇧+Delete',
+          shortcut: 'Delete',
           command: () => this.onTreeNodeDelete(),
         },
       );
@@ -317,12 +320,11 @@ export abstract class SpaceService extends ServiceBase {
   collectLayoutsAnWindows() {
     const layouts = [this.layout];
     const windows: SpaceEditorWindow[] = [];
-    // 先删除多余的window
     for (let i = 0; i < layouts.length; i++) {
       const layout = layouts[i];
       for (const item of layout.items()) {
         if (item instanceof SpaceEditorLayout) layouts.push(item);
-        else if (item.members().length === 0) windows.push(item);
+        else windows.push(item);
       }
     }
     return { layouts, windows };
@@ -332,9 +334,16 @@ export abstract class SpaceService extends ServiceBase {
    */
   onEditorValidateDeletion() {
     const { windows } = this.collectLayoutsAnWindows();
-    let changed = false;
     for (const window of windows) {
-      changed = window.delete((u) => u.node.state === 'delete') || changed;
+      window.delete((u) => u.node.state === 'delete');
+    }
+  }
+
+  async onEditorValidateRetrace(dict: Record<string, SpaceTreeMember>) {
+    const { windows } = this.collectLayoutsAnWindows();
+    console.debug('retrace', windows);
+    for (const window of windows) {
+      await window.retrace(dict, (node) => this.createEditorMember(node));
     }
   }
 
@@ -396,7 +405,7 @@ export abstract class SpaceService extends ServiceBase {
         },
       },
       {
-        shift: true,
+        shift: false,
         ctrl: false,
         alt: false,
         key: 'delete',
@@ -418,6 +427,7 @@ export abstract class SpaceService extends ServiceBase {
     }
     return editor;
   }
+
   getTreeIcon(node: SpaceTreeNode) {
     if (node instanceof SpaceTreeFolder)
       return node.expanded()

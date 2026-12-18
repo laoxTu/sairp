@@ -10,8 +10,8 @@
   class="rounded tree-node"
 >
   <i
-    [class]="service.getTreeIcon(node)"
-    class="m-auto w-5 before:text-sm before:text-center"
+    [class]="icon()"
+    class="icon m-auto w-5 before:text-sm before:text-center"
   ></i>
   @if (isNaming()) {
     <input

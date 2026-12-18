@@ -7,8 +7,8 @@ import { SPACE_CONTEXT_SERVICE } from '@/spaces/web/service.js';
 import { PresetSpaceService } from '../service.js';
 
 @Component({
-  template: `<space />`,
-  standalone: true,
+  templateUrl: `./comp.html`,
+  styleUrls: ['./comp.css'],
   imports: [SpaceComponent],
   providers: [
     PresetSpaceService,

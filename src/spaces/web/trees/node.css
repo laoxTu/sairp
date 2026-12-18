@@ -2,6 +2,8 @@
   display: flex;
   border: 1px solid transparent;
 }
+.tree-node > .icon {
+}
 
 .tree-node:hover,
 .tree-node.light {

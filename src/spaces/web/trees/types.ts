@@ -136,12 +136,17 @@ abstract class SpaceTreeNodeBase<T extends SpaceTreeNodeBase<T> = any> {
 
   abstract get self(): T;
 
-  copy(folder: SpaceTreeFolder, name: string, move = false): T | undefined {
+  copy(
+    folder: SpaceTreeFolder,
+    name: string,
+    move: boolean,
+    changes: Record<string, SpaceTreeNode> | null,
+  ): T | undefined {
     // 已删除的文件不可复制
     if (this.state === 'delete') return;
     // 文件位置一样不可复制，但是返回目标文件
     if (this.folder === folder && name === this.name) return this.self;
-    const target = this.copyImpl(folder, name);
+    const target = this.copyImpl(folder, name, changes);
     if (move) this.delete();
     return target;
   }
@@ -153,7 +158,11 @@ abstract class SpaceTreeNodeBase<T extends SpaceTreeNodeBase<T> = any> {
     return this;
   }
 
-  abstract copyImpl(folder: SpaceTreeFolder, name: string): T;
+  abstract copyImpl(
+    folder: SpaceTreeFolder,
+    name: string,
+    changes: Record<string, SpaceTreeNode> | null,
+  ): T;
   abstract deleteImpl(): void;
 
   update() {
@@ -253,13 +262,17 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
     return (member ? node.members : node.folders).get(name);
   }
 
-  override copyImpl(folder: this, name: string): SpaceTreeFolder {
+  override copyImpl(
+    folder: this,
+    name: string,
+    changes: Record<string, SpaceTreeNode> | null,
+  ): SpaceTreeFolder {
     const target = folder.createFolder(name);
     for (const item of this.members.values()) {
-      item.copy(target, item.name);
+      item.copy(target, item.name, false, changes);
     }
     for (const item of this.folders.values()) {
-      item.copy(target, item.name);
+      item.copy(target, item.name, false, changes);
     }
     return target;
   }
@@ -363,8 +376,12 @@ export class SpaceTreeMember extends SpaceTreeNodeBase<SpaceTreeMember> {
     this._content = undefined;
   }
 
-  override copyImpl(folder: SpaceTreeFolder, name: string): SpaceTreeMember {
-    return folder.createMember(name, async () => {
+  override copyImpl(
+    folder: SpaceTreeFolder,
+    name: string,
+    changes: Record<string, SpaceTreeNode> | null,
+  ): SpaceTreeMember {
+    const result = folder.createMember(name, async () => {
       const item = await this.value;
       const target = new SpaceItem(
         item.type,
@@ -376,6 +393,8 @@ export class SpaceTreeMember extends SpaceTreeNodeBase<SpaceTreeMember> {
       }
       return target;
     });
+    if (changes) changes[this.path] = result;
+    return result;
   }
 
   override deleteImpl() {

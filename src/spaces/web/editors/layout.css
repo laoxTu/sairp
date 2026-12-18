@@ -2,25 +2,25 @@
   position: absolute;
   display: none;
   inset: 0;
-  background-color: var(--color-gray-300);
+  background-color: rgb(from var(--color-slate-50) r g b / 50%);
   pointer-events: none;
   z-index: 10;
 }
 .cover.left {
   display: block;
-  right: 90%;
+  right: 50%;
 }
 .cover.right {
   display: block;
-  left: 90%;
+  left: 50%;
 }
 .cover.top {
   display: block;
-  bottom: 90%;
+  bottom: 50%;
 }
 .cover.bottom {
   display: block;
-  top: 90%;
+  top: 50%;
 }
 .cover.center {
   display: block;
