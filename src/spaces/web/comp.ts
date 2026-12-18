@@ -6,6 +6,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { MenuItem } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
 import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
 import { RippleModule } from 'primeng/ripple';
 import { SplitterModule } from 'primeng/splitter';
@@ -22,12 +23,14 @@ import { SpaceEditorMember } from './types.js';
 @Component({
   selector: 'space',
   templateUrl: `./comp.html`,
+  styleUrls: ['./comp.css'],
   imports: [
     SpaceTreeFolderComponent,
     SpaceEditorLayoutComponent,
     ContextMenuModule,
     RippleModule,
     SplitterModule,
+    ButtonModule,
   ],
 })
 export class SpaceComponent extends ComponentBase {
@@ -38,6 +41,13 @@ export class SpaceComponent extends ComponentBase {
   readonly dragPreviewText = signal('');
 
   private menuItems: MenuItem[] = [];
+
+  get root() {
+    return this.service.session().folder;
+  }
+  get layout() {
+    return this.service.session().layout;
+  }
   constructor() {
     super();
     this.service.elements = () => ({
@@ -77,16 +87,18 @@ export class SpaceComponent extends ComponentBase {
   onDragLeave(event: DragEvent) {
     event.stopPropagation();
     console.debug(`dragleave`);
-    this.service.dragSession()?.target.set(null);
+    this.service.session().drag()?.target.set(null);
   }
 
   async onDrop(event: DragEvent) {
-    const session = this.service.dragSession();
-    if (!session) return;
-    this.service.dragSession.set(null);
+    event.stopPropagation();
+    const { drag, editor } = this.service.session();
+    const dragSession = drag();
+    if (!dragSession) return;
+    drag.set(null);
 
-    const source = session.source;
-    const target = session.target();
+    const source = dragSession.source;
+    const target = dragSession.target();
     if (!target) return;
     console.debug(`drop`, source, target);
     if (target.type === 'tree') {
@@ -142,12 +154,12 @@ export class SpaceComponent extends ComponentBase {
           const position = layout.items().indexOf(window);
           const next = layout.createWindow(direction, before, position);
           next.insert(members);
-          this.service.editorSession.set({
+          editor.set({
             window: next,
           });
         };
 
-        this.service.editorSession.set({
+        editor.set({
           window,
         });
         if (source.type === 'tree') {
@@ -172,7 +184,7 @@ export class SpaceComponent extends ComponentBase {
         } else if (source.type === 'editor') {
           throw new Error('window not created');
         }
-        this.service.editorSession.set({
+        editor.set({
           window,
         });
       }
@@ -187,25 +199,48 @@ export class SpaceComponent extends ComponentBase {
   onRootDragOver(event: DragEvent) {
     event.preventDefault();
     event.stopPropagation();
-    this.service.dragSession()?.target.set({
-      type: 'tree',
-      position: positionFromDrag(event),
-    });
+    this.service
+      .session()
+      .drag()
+      ?.target.set({
+        type: 'tree',
+        position: positionFromDrag(event),
+      });
   }
 
   onRootClick(_: MouseEvent) {
-    const node = this.service.folder;
-    this.service.treeSession.set({
-      current: node,
-      actives: new Set([node]),
+    const { folder, tree } = this.service.session();
+    tree.set({
+      current: folder,
+      actives: new Set([folder]),
       name: false,
     });
   }
 
   onRootContextMenu(event: PointerEvent) {
-    selectTreeNode(this.service, this.service.folder);
+    selectTreeNode(this.service, this.service.session().folder);
     const menuItems: MenuItem[] = [];
     this.service.generateTreeMenu(menuItems);
     this.service.elements?.().triggerMenu(event, menuItems);
+  }
+
+  /**
+   * 用于创建文件按钮的菜单
+   */
+  onFileContextMenu(event: PointerEvent) {
+    event.stopPropagation();
+    const menuItems: MenuItem[] = [];
+    this.service.generateFileMenu(menuItems);
+    this.service.elements?.().triggerMenu(event, menuItems);
+  }
+
+  onFolderCreateClick(event: PointerEvent) {
+    event.stopPropagation();
+    this.service.onTreeFolderCreate();
+  }
+
+  onCollapseAllClick(event: PointerEvent) {
+    event.stopPropagation();
+    this.service.session().folder.collapseAll();
   }
 }

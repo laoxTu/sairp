@@ -6,13 +6,12 @@
   (dragover)="onDragOver($event)"
   [class]="cssClass()"
   [draggable]="draggable()"
-  [style.padding-left.px]="node.level * 16"
   class="rounded tree-node"
 >
-  <i
-    [class]="icon()"
-    class="icon m-auto w-5 before:text-sm before:text-center"
-  ></i>
+  @for (i of range(node.level - 1); track i) {
+    <div class="indent-guides"></div>
+  }
+  <i [class]="icon()" class="icon w-5 before:text-sm before:text-center"></i>
   @if (isNaming()) {
     <input
       #name

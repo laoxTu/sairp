@@ -60,7 +60,7 @@ export class SpaceEditorWindowComponent extends ComponentBase {
     return this.defaultAccessor;
   });
   readonly cover = computed(() => {
-    const target = this.service.dragSession()?.target();
+    const target = this.service.session().drag()?.target();
     const window = this.input();
     if (
       target &&
@@ -73,6 +73,19 @@ export class SpaceEditorWindowComponent extends ComponentBase {
     return undefined;
   });
 
+  readonly line = computed(() => {
+    const target = this.service.session().drag()?.target();
+    if (target && target.type === 'window') {
+      if (this.input() === target.window) {
+        const members = this.input().members();
+        if (!target.member) return members.length;
+        const result = members.indexOf(target.member);
+        return target.position.x > 0.5 ? result + 1 : result;
+      }
+    }
+    return null;
+  });
+
   getName(member: SpaceEditorMember) {
     return this.input().names()[member.node.path];
   }
@@ -82,9 +95,9 @@ export class SpaceEditorWindowComponent extends ComponentBase {
     const dom = editor.getDomNode();
 
     if (!dom) return;
-
+    const { clip } = this.service.session();
     const clear = () => {
-      this.service.clipSession.set(null);
+      clip.set(null);
     };
 
     // Monaco 内部复制、剪切
@@ -102,14 +115,16 @@ export class SpaceEditorWindowComponent extends ComponentBase {
   }
 
   onFieldClose(event: MouseEvent, field: string) {
+    event.stopPropagation();
     this.input().member()?.item.delete(field);
   }
 
   onTabClick(event: MouseEvent, index: number) {
     event.stopPropagation();
     const window = this.input();
-    this.service.area.set('editor');
-    this.service.editorSession.set({ window });
+    const { area, editor } = this.service.session();
+    area.set('editor');
+    editor.set({ window });
     window.select(index);
   }
 
@@ -121,7 +136,7 @@ export class SpaceEditorWindowComponent extends ComponentBase {
 
   onTabDragStart(event: DragEvent, member: SpaceEditorMember) {
     event.stopPropagation();
-    this.service.dragSession.set({
+    this.service.session().drag.set({
       source: {
         type: 'editor',
         window: this.input(),
@@ -134,17 +149,20 @@ export class SpaceEditorWindowComponent extends ComponentBase {
     this.service.elements?.().triggerDrag(event, member.node.name);
   }
 
-  onTabDragOver(event: DragEvent, member: SpaceEditorMember | null) {
+  onTabDragOver(event: DragEvent, member?: SpaceEditorMember) {
     event.preventDefault();
     event.stopPropagation();
     const window = this.input();
     if (!window.layout) return;
-    this.service.dragSession()?.target.set({
-      type: 'window',
-      window,
-      member,
-      position: positionFromDrag(event),
-    });
+    this.service
+      .session()
+      .drag()
+      ?.target.set({
+        type: 'window',
+        window,
+        member,
+        position: positionFromDrag(event),
+      });
   }
 
   onTabClose(event: MouseEvent, member: SpaceEditorMember) {
@@ -154,18 +172,21 @@ export class SpaceEditorWindowComponent extends ComponentBase {
 
   onFieldClick(event: MouseEvent, index?: number) {
     event.stopPropagation();
-    this.service.area.set('editor');
+    this.service.session().area.set('editor');
     this.input().member()?.select(index);
   }
   onDragOver(event: DragEvent) {
     event.preventDefault();
     const window = this.input();
     if (!window.layout) return;
-    this.service.dragSession()?.target.set({
-      type: 'layout',
-      window: window,
-      layout: window.layout,
-      position: positionFromDrag(event),
-    });
+    this.service
+      .session()
+      .drag()
+      ?.target.set({
+        type: 'layout',
+        window: window,
+        layout: window.layout,
+        position: positionFromDrag(event),
+      });
   }
 }

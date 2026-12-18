@@ -1,6 +1,7 @@
 import z from 'zod';
 
 import { Entity, pagedRequestSchema } from '@/generals/dtos.js';
+import { EntryChanges } from '@/spaces/dto.js';
 
 export const presetRequestSchema = pagedRequestSchema.extend({
   filter: z.string().trim().optional(),
@@ -21,10 +22,27 @@ export interface PresetDto extends PresetDtoBase, Entity {}
 
 export const presetUpdateSchema = presetSchema.extend({});
 
-export type PresetUpdateDto = z.infer<typeof presetUpdateSchema> & {};
+export type PresetUpdateDto = z.infer<typeof presetUpdateSchema> & {
+  changes: EntryChanges;
+};
 
 export const presetCreateSchema = presetSchema.extend({});
 
 export type PresetCreateDto = z.infer<typeof presetCreateSchema> & {
   desc: unknown;
 };
+
+export type PresetCatalogDto = z.infer<typeof presetSchema> & {
+  paths: string[];
+};
+
+export const presetItemRequestSchema = z.object({
+  path: z.string().trim(),
+});
+
+export type PresetItemRequestDto = z.infer<typeof presetItemRequestSchema>;
+
+export interface PresetItemDto {
+  desc: any;
+  data: any;
+}

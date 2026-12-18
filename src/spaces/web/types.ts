@@ -60,7 +60,7 @@ export interface LayoutDropTarget {
 export interface WindowDropTarget {
   type: 'window';
   window: SpaceEditorWindow;
-  member?: SpaceEditorMember | null;
+  member?: SpaceEditorMember;
   position: SpacePosition;
 }
 

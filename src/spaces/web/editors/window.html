@@ -1,8 +1,12 @@
 @let window = input();
 @let members = window.members();
 @let member = window.member();
-<div class="bg-gray-100 flex" (dragover)="onTabDragOver($event, null)">
+<div class="bg-gray-100 flex" (dragover)="onTabDragOver($event)">
+  @let l = line();
   @for (item of members; track item.node.path) {
+    @if (l !== null && $index === l) {
+      <div class="separator"></div>
+    }
     <div
       class="member-tab"
       [class.active]="member === item"
@@ -18,6 +22,9 @@
         <i class="pi pi-times"></i>
       </span>
     </div>
+  }
+  @if (l !== null && members.length === l) {
+    <div class="separator"></div>
   }
 </div>
 <div class="relative flex flex-col flex-1" (dragover)="onDragOver($event)">

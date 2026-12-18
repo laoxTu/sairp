@@ -3,7 +3,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type { PresetCreateDto, PresetDto, PresetListDto, PresetRequestDto, PresetUpdateDto, PagedResult } from '@g/dtos.js';
+import type { PagedResult, PresetCatalogDto, PresetCreateDto, PresetDto, PresetItemDto, PresetItemRequestDto, PresetListDto, PresetRequestDto, PresetUpdateDto } from '@g/dtos.js';
 
 @Service()
 export class PresetProxy {
@@ -36,6 +36,18 @@ export class PresetProxy {
   delete(id: string) {
     return firstValueFrom(
       this.http.delete<void>(`/api/preset/delete/${id}`)
+    );
+  }
+
+  catalog(id: string) {
+    return firstValueFrom(
+      this.http.get<PresetCatalogDto>(`/api/preset/catalog/${id}`)
+    );
+  }
+
+  getItem(id: string, body: PresetItemRequestDto) {
+    return firstValueFrom(
+      this.http.get<PresetItemDto>(`/api/preset/item/${id}`, { params: body })
     );
   }
 

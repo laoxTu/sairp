@@ -18,7 +18,7 @@ import { SPACE_CONTEXT_SERVICE, SpaceService } from '../service.js';
 import { positionFromDrag, SpaceTreeFolder, SpaceTreeNode } from './types.js';
 
 export function selectTreeNode(service: SpaceService, node: SpaceTreeNode) {
-  service.treeSession.update((u) => ({
+  service.session().tree.update((u) => ({
     current: node,
     name: false,
     actives: u.actives.has(node) ? u.actives : new Set([node]),
@@ -36,16 +36,16 @@ export class SpaceTreeNodeComponent extends ComponentBase {
   readonly input = input.required<SpaceTreeNode>();
   readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('name');
   readonly isNaming = computed(() => {
-    const { name, current } = this.service.treeSession();
+    const { name, current } = this.service.session().tree();
     return name && current === this.input();
   });
   readonly isCuting = computed(() => {
-    const clipboard = this.service.clipSession();
+    const clipboard = this.service.session().clip();
     return clipboard?.isCut && clipboard.nodes.has(this.input());
   });
   readonly isDrop = computed(() => {
     const node = this.input();
-    const target = this.service.dragSession()?.target();
+    const target = this.service.session().drag()?.target();
     if (target?.type === 'tree') {
       const folder = this.service.getDropFolder(target);
       return (
@@ -57,7 +57,8 @@ export class SpaceTreeNodeComponent extends ComponentBase {
   readonly draggable = computed(() => !this.isNaming());
   readonly cssClass = computed(() => {
     const node = this.input();
-    const { name, current, actives } = this.service.treeSession();
+    const { area, tree } = this.service.session();
+    const { name, current, actives } = tree();
     if (name && current === node) return '';
     const arr: string[] = [];
     if (current === node) {
@@ -67,11 +68,14 @@ export class SpaceTreeNodeComponent extends ComponentBase {
     if (this.isDrop()) {
       arr.push('drop');
     } else if (actives.has(node)) {
-      if (this.service.area() === 'tree') arr.push('deep');
+      if (area() === 'tree') arr.push('deep');
       else arr.push('light');
     }
     return arr.join(' ');
   });
+
+  readonly range = (count: number) =>
+    Array.from({ length: count }, (_, i) => i);
 
   icon() {
     return this.service.getTreeIcon(this.input());
@@ -95,9 +99,10 @@ export class SpaceTreeNodeComponent extends ComponentBase {
 
   async onClick(event: MouseEvent) {
     event.stopPropagation();
-    this.service.area.set('tree');
+    const { area, tree } = this.service.session();
+    area.set('tree');
 
-    const { current: origin } = this.service.treeSession();
+    const { current: origin } = tree();
     const target = this.input();
 
     // 只有原来有选择节点才会进入跨选操作
@@ -107,7 +112,7 @@ export class SpaceTreeNodeComponent extends ComponentBase {
       const end = nodes.indexOf(target);
 
       if (start !== -1 && end !== -1) {
-        this.service.treeSession.update((u) => ({
+        tree.update((u) => ({
           ...u,
           name: false,
           actives: new Set(
@@ -119,7 +124,7 @@ export class SpaceTreeNodeComponent extends ComponentBase {
     }
 
     if (event.ctrlKey || event.metaKey) {
-      this.service.treeSession.update((u) => {
+      tree.update((u) => {
         const actives = new Set(u.actives);
         if (!actives.delete(target)) actives.add(target);
 
@@ -132,7 +137,7 @@ export class SpaceTreeNodeComponent extends ComponentBase {
       return;
     }
 
-    this.service.treeSession.set({
+    tree.set({
       name: false,
       current: target,
       actives: new Set([target]),
@@ -152,10 +157,11 @@ export class SpaceTreeNodeComponent extends ComponentBase {
 
   onDragStart(event: DragEvent) {
     event.stopPropagation();
+    const { tree, drag } = this.service.session();
     selectTreeNode(this.service, this.input());
-    const items = [...this.service.treeSession().actives];
+    const items = [...tree().actives];
     if (!items.length) return;
-    this.service.dragSession.set({
+    drag.set({
       source: {
         type: 'tree',
         nodes: items,
@@ -171,15 +177,19 @@ export class SpaceTreeNodeComponent extends ComponentBase {
   onDragOver(event: DragEvent) {
     event.preventDefault();
     event.stopPropagation();
-    this.service.dragSession()?.target.set({
-      type: 'tree',
-      node: this.input(),
-      position: positionFromDrag(event),
-    });
+    this.service
+      .session()
+      .drag()
+      ?.target.set({
+        type: 'tree',
+        node: this.input(),
+        position: positionFromDrag(event),
+      });
   }
 
   async onRename(element?: HTMLInputElement) {
-    const { current, name } = this.service.treeSession();
+    const { tree } = this.service.session();
+    const { current, name } = tree();
     if (!current || !name) return;
     // 白名单外一律剔除
     const value = element?.value.trim();
@@ -198,7 +208,7 @@ export class SpaceTreeNodeComponent extends ComponentBase {
         await this.service.onEditorValidateRetrace(changes);
       }
     }
-    this.service.treeSession.update((u) => ({
+    tree.update((u) => ({
       ...u,
       name: false,
     }));

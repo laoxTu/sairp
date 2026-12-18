@@ -1,10 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { asc, eq, SQL } from 'drizzle-orm';
+import { asc, eq, sql, SQL } from 'drizzle-orm';
 
 import type { DrizzleDb } from '@/generals/api/db.js';
 import { Drizzle } from '@/generals/api/db.js';
+import { EntryChanges } from '@/spaces/dto.js';
 import * as dbt from '@g/api/dbt.js';
-import { Preset, PresetCreate, PresetUpdate } from '@g/api/models.js';
+import {
+  Preset,
+  PresetCreate,
+  PresetItem,
+  PresetUpdate,
+} from '@g/api/models.js';
 import { Entity, PagedRequest, PagedResult } from '@g/dtos.js';
 
 @Injectable()
@@ -73,5 +79,58 @@ export class PresetsRepository {
       .delete(dbt.preset)
       .where(eq(dbt.preset.id, id))
       .returning({ id: dbt.preset.id });
+  }
+
+  readonly items = {
+    paths: async (id: string) => {
+      const result = await this.db.query.presetItem.findMany({
+        where: { pid: id },
+        columns: { path: true },
+      });
+      return result.map((u) => u.path);
+    },
+    get: async (id: string, path: string): Promise<PresetItem | undefined> => {
+      return await this.db.query.presetItem.findFirst({
+        where: { pid: id, path: path },
+      });
+    },
+  };
+
+  /**
+   * 更新子项
+   */
+  async change(id: string, changes: EntryChanges) {
+    if (!changes.length) return;
+
+    const values = sql.join(
+      changes.map(
+        ({ path, content }) => sql`(
+    ${path},
+    ${content ? JSON.stringify(content.desc) : null}::jsonb,
+    ${content ? JSON.stringify(content.data) : null}::jsonb,
+    ${content === null}
+  )`,
+      ),
+      sql`, `,
+    );
+    await this.db.execute(sql`
+    MERGE INTO ${dbt.presetItem} AS target
+    USING (
+      VALUES ${values}
+    ) AS source(path, desc, data, deleted)
+    ON target.pid = ${id} AND target.path = source.path
+
+    WHEN MATCHED AND source.deleted THEN
+      DELETE
+
+    WHEN MATCHED THEN
+      UPDATE SET
+        desc = source.desc,
+        data = source.data
+
+    WHEN NOT MATCHED AND NOT source.deleted THEN
+      INSERT (pid, path, desc, data)
+      VALUES (${id}, source.path, source.desc, source.data)
+  `);
   }
 }

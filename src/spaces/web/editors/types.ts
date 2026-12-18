@@ -13,9 +13,9 @@ import {
  */
 export class SpaceEditorMember {
   // 该元素激活的标签，里面可能有属性编辑器或文本编辑器
-  private readonly _active = signal<string | undefined>(undefined);
+  readonly active = signal<string | undefined>(undefined);
   readonly field = computed(() => {
-    const field = this._active();
+    const field = this.active();
     return field && this.item.fields()[field] ? field : undefined;
   });
 
@@ -30,7 +30,7 @@ export class SpaceEditorMember {
       index !== undefined && fields.length
         ? array.select(fields, index)
         : undefined;
-    this._active.set(value);
+    this.active.set(value);
     console.debug('select', value);
     return value;
   }
@@ -73,6 +73,7 @@ export class SpaceEditorWindow {
       if (member === origin) {
         this.member.set(target);
       }
+      target.active.set(origin.active());
     }
     if (changed) this.members.set(list);
   }
@@ -134,8 +135,8 @@ export class SpaceEditorWindow {
 
     if (window === this) {
       // 原地排序, 无额外操作，直接设置
-      targets.splice(index, 0, ...moves);
-      window.members.set(targets);
+      origins.splice(index, 0, ...moves);
+      window.members.set(origins);
     } else {
       // 先删除原来的，再设置目标
       targets.splice(position, 0, ...moves);
@@ -204,7 +205,7 @@ export class SpaceEditorWindow {
  */
 export class SpaceEditorLayout {
   readonly items = signal<SpaceEditorItem[]>([]);
-  readonly sizes = signal<number[]>([]);
+  sizes: number[] = [];
   layout?: SpaceEditorLayout;
   constructor(public readonly direction: SpaceDirection) {}
 

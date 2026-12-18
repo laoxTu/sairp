@@ -5,7 +5,9 @@
     class="relative flex flex-col justify-center align-middle size-full gap-2"
     (dragover)="onDragOver($event)"
   >
-    <img class="size-40 self-center" src="favicon.svg" alt="" />
+    <div class="self-center">
+      <img ngSrc="/favicon.svg" width="160" height="160" alt="icon" />
+    </div>
     <span class="rounded-md text-center" i18n>
       你还没有打开任何文件，请打开一个文件。
     </span>
@@ -16,7 +18,7 @@
     class="size-full"
     (onResizeEnd)="onResizeEndEvent($event)"
     [layout]="layout.direction"
-    [panelSizes]="layout.sizes()"
+    [panelSizes]="layout.sizes"
   >
     @for (item of items; track $index) {
       <p-splitter-panel

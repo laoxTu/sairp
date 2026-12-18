@@ -2,7 +2,16 @@
   display: flex;
   border: 1px solid transparent;
 }
+
 .tree-node > .icon {
+  margin: auto;
+  text-align: center;
+}
+.indent-guides {
+  border-left: 1px solid var(--color-gray-200);
+  opacity: var(--line-opacity);
+  margin-left: 8px;
+  width: 7px;
 }
 
 .tree-node:hover,

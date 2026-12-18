@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { SplitterModule, SplitterResizeEndEvent } from 'primeng/splitter';
 
@@ -21,13 +22,13 @@ import { SpaceEditorWindowComponent } from './window.js';
       display: contents;
     }
   `,
-  imports: [SplitterModule, SpaceEditorWindowComponent],
+  imports: [SplitterModule, SpaceEditorWindowComponent, NgOptimizedImage],
 })
 export class SpaceEditorLayoutComponent extends ComponentBase {
   readonly service = inject(SPACE_CONTEXT_SERVICE);
   readonly input = input.required<SpaceEditorLayout>();
   readonly cover = computed(() => {
-    const target = this.service.dragSession()?.target();
+    const target = this.service.session().drag()?.target();
     if (
       target &&
       target.type === 'layout' &&
@@ -39,7 +40,7 @@ export class SpaceEditorLayoutComponent extends ComponentBase {
     return undefined;
   });
   onResizeEndEvent(event: SplitterResizeEndEvent) {
-    this.input().sizes.set(event.sizes as number[]);
+    this.input().sizes = event.sizes as number[];
   }
 
   isGroup(item: SpaceEditorItem) {
@@ -48,9 +49,10 @@ export class SpaceEditorLayoutComponent extends ComponentBase {
 
   onDragOver(event: DragEvent) {
     event.preventDefault();
-    this.service.dragSession()?.target.set({
+    const { drag, layout } = this.service.session();
+    drag()?.target.set({
       type: 'layout',
-      layout: this.service.layout,
+      layout: layout,
       position: positionFromDrag(event),
     });
   }

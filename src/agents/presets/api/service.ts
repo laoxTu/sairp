@@ -40,4 +40,20 @@ export class PresetsService {
   async delete(id: string) {
     await this.presets.delete(id);
   }
+
+  async catalog(id: string) {
+    const result = await this.get(id);
+    const paths = await this.presets.items.paths(id);
+    return { ...result, paths };
+  }
+
+  readonly items = {
+    get: async (id: string, path: string) => {
+      const result = await this.presets.items.get(id, path);
+      if (!result) {
+        throw new NotFoundException(`preset ${id} item ${path} is not found.`);
+      }
+      return result;
+    },
+  };
 }

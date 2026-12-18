@@ -1,23 +1,48 @@
-@let root = service.folder;
-@let layout = service.layout;
 <p-splitter
   tabindex="0"
   class="size-full"
   // (onResizeEnd)="onResizeEndEvent($event)"
-  [layout]="layout.direction"
-  [panelSizes]="layout.sizes()"
+  // [panelSizes]="layout.sizes()"
+  layout="horizontal"
   (dragleave)="onDragLeave($event)"
   (drop)="onDrop($event)"
   (keydown)="onKeyDown($event)"
 >
   <p-splitter-panel [minSize]="10" [size]="20" class="bg-neutral-50">
-    <div
-      class="size-full"
-      (dragover)="onRootDragOver($event)"
-      (click)="onRootClick($event)"
-      (contextmenu)="onRootContextMenu($event)"
-    >
-      <space-tree-folder [input]="root" />
+    <div class="size-full flex flex-col" (dragover)="onRootDragOver($event)">
+      <div class="flex justify-end">
+        <button
+          pButton
+          iconOnly
+          variant="text"
+          (click)="onFileContextMenu($event)"
+        >
+          <i class="pi pi-file-plus"></i>
+        </button>
+        <button
+          pButton
+          iconOnly
+          variant="text"
+          (click)="onFolderCreateClick($event)"
+        >
+          <i class="pi pi-folder-plus"></i>
+        </button>
+        <button
+          pButton
+          iconOnly
+          variant="text"
+          (click)="onCollapseAllClick($event)"
+        >
+          <i class="pi pi-list"></i>
+        </button>
+      </div>
+      <div
+        class="space-tree-container"
+        (click)="onRootClick($event)"
+        (contextmenu)="onRootContextMenu($event)"
+      >
+        <space-tree-folder [input]="root" />
+      </div>
     </div>
   </p-splitter-panel>
 
@@ -25,7 +50,6 @@
     <space-editor-layout [input]="layout" />
   </p-splitter-panel>
 </p-splitter>
-
 <p-contextmenu #contextmenu [model]="menuItems">
   <ng-template #item let-item>
     <a pRipple class="flex text-xs items-center p-1 cursor-pointer">

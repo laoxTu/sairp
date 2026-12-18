@@ -10,8 +10,9 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
+import { sEntry } from '@/spaces/api/constants.js';
+
 import { sCreate, sDelete, sUpdate } from '../../identities/api/constants.js';
-import { sEntry } from '../../realms/api/constants.js';
 
 // 编辑中的预设，不保留历史信息
 export const preset = pgTable(

@@ -10,17 +10,19 @@ import {
 } from '@nestjs/common';
 
 import { Granted } from '@/identities/api/policy.js';
-import type {
-  PresetCreateDto,
-  PresetDto,
-  PresetListDto,
-  PresetRequestDto,
-  PresetUpdateDto,
-} from '@g/dtos.js';
 import {
   PagedResult,
+  PresetCatalogDto,
+  PresetCreateDto,
   presetCreateSchema,
+  PresetDto,
+  PresetItemDto,
+  PresetItemRequestDto,
+  presetItemRequestSchema,
+  PresetListDto,
+  PresetRequestDto,
   presetRequestSchema,
+  PresetUpdateDto,
   presetUpdateSchema,
 } from '@g/dtos.js';
 
@@ -65,5 +67,20 @@ export class PresetController {
   @Granted()
   delete(@Param('id') id: string): Promise<void> {
     return this.presets.delete(id);
+  }
+
+  @Get('catalog/:id')
+  @Granted()
+  catalog(@Param('id') id: string): Promise<PresetCatalogDto> {
+    return this.presets.catalog(id);
+  }
+
+  @Get('item/:id')
+  @Granted()
+  getItem(
+    @Param('id') id: string,
+    @Query({ schema: presetItemRequestSchema }) body: PresetItemRequestDto,
+  ): Promise<PresetItemDto> {
+    return this.presets.items.get(id, body.path);
   }
 }

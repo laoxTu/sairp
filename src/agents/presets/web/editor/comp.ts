@@ -11,7 +11,6 @@ import { PresetSpaceService } from '../service.js';
   styleUrls: ['./comp.css'],
   imports: [SpaceComponent],
   providers: [
-    PresetSpaceService,
     {
       provide: SPACE_CONTEXT_SERVICE,
       useExisting: PresetSpaceService,

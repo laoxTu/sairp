@@ -1,5 +1,6 @@
 import { InjectionToken, signal } from '@angular/core';
 import { MenuItem } from 'primeng/api';
+import { v7 } from 'uuid';
 
 import { ServiceBase } from '@/generals/web/components.js';
 import { defaultEditor } from '@/spaces/web/editors/default.js';
@@ -28,238 +29,32 @@ export interface SpaceElements {
   triggerMenu: (event: any, menuItems: MenuItem[]) => void;
 }
 
-export abstract class SpaceService extends ServiceBase {
-  elements?: () => SpaceElements;
-  readonly shortcuts: Shortcut[] = [];
+export class SpaceSession {
   readonly layout = new SpaceEditorLayout('horizontal');
   readonly folder = new SpaceTreeFolder('', undefined!);
-  readonly descriptors = new Map<string, ItemDescriptor>();
-  readonly clipSession = signal<SpaceClipSession | null>(null);
-  readonly dragSession = signal<SpaceDragSession | null>(null);
+  readonly clip = signal<SpaceClipSession | null>(null);
+  readonly drag = signal<SpaceDragSession | null>(null);
   // 当前激活的区域，涉及到快捷键生效
   readonly area = signal<'tree' | 'editor'>('tree');
-
-  protected constructor() {
-    super();
-    this.generateShortcut(this.shortcuts);
-    this.generateDescriptors(this.descriptors);
-  }
-
   // 树状态
-  readonly treeSession = signal<SpaceTreeSession>({
+  readonly tree = signal<SpaceTreeSession>({
     actives: new Set(),
     current: null,
     name: false,
   });
-
-  /**
-   * 触发复制
-   */
-  async onTreeNodeCopy(move: boolean) {
-    const { actives, current } = this.treeSession();
-    if (current === this.folder) return;
-    await navigator.clipboard.writeText(
-      [...actives].map((u) => u.path).join(' '),
-    );
-    this.clipSession.set({
-      nodes: actives,
-      isCut: move,
-    });
-  }
-
-  /**
-   * 触发粘贴
-   * 不包含拖动，只有右键菜单以及快捷键
-   */
-  async onTreeNodePaste() {
-    const { current: node } = this.treeSession();
-    const clipSession = this.clipSession();
-    if (!node || !clipSession) return;
-    const folder = node instanceof SpaceTreeMember ? node.folder : node;
-    const { nodes, isCut } = clipSession;
-    folder.expanded.set(true);
-    await this.onTreeClipApply(folder, [...nodes], isCut);
-    this.clipSession.set(null);
-  }
-
-  async onTreeNodeDelete() {
-    if (await this.message.confirm($localize`确定要删除吗？`)) {
-      for (const node of this.treeSession().actives) {
-        node.delete();
-      }
-      this.treeSession.set({
-        actives: new Set(),
-        current: null,
-        name: false,
-      });
-      this.onEditorValidateDeletion();
-    }
-  }
-
-  /**
-   * 处理移动或复制（拖拽或复制粘贴）
-   */
-  async onTreeClipApply(
-    folder: SpaceTreeFolder,
-    nodes: SpaceTreeNode[],
-    move: boolean,
-  ) {
-    console.debug(`copy`, folder, nodes, move);
-    let hasSameName = false;
-    for (const item of nodes) {
-      if (item instanceof SpaceTreeFolder) {
-        if (folder.path.startsWith(item.path + '/')) {
-          await this.message.error($localize`不可以复制到内部文件夹！`);
-          return;
-        }
-        hasSameName ||= folder !== item.folder && folder.folders.has(item.name);
-      } else {
-        hasSameName ||= folder !== item.folder && folder.members.has(item.name);
-      }
-    }
-    if (hasSameName)
-      if (!(await this.message.confirm($localize`是否覆盖所有同名文件？`))) {
-        return;
-      }
-    const dict: Record<string, SpaceTreeMember> = {};
-    for (const item of nodes) {
-      item.copy(folder, item.name, move, dict);
-    }
-    this.treeSession.set({
-      current: folder,
-      name: false,
-      actives: new Set([folder]),
-    });
-    if (move) {
-      await this.onEditorValidateRetrace(dict);
-    }
-  }
-
-  async onTreeNodeRename() {
-    this.treeSession.update((u) => ({
-      ...u,
-      name: true,
-    }));
-  }
-
-  async onTreeMembersOpen() {
-    const { actives } = this.treeSession();
-    const { window } = this.editorSession();
-    const members = await Promise.all(
-      [...actives]
-        .filter((u) => u instanceof SpaceTreeMember)
-        .map((u) => this.createEditorMember(u)),
-    );
-    console.debug('open tabs', members);
-    const first = this.layout.firstWindow();
-    if (!window || !first) {
-      console.debug('create window');
-      const window = this.layout.createWindow();
-      window.insert(members);
-      this.editorSession.set({ window });
-    } else if (!window.layout) {
-      // 放错，防止放到未激活的窗口
-      first.insert(members);
-    } else {
-      window.insert(members);
-    }
-  }
-
-  async createTreeMember(type: string) {
-    const { current } = this.treeSession();
-    if (!current) return;
-    const folder =
-      current instanceof SpaceTreeFolder ? current : current.folder;
-    const descriptor = this.getDescriptor(type);
-    const member = folder.createMember(
-      '',
-      async () =>
-        new SpaceItem(type, descriptor, structuredClone(descriptor.default)),
-    );
-    this.treeSession.set({
-      name: true,
-      current: member,
-      actives: new Set([member]),
-    });
-    folder.expanded.set(true);
-  }
-
-  async createEditorMember(target: SpaceTreeMember) {
-    return await SpaceEditorMember.create(target);
-  }
-
-  async createEditorMembers(nodes: SpaceTreeNode[]) {
-    return await Promise.all(
-      nodes
-        .filter((u) => u instanceof SpaceTreeMember)
-        .map((u) => this.createEditorMember(u)),
-    );
-  }
-
-  generateTreeMenu(items: MenuItem[]) {
-    const { current } = this.treeSession();
-    if (current instanceof SpaceTreeFolder) {
-      items.push(
-        {
-          label: $localize`新文件`,
-          items: [...this.descriptors.entries()].map(
-            ([k, v]: [string, ItemDescriptor]) => ({
-              label: v.name,
-              command: () => this.createTreeMember(k),
-            }),
-          ),
-        },
-        {
-          label: $localize`新目录`,
-          command: () => {
-            const target = current.createFolder('');
-            current.expanded.set(true);
-            this.treeSession.set({
-              name: true,
-              current: target,
-              actives: new Set([target]),
-            });
-          },
-        },
-        {
-          label: $localize`粘贴`,
-          shortcut: '⌘+V',
-          disabled: !this.clipSession(),
-          command: () => this.onTreeNodePaste(),
-        },
-      );
-    }
-
-    if (current?.folder) {
-      items.push(
-        {
-          label: $localize`复制`,
-          shortcut: '⌘+C',
-          command: () => this.onTreeNodeCopy(false),
-        },
-        {
-          label: $localize`剪切`,
-          shortcut: '⌘+X',
-          command: () => this.onTreeNodeCopy(true),
-        },
-        {
-          label: $localize`重命名`,
-          shortcut: 'F2',
-          command: () => this.onTreeNodeRename(),
-        },
-        {
-          label: $localize`删除`,
-          shortcut: 'Delete',
-          command: () => this.onTreeNodeDelete(),
-        },
-      );
-    }
-  }
-
   // 编辑器状态
-  readonly editorSession = signal<SpaceEditorSession>({
+  readonly editor = signal<SpaceEditorSession>({
     window: null,
   });
+  constructor(public readonly id: string) {}
+  meta: any = {};
+}
+
+export abstract class SpaceService extends ServiceBase {
+  elements?: () => SpaceElements;
+  readonly shortcuts: Shortcut[] = [];
+  readonly descriptors = new Map<string, ItemDescriptor>();
+  readonly session = signal(new SpaceSession(v7()));
   generateTabMenu(
     items: MenuItem[],
     window: SpaceEditorWindow,
@@ -305,20 +100,252 @@ export abstract class SpaceService extends ServiceBase {
       },
     );
   }
+  protected constructor() {
+    super();
+    this.generateShortcut(this.shortcuts);
+    this.generateDescriptors(this.descriptors);
+  }
+
+  /**
+   * 触发复制
+   */
+  async onTreeNodeCopy(move: boolean) {
+    const { folder, tree, clip } = this.session();
+    const { actives, current } = tree();
+    if (current === folder) return;
+    await navigator.clipboard.writeText(
+      [...actives].map((u) => u.path).join(' '),
+    );
+    clip.set({
+      nodes: actives,
+      isCut: move,
+    });
+  }
+
+  /**
+   * 触发粘贴
+   * 不包含拖动，只有右键菜单以及快捷键
+   */
+  async onTreeNodePaste() {
+    const { tree, clip } = this.session();
+    const { current: node } = tree();
+    const clipSession = clip();
+    if (!node || !clipSession) return;
+    const folder = node instanceof SpaceTreeMember ? node.folder : node;
+    const { nodes, isCut } = clipSession;
+    folder.expanded.set(true);
+    await this.onTreeClipApply(folder, [...nodes], isCut);
+    clip.set(null);
+  }
+
+  async onTreeNodeDelete() {
+    const { tree } = this.session();
+    if (await this.message.confirm($localize`确定要删除吗？`)) {
+      for (const node of tree().actives) {
+        node.delete();
+      }
+      tree.set({
+        actives: new Set(),
+        current: null,
+        name: false,
+      });
+      this.onEditorValidateDeletion();
+    }
+  }
+
+  /**
+   * 处理移动或复制（拖拽或复制粘贴）
+   */
+  async onTreeClipApply(
+    folder: SpaceTreeFolder,
+    nodes: SpaceTreeNode[],
+    move: boolean,
+  ) {
+    console.debug(`copy`, folder, nodes, move);
+    const { tree } = this.session();
+    let hasSameName = false;
+    for (const item of nodes) {
+      if (item instanceof SpaceTreeFolder) {
+        if (folder.path.startsWith(item.path + '/')) {
+          await this.message.error($localize`不可以复制到内部文件夹！`);
+          return;
+        }
+        hasSameName ||= folder !== item.folder && folder.folders.has(item.name);
+      } else {
+        hasSameName ||= folder !== item.folder && folder.members.has(item.name);
+      }
+    }
+    if (hasSameName)
+      if (!(await this.message.confirm($localize`是否覆盖所有同名文件？`))) {
+        return;
+      }
+    const dict: Record<string, SpaceTreeMember> = {};
+    for (const item of nodes) {
+      item.copy(folder, item.name, move, dict);
+    }
+    tree.set({
+      current: folder,
+      name: false,
+      actives: new Set([folder]),
+    });
+    if (move) {
+      await this.onEditorValidateRetrace(dict);
+    }
+  }
+
+  async onTreeNodeRename() {
+    this.session().tree.update((u) => ({
+      ...u,
+      name: true,
+    }));
+  }
+
+  onTreeFolderCreate() {
+    const { tree } = this.session();
+    const { current } = tree();
+    if (!(current instanceof SpaceTreeFolder)) return;
+    const target = current.createFolder('');
+    current.expanded.set(true);
+    tree.set({
+      name: true,
+      current: target,
+      actives: new Set([target]),
+    });
+  }
+
+  async onTreeMembersOpen() {
+    const { tree, editor, layout } = this.session();
+    const { actives } = tree();
+    const { window } = editor();
+    const members = await Promise.all(
+      [...actives]
+        .filter((u) => u instanceof SpaceTreeMember)
+        .map((u) => this.createEditorMember(u)),
+    );
+    console.debug('open tabs', members);
+    const first = layout.firstWindow();
+    if (!window || !first) {
+      console.debug('create window');
+      const window = layout.createWindow();
+      window.insert(members);
+      editor.set({ window });
+    } else if (!window.layout) {
+      // 放错，防止放到未激活的窗口
+      first.insert(members);
+    } else {
+      window.insert(members);
+    }
+  }
+
+  async createTreeMember(type: string) {
+    const { tree } = this.session();
+    const { current } = tree();
+    if (!current) return;
+    const folder =
+      current instanceof SpaceTreeFolder ? current : current.folder;
+    const descriptor = this.getDescriptor(type);
+    const member = folder.createMember(
+      '',
+      async () =>
+        new SpaceItem(type, descriptor, structuredClone(descriptor.default)),
+    );
+    tree.set({
+      name: true,
+      current: member,
+      actives: new Set([member]),
+    });
+    folder.expanded.set(true);
+  }
+
+  async createEditorMember(target: SpaceTreeMember) {
+    return await SpaceEditorMember.create(target);
+  }
+
+  async createEditorMembers(nodes: SpaceTreeNode[]) {
+    return await Promise.all(
+      nodes
+        .filter((u) => u instanceof SpaceTreeMember)
+        .map((u) => this.createEditorMember(u)),
+    );
+  }
+
+  generateFileMenu(items: MenuItem[]) {
+    items.push(
+      ...[...this.descriptors.entries()].map(
+        ([k, v]: [string, ItemDescriptor]) => ({
+          label: v.name,
+          command: () => this.createTreeMember(k),
+        }),
+      ),
+    );
+  }
+
+  generateTreeMenu(items: MenuItem[]) {
+    const { tree, clip } = this.session();
+    const { current } = tree();
+    if (current instanceof SpaceTreeFolder) {
+      const fileMenus: MenuItem[] = [];
+      this.generateFileMenu(fileMenus);
+      items.push(
+        {
+          label: $localize`新文件`,
+          items: fileMenus,
+        },
+        {
+          label: $localize`新目录`,
+          command: () => {
+            this.onTreeFolderCreate();
+          },
+        },
+        {
+          label: $localize`粘贴`,
+          shortcut: '⌘+V',
+          disabled: !clip(),
+          command: () => this.onTreeNodePaste(),
+        },
+      );
+    }
+
+    if (current?.folder) {
+      items.push(
+        {
+          label: $localize`复制`,
+          shortcut: '⌘+C',
+          command: () => this.onTreeNodeCopy(false),
+        },
+        {
+          label: $localize`剪切`,
+          shortcut: '⌘+X',
+          command: () => this.onTreeNodeCopy(true),
+        },
+        {
+          label: $localize`重命名`,
+          shortcut: 'F2',
+          command: () => this.onTreeNodeRename(),
+        },
+        {
+          label: $localize`删除`,
+          shortcut: 'Delete',
+          command: () => this.onTreeNodeDelete(),
+        },
+      );
+    }
+  }
 
   /**
    * 更新window激活状态，排除已经消失的window
    */
   refreshWindow() {
-    const { window } = this.editorSession();
+    const { layout, editor } = this.session();
+    const { window } = editor();
     if (window?.layout) return;
-    this.editorSession.set({
-      window: this.layout.firstWindow(),
+    editor.set({
+      window: layout.firstWindow(),
     });
   }
 
   collectLayoutsAnWindows() {
-    const layouts = [this.layout];
+    const layouts = [this.session().layout];
     const windows: SpaceEditorWindow[] = [];
     for (let i = 0; i < layouts.length; i++) {
       const layout = layouts[i];
@@ -351,6 +378,7 @@ export abstract class SpaceService extends ServiceBase {
     descriptors.set('default', defaultEditor);
   }
   generateShortcut(shortcuts: Shortcut[]) {
+    const { area } = this.session();
     shortcuts.push(
       {
         shift: false,
@@ -358,7 +386,7 @@ export abstract class SpaceService extends ServiceBase {
         alt: false,
         key: 'c',
         invoke: async () => {
-          if (this.area() === 'tree') {
+          if (area() === 'tree') {
             await this.onTreeNodeCopy(false);
             return true;
           }
@@ -371,7 +399,7 @@ export abstract class SpaceService extends ServiceBase {
         alt: false,
         key: 'x',
         invoke: async () => {
-          if (this.area() === 'tree') {
+          if (area() === 'tree') {
             await this.onTreeNodeCopy(true);
             return true;
           }
@@ -384,7 +412,7 @@ export abstract class SpaceService extends ServiceBase {
         alt: false,
         key: 'v',
         invoke: async () => {
-          if (this.area() === 'tree') {
+          if (area() === 'tree') {
             await this.onTreeNodePaste();
             return true;
           }
@@ -397,7 +425,7 @@ export abstract class SpaceService extends ServiceBase {
         alt: false,
         key: 'f2',
         invoke: async () => {
-          if (this.area() === 'tree') {
+          if (area() === 'tree') {
             await this.onTreeNodeRename();
             return true;
           }
@@ -410,7 +438,7 @@ export abstract class SpaceService extends ServiceBase {
         alt: false,
         key: 'delete',
         invoke: async () => {
-          if (this.area() === 'tree') {
+          if (area() === 'tree') {
             await this.onTreeNodeDelete();
             return true;
           }
@@ -445,7 +473,7 @@ export abstract class SpaceService extends ServiceBase {
         ? node.folder
         : node;
     } else {
-      return this.folder;
+      return this.session().folder;
     }
   }
 
@@ -454,7 +482,7 @@ export abstract class SpaceService extends ServiceBase {
    */
   visibleNodes() {
     const result: SpaceTreeNode[] = [];
-    traverse(this.folder);
+    traverse(this.session().folder);
     return result;
 
     function traverse(node: SpaceTreeFolder) {

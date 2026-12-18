@@ -74,7 +74,7 @@ export class SpaceItem {
     public readonly type: string,
     public readonly descriptor: ItemDescriptor,
     public readonly content: Record<string, any> = {},
-    public readonly metadata: Record<string, any> = {},
+    public readonly meta: Record<string, any> = {},
   ) {}
 
   create(key: string) {
@@ -99,7 +99,7 @@ export class SpaceItem {
   }
 
   getMeta<T = string>(key: string, name: string, defaultValue?: T) {
-    return createAccessor<T>(this.metadata, key.split('.'), name, defaultValue);
+    return createAccessor<T>(this.meta, key.split('.'), name, defaultValue);
   }
 
   getField<T = string>(key: string, defaultValue?: T) {
@@ -175,12 +175,6 @@ export function sortByName(a: SpaceTreeNodeBase, b: SpaceTreeNodeBase) {
   return a.name.localeCompare(b.name);
 }
 
-export interface SpaceChanges {
-  deletes: SpaceTreeMember[];
-  creates: SpaceTreeMember[];
-  updates: SpaceTreeMember[];
-}
-
 /**
  * 树菜单的文件夹
  */
@@ -213,6 +207,13 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
   dirty() {
     this.version.update((u) => u + 1);
     this.update();
+  }
+
+  collapseAll() {
+    this.expanded.set(false);
+    for (const folder of this.folders.values()) {
+      folder.collapseAll();
+    }
   }
 
   createFolder(name: string): SpaceTreeFolder {
@@ -249,17 +250,15 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
       return target;
     }
   }
-
-  get(path: string, member: boolean = true) {
-    const parts = path.split('/').filter(Boolean);
-    const name = parts.pop();
-    if (!name) return;
-    const node = parts.reduce<SpaceTreeFolder | undefined>(
-      (node, name) => node?.folders.get(name),
-      this.self,
-    );
-    if (!node) return;
-    return (member ? node.members : node.folders).get(name);
+  findPath(parts: string[], create: true): SpaceTreeFolder;
+  findPath(parts: string[], create = false) {
+    let node: SpaceTreeFolder | undefined = this.self;
+    for (const part of parts) {
+      if (!node) return undefined;
+      const next = node.folders.get(part);
+      node = !next && create ? node.createFolder(part) : next;
+    }
+    return node;
   }
 
   override copyImpl(
@@ -288,11 +287,7 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
   }
 
   solveChanges() {
-    const res: SpaceChanges = {
-      deletes: [],
-      creates: [],
-      updates: [],
-    };
+    const res: Record<string, SpaceTreeMember | null> = {};
     collect(this.self);
     return res;
 
@@ -300,13 +295,11 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
       for (const item of node.members.values()) {
         switch (item.state) {
           case 'create':
-            res.creates.push(item);
-            break;
           case 'update':
-            res.updates.push(item);
+            res[item.path] = item;
             break;
           case 'delete':
-            res.deletes.push(item);
+            res[item.path] = null;
             break;
         }
       }

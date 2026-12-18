@@ -1,0 +1,7 @@
+.space-tree-container {
+  --line-opacity: 0;
+  flex: 1;
+}
+.space-tree-container:hover {
+  --line-opacity: 1;
+}
