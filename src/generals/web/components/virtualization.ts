@@ -21,7 +21,7 @@ export class Virtualization<T, Q extends PagedRequest> {
     initial?: Omit<Q, 'skip' | 'count'>,
   ) {
     this._pager = signal(initial ?? {});
-    this.load();
+    void this.load();
   }
 
   get total() {
@@ -73,7 +73,7 @@ export class Virtualization<T, Q extends PagedRequest> {
         items[i] = undefined;
       }
 
-      this.component.handle(error);
+      await this.component.handle(error);
     } finally {
       this._loading--;
       this.component.refresh();

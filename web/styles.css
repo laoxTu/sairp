@@ -5,7 +5,7 @@
 /* Feature pages live in ../src, outside this file's own directory. */
 @source '../src';
 
-app {
+.app {
   min-height: 100dvh;
   width: 100%;
   display: flex;

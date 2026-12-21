@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 
 import { RoleController } from './controller.js';
-import { RolesRepository } from './repository.js';
-import { RolesService } from './service.js';
+import { RoleRepository } from './repository.js';
+import { RoleService } from './service.js';
 
 @Module({
   controllers: [RoleController],
-  providers: [RolesRepository, RolesService],
-  exports: [RolesRepository, RolesService],
+  providers: [RoleRepository, RoleService],
+  exports: [RoleRepository, RoleService],
 })
-export class RolesModule {}
+export class RoleModule {}

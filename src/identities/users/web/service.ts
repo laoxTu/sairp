@@ -5,7 +5,7 @@ import { UserDtoBase } from '@g/dtos.js';
 @Injectable({
   providedIn: 'root',
 })
-export class UsersService {
+export class UserService {
   avatar(user?: UserDtoBase) {
     if (!user) return { image: undefined, label: 'A' };
     return {

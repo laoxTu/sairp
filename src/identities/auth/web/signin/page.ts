@@ -7,7 +7,6 @@ import {
   required,
 } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Eye, EyeSlash, Spinner } from '@primeicons/angular';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { FloatLabelModule } from 'primeng/floatlabel';
@@ -33,9 +32,6 @@ import { AuthService } from '../auth.service.js';
     CardModule,
     FloatLabelModule,
     ButtonModule,
-    Eye,
-    EyeSlash,
-    Spinner,
   ],
   selector: 'main',
   host: {
@@ -79,12 +75,12 @@ export class SignInPage extends ComponentBase {
             await this.auth.signIn(field().value());
             const source = this.route.snapshot.queryParamMap.get('source');
             if (source && source.startsWith('/') && !source.startsWith('//')) {
-              this.router.navigateByUrl(source);
+              await this.router.navigateByUrl(source);
               return;
             }
-            this.router.navigateByUrl('/');
+            await this.router.navigateByUrl('/');
           } catch (error) {
-            this.handle(error);
+            await this.handle(error);
           }
         },
         // A rejected submit should show the messages under the fields.

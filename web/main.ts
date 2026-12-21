@@ -24,12 +24,14 @@ registerLocaleData(zh);
   template: `<router-outlet /><p-toast /><p-confirmdialog
       [style]="{ minWidth: '24rem', maxWidth: '95%' }"
     />`,
-  providers: [MessageService, ConfirmationService],
+  providers: [],
 })
 export class App {}
 
 bootstrapApplication(App, {
   providers: [
+    MessageService,
+    ConfirmationService,
     provideBrowserGlobalErrorListeners(),
     provideRouter(),
     provideMonacoEditor(),

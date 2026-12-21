@@ -87,7 +87,7 @@ export class UserUpdateComponent extends ComponentBase {
   submit = input.required<(id: string, dto: UserUpdateDto) => Promise<void>>();
   selectRole(role: RoleListDto) {
     this.entity.update((c) => {
-      const roles = new Set([...c.roles]);
+      const roles = new Set(c.roles);
       if (roles.has(role.id)) {
         roles.delete(role.id);
       } else {

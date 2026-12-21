@@ -42,22 +42,22 @@
               },
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "web/public"
               }
             ],
-            "browser": "main.ts",
-            "index": "index.html",
+            "browser": "web/main.ts",
+            "index": "web/index.html",
             "loader": {
               ".ttf": "file"
             },
             "localize": true,
             "outputPath": {
-              "base": "../dist/web",
+              "base": "dist/web",
               "browser": ""
             },
             "polyfills": ["@angular/localize/init"],
-            "styles": ["styles.css"],
-            "tsConfig": "tsconfig.app.json"
+            "styles": ["web/styles.css"],
+            "tsConfig": "web/tsconfig.app.json"
           }
         },
         "serve": {
@@ -72,20 +72,21 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "proxyConfig": "proxy.conf.json"
+            "proxyConfig": "web/proxy.conf.json"
           }
         },
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "include": ["**/web/**/*.spec.ts"]
+            "include": ["src/**/web/**/*.spec.ts"],
+            "tsConfig": "web/tsconfig.spec.json"
           }
         }
       },
       "i18n": {
         "locales": {
           "en-US": {
-            "translation": "locale/messages.en-US.xlf"
+            "translation": "web/locale/messages.en-US.xlf"
           }
         },
         "sourceLocale": "zh"
@@ -94,7 +95,7 @@
       "projectType": "application",
       "root": "",
       "schematics": {},
-      "sourceRoot": "../src"
+      "sourceRoot": "./src"
     }
   },
   "version": 1

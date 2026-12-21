@@ -24,11 +24,11 @@ import {
   roleUpdateSchema,
 } from '@g/dtos.js';
 
-import { RolesService } from './service.js';
+import { RoleService } from './service.js';
 
 @Controller('role')
 export class RoleController {
-  constructor(private readonly roles: RolesService) {}
+  constructor(private readonly roles: RoleService) {}
 
   @Get('list')
   @Granted()

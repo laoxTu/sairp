@@ -1,5 +1,6 @@
+import { AuthenticationContext } from '@nestjs/authentication';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, SQL } from 'drizzle-orm';
+import { and, asc, eq, isNull, SQL } from 'drizzle-orm';
 import { LRUCache } from 'lru-cache';
 
 import type { DrizzleDb } from '@/generals/api/db.js';
@@ -12,7 +13,7 @@ import { normalizeEmail } from './constants.js';
 import { cUser, User, UserCreate, UserToken, UserUpdate } from './models.js';
 
 @Injectable()
-export class UsersRepository {
+export class UserRepository {
   private readonly usersCache = new LRUCache<string, Promise<UserToken | null>>(
     {
       max: 1000,
@@ -21,12 +22,14 @@ export class UsersRepository {
   constructor(
     @Inject(Drizzle)
     private readonly db: DrizzleDb,
+    private readonly auth: AuthenticationContext,
   ) {}
 
   async list(
     pager: PagedRequest,
     condition?: SQL<unknown>,
   ): Promise<PagedResult<User>> {
+    condition = and(condition, isNull(dbt.user.deletedAt));
     const [total, items] = await Promise.all([
       this.db.$count(dbt.user, condition),
       this.db
@@ -51,21 +54,24 @@ export class UsersRepository {
     id: string,
     withDetails: boolean = true,
   ): Promise<User | undefined> {
-    const user = await this.db.query.user.findFirst({
-      where: { id },
+    return await this.db.query.user.findFirst({
+      where: { id, deletedAt: { isNull: true } },
       with: withDetails
         ? {
             roles: { columns: cRole },
           }
         : undefined,
     });
-    return user;
   }
 
   async create(input: UserCreate) {
     const [user] = await this.db
       .insert(dbt.user)
-      .values({ ...input, email: normalizeEmail(input.email) })
+      .values({
+        ...input,
+        email: normalizeEmail(input.email),
+        createdBy: this.auth.requireUser().id,
+      })
       .returning();
     return user ?? null;
   }
@@ -73,7 +79,10 @@ export class UsersRepository {
   async update(id: string, input: UserUpdate): Promise<Entity> {
     const [identity] = await this.db
       .update(dbt.user)
-      .set(input)
+      .set({
+        ...input,
+        updatedBy: this.auth.requireUser().id,
+      })
       .where(eq(dbt.user.id, id))
       .returning({ id: dbt.user.id });
     this.usersCache.delete(id);
@@ -82,7 +91,11 @@ export class UsersRepository {
 
   async delete(id: string) {
     const result = await this.db
-      .delete(dbt.user)
+      .update(dbt.user)
+      .set({
+        deletedAt: new Date(),
+        deletedBy: this.auth.requireUser().id,
+      })
       .where(eq(dbt.user.id, id))
       .returning({ id: dbt.user.id });
     this.usersCache.delete(id);
@@ -97,7 +110,7 @@ export class UsersRepository {
           try {
             return (
               (await this.db.query.user.findFirst({
-                where: { id },
+                where: { id, deletedAt: { isNull: true } },
                 columns: cUser,
                 with: {
                   roles: {
@@ -182,17 +195,16 @@ export class UsersRepository {
     },
     /** Only if `email` is still the user's address: a link sent to an old one verifies nothing. */
     verify: async (id: string, email: string): Promise<boolean> => {
-      const row = await this.db.query.user.findFirst({
-        where: { email: normalizeEmail(email) },
-        columns: { email: true },
-      });
-      if (!row || row.email !== normalizeEmail(email)) {
-        return false;
-      }
-      await this.db
+      const [user] = await this.db
         .update(dbt.user)
         .set({ verified: true })
-        .where(eq(dbt.user.id, id));
+        .where(
+          and(eq(dbt.user.id, id), eq(dbt.user.email, normalizeEmail(email))),
+        )
+        .returning({ id: dbt.user.id });
+      if (!user) {
+        return false;
+      }
       this.usersCache.delete(id);
       return true;
     },

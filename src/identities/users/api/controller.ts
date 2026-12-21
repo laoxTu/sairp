@@ -24,11 +24,11 @@ import {
   userUpdateSchema,
 } from '@g/dtos.js';
 
-import { UsersService } from './service.js';
+import { UserService } from './service.js';
 
 @Controller('user')
 export class UserController {
-  constructor(private readonly users: UsersService) {}
+  constructor(private readonly users: UserService) {}
 
   @Get('list')
   @Granted()

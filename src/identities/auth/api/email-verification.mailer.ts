@@ -7,7 +7,7 @@ import { Injectable } from '@nestjs/common';
 import type { Mailable } from '@nestjs/mail';
 import { Mailer } from '@nestjs/mail';
 
-import { UsersRepository } from '@/identities/users/api/repository.js';
+import { UserRepository } from '@/identities/users/api/repository.js';
 
 @Injectable()
 export class VerifyEmailMail implements Mailable<EmailVerificationLink> {
@@ -23,7 +23,7 @@ export class VerifyEmailMail implements Mailable<EmailVerificationLink> {
 @Injectable()
 export class EmailVerificationMailer extends EmailVerificationHandler {
   constructor(
-    private readonly usersRepository: UsersRepository,
+    private readonly usersRepository: UserRepository,
     private readonly mailer: Mailer,
     registry: AuthenticationRegistry,
   ) {

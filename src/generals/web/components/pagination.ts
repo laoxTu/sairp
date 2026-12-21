@@ -20,7 +20,7 @@ export class Pagination<T, Q extends PagedRequest> {
         try {
           return await fetch(params);
         } catch (error) {
-          this.component.handle(error);
+          await this.component.handle(error);
           throw error;
         }
       },

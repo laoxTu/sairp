@@ -1,5 +1,6 @@
+import { AuthenticationContext } from '@nestjs/authentication';
 import { Inject, Injectable } from '@nestjs/common';
-import { asc, eq, sql, SQL } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql, SQL } from 'drizzle-orm';
 
 import type { DrizzleDb } from '@/generals/api/db.js';
 import { Drizzle } from '@/generals/api/db.js';
@@ -14,16 +15,18 @@ import {
 import { Entity, PagedRequest, PagedResult } from '@g/dtos.js';
 
 @Injectable()
-export class PresetsRepository {
+export class PresetRepository {
   constructor(
     @Inject(Drizzle)
     private readonly db: DrizzleDb,
+    private readonly auth: AuthenticationContext,
   ) {}
 
   async list(
     pager: PagedRequest,
     condition?: SQL<unknown>,
   ): Promise<PagedResult<Preset>> {
+    condition = and(condition, isNull(dbt.preset.deletedAt));
     const [total, items] = await Promise.all([
       this.db.$count(dbt.preset, condition),
       this.db
@@ -48,8 +51,8 @@ export class PresetsRepository {
     id: string,
     withDetails: boolean = true,
   ): Promise<Preset | undefined> {
-    const preset = await this.db.query.preset.findFirst({
-      where: { id },
+    return await this.db.query.preset.findFirst({
+      where: { id, deletedAt: { isNull: true } },
       with: withDetails
         ? {
             items: true,
@@ -57,18 +60,20 @@ export class PresetsRepository {
           }
         : undefined,
     });
-    return preset;
   }
 
   async create(input: PresetCreate) {
-    const [preset] = await this.db.insert(dbt.preset).values(input).returning();
+    const [preset] = await this.db
+      .insert(dbt.preset)
+      .values({ ...input, createdBy: this.auth.requireUser().id })
+      .returning();
     return preset;
   }
 
   async update(id: string, input: PresetUpdate): Promise<Entity> {
     const [identity] = await this.db
       .update(dbt.preset)
-      .set(input)
+      .set({ ...input, updatedBy: this.auth.requireUser().id })
       .where(eq(dbt.preset.id, id))
       .returning({ id: dbt.preset.id });
     return identity;
@@ -76,7 +81,11 @@ export class PresetsRepository {
 
   async delete(id: string) {
     return await this.db
-      .delete(dbt.preset)
+      .update(dbt.preset)
+      .set({
+        deletedAt: new Date(),
+        deletedBy: this.auth.requireUser().id,
+      })
       .where(eq(dbt.preset.id, id))
       .returning({ id: dbt.preset.id });
   }
@@ -108,7 +117,7 @@ export class PresetsRepository {
     ${path},
     ${content ? JSON.stringify(content.desc) : null}::jsonb,
     ${content ? JSON.stringify(content.data) : null}::jsonb,
-    ${content === null}
+    ${content === null}::boolean
   )`,
       ),
       sql`, `,
@@ -117,7 +126,7 @@ export class PresetsRepository {
     MERGE INTO ${dbt.presetItem} AS target
     USING (
       VALUES ${values}
-    ) AS source(path, desc, data, deleted)
+    ) AS source(path, "desc", data, deleted)
     ON target.pid = ${id} AND target.path = source.path
 
     WHEN MATCHED AND source.deleted THEN
@@ -125,12 +134,12 @@ export class PresetsRepository {
 
     WHEN MATCHED THEN
       UPDATE SET
-        desc = source.desc,
+        "desc" = source."desc",
         data = source.data
 
     WHEN NOT MATCHED AND NOT source.deleted THEN
-      INSERT (pid, path, desc, data)
-      VALUES (${id}, source.path, source.desc, source.data)
+      INSERT (pid, path, "desc", data)
+      VALUES (${id}, source.path, source."desc", source.data)
   `);
   }
 }

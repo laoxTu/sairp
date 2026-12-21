@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { UsersModule } from '@/identities/users/api/module.js';
+import { UserModule } from '@/identities/users/api/module.js';
 
 import { AuthController } from './auth.controller.js';
 import { DrizzleAuthenticationStore } from './auth.store.js';
@@ -15,7 +15,7 @@ import { SessionsController } from './sessions.controller.js';
 import { TokensController } from './tokens.controller.js';
 
 @Module({
-  imports: [UsersModule],
+  imports: [UserModule],
   controllers: [
     AuthController,
     EmailVerificationController,

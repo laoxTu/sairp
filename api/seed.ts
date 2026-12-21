@@ -2,8 +2,8 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
-import { RolesRepository } from '@/identities/roles/api/repository.js';
-import { UsersRepository } from '@/identities/users/api/repository.js';
+import { RoleRepository } from '@/identities/roles/api/repository.js';
+import { UserRepository } from '@/identities/users/api/repository.js';
 import modules from '@g/api/modules.js';
 
 @Module({
@@ -17,7 +17,7 @@ async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
 
   try {
-    const roleRepository = app.get(RolesRepository);
+    const roleRepository = app.get(RoleRepository);
     const admin = await roleRepository.create({
       code: 'admin',
       name: '管理员',
@@ -34,7 +34,7 @@ async function bootstrap() {
       name: '成员',
       desc: {},
     });
-    const userRepository = app.get(UsersRepository);
+    const userRepository = app.get(UserRepository);
     const hasher = app.get(PasswordHasher);
     const sairp = await userRepository.create({
       email: 'sairp@secyud.com',

@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { ilike, or } from 'drizzle-orm';
 
 import * as dbt from '@g/api/dbt.js';
-import { PresetsRepository } from '@g/api/repository.js';
+import { PresetRepository } from '@g/api/repository.js';
 import type {
   PagedRequest,
   PresetCreateDto,
@@ -10,8 +10,8 @@ import type {
 } from '@g/dtos.js';
 
 @Injectable()
-export class PresetsService {
-  constructor(private readonly presets: PresetsRepository) {}
+export class PresetService {
+  constructor(private readonly presets: PresetRepository) {}
 
   async list(pager: PagedRequest, filter?: string) {
     const pattern = filter ? `%${filter}%` : null;

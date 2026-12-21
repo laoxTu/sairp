@@ -6,12 +6,12 @@ import {
 import { Injectable } from '@nestjs/common';
 
 import type { UserToken } from '@g/api/models.js';
-import { UsersRepository } from '@g/api/repository.js';
+import { UserRepository } from '@g/api/repository.js';
 
 @Injectable()
 export class SessionAuth extends SessionCookieProvider<UserToken> {
   constructor(
-    private readonly usersRepository: UsersRepository,
+    private readonly usersRepository: UserRepository,
     registry: AuthenticationRegistry,
   ) {
     super();

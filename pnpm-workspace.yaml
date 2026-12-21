@@ -3,6 +3,8 @@ allowBuilds:
   esbuild: true
   lmdb: true
   msgpackr-extract: true
+packages:
+  - '../plugins/*/web'
 minimumReleaseAgeExclude:
   - '@nestjs/common@12.5.1 || 12.7.0'
   - '@nestjs/core@12.5.1 || 12.7.0'

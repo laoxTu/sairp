@@ -4,10 +4,16 @@
   "keywords": [],
   "type": "module",
   "scripts": {
+    "build": "ng build",
     "lint": "oxlint --type-aware src/ test/",
+    "locale": "ng extract-i18n --output-path locale",
+    "ng": "ng",
     "proj:generate": "tsx ./scripts/generate.ts",
     "proj:outdated": "tsx ./scripts/packages/outdated.ts",
-    "proj:packages": "tsx ./scripts/packages/build.ts"
+    "proj:packages": "tsx ./scripts/packages/build.ts",
+    "start": "ng serve",
+    "test": "ng test",
+    "watch": "ng build --watch --configuration development"
   },
   "dependencies": {
     "@angular/common": "22.3.3",
@@ -16,6 +22,7 @@
     "@angular/forms": "22.3.3",
     "@angular/platform-browser": "22.3.3",
     "@angular/router": "22.3.3",
+    "@electric-sql/pglite": "^0.6.3",
     "@nestjs/authentication": "1.0.0",
     "@nestjs/authorization": "1.0.0",
     "@nestjs/common": "12.7.0",
@@ -74,5 +81,5 @@
     "vite": "8.4.4",
     "vitest": "5.1.2"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.30.1"
 }

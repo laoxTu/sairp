@@ -78,7 +78,7 @@ export class RoleUpdateComponent extends ComponentBase {
           ),
         });
       } catch (err) {
-        this.handle(err);
+        await this.handle(err);
       }
     });
   }

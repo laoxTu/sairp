@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { isNull, sql } from 'drizzle-orm';
 import {
   boolean,
   foreignKey,
@@ -7,6 +7,7 @@ import {
   pgTable,
   primaryKey,
   text,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -23,7 +24,7 @@ export const user = pgTable(
       .primaryKey()
       .default(sql`uuidv7()`),
     // 邮箱，作为主键
-    email: text().notNull().unique('idx_user'),
+    email: text().notNull(),
     verified: boolean().notNull().default(false),
     // 用户显示名称，若没有起名，则使用邮箱
     name: text(),
@@ -39,7 +40,10 @@ export const user = pgTable(
     ...sUpdate,
     ...sDelete,
   },
-  (t) => [],
+  (t) => [
+    // 去除delete的唯一索引
+    uniqueIndex('idx_user_email').on(t.email).where(isNull(t.deletedAt)),
+  ],
 );
 
 // 角色
@@ -51,7 +55,7 @@ export const role = pgTable(
       .primaryKey()
       .default(sql`uuidv7()`),
     // 编码，逻辑主键
-    code: text().notNull().unique('idx_role'),
+    code: text().notNull(),
     // 角色显示名称
     name: text().notNull(),
     // 描述信息
@@ -60,7 +64,10 @@ export const role = pgTable(
     ...sUpdate,
     ...sDelete,
   },
-  (t) => [],
+  (t) => [
+    // 去除delete的唯一索引
+    uniqueIndex('idx_role').on(t.code).where(isNull(t.deletedAt)),
+  ],
 );
 
 // 用户角色

@@ -2,18 +2,18 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ilike, or } from 'drizzle-orm';
 
-import { RolesRepository } from '@/identities/roles/api/repository.js';
+import { RoleRepository } from '@/identities/roles/api/repository.js';
 import * as dbt from '@g/api/dbt.js';
 import { UserToken } from '@g/api/models.js';
-import { UsersRepository } from '@g/api/repository.js';
+import { UserRepository } from '@g/api/repository.js';
 import { PagedRequest, UserCreateDto, UserUpdateDto } from '@g/dtos.js';
 
 @Injectable()
-export class UsersService {
+export class UserService {
   constructor(
-    private readonly users: UsersRepository,
+    private readonly users: UserRepository,
     private readonly passwordHasher: PasswordHasher,
-    private readonly rolesRepository: RolesRepository,
+    private readonly rolesRepository: RoleRepository,
   ) {}
 
   async list(pager: PagedRequest, filter?: string) {
@@ -29,7 +29,7 @@ export class UsersService {
   async get(id: string) {
     const user = await this.users.get(id);
     if (!user) {
-      throw new NotFoundException(`role ${id} is not found.`);
+      throw new NotFoundException(`user ${id} is not found.`);
     }
     return user;
   }
@@ -68,14 +68,14 @@ export class UsersService {
     check: async (user: UserToken, permission: string) => {
       if (!user?.roles) return false;
       let granted = false;
-      for (const role of user?.roles) {
+      for (const role of user.roles) {
         const grants = await this.rolesRepository.grant.list(role.code);
         const grant = grants.get(permission);
         // 显式禁用权限策略
         if (grant === false) return false;
         if (grant === true) granted = true;
       }
-      return !!granted;
+      return granted;
     },
     list: async (user: UserToken) => {
       if (!user?.roles) return [];

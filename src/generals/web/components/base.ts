@@ -48,7 +48,7 @@ export abstract class ServiceBase {
           reject: () => {
             resolve(false);
           },
-          ...(config ?? {}),
+          ...config,
         });
       });
     },

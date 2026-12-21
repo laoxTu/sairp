@@ -71,12 +71,12 @@ export class SignUpPage extends ComponentBase {
             await this.auth.signUp(field().value());
             const source = this.route.snapshot.queryParamMap.get('source');
             if (source && source.startsWith('/') && !source.startsWith('//')) {
-              this.router.navigateByUrl(source);
+              await this.router.navigateByUrl(source);
               return;
             }
-            this.router.navigateByUrl('/');
+            await this.router.navigateByUrl('/');
           } catch (error) {
-            this.handle(error);
+            await this.handle(error);
           }
         },
         // A rejected submit should show the messages under the fields.

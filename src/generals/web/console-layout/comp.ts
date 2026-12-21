@@ -10,7 +10,7 @@ import { RippleModule } from 'primeng/ripple';
 
 import { ComponentBase, LogoComponent } from '@/generals/web/components.js';
 import { AuthService, UserConfig } from '@/identities/auth/web/index.js';
-import { UsersService } from '@/identities/users/web/service.js';
+import { UserService } from '@/identities/users/web/service.js';
 
 import { ConsoleMenuProvider } from './provider.js';
 
@@ -25,16 +25,16 @@ import { ConsoleMenuProvider } from './provider.js';
     LogoComponent,
     ButtonModule,
   ],
-  selector: 'app',
+  selector: 'console-layout',
   host: {
-    'data-layout': 'console',
+    class: 'app',
   },
   templateUrl: './comp.html',
   styleUrl: './comp.css',
 })
 export class ConsoleLayout extends ComponentBase {
   protected readonly auth = inject(AuthService);
-  protected readonly users = inject(UsersService);
+  protected readonly users = inject(UserService);
   protected readonly menu = inject(ConsoleMenuProvider);
   protected items?: MegaMenuItem[];
   protected userItems?: MenuItem[];
@@ -50,7 +50,7 @@ export class ConsoleLayout extends ComponentBase {
       this.items = await this.menu.generate();
       this.refresh();
     } catch (error) {
-      this.handle(error);
+      await this.handle(error);
     }
   }
 

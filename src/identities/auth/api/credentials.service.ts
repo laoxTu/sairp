@@ -2,12 +2,12 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { ConflictException, Injectable } from '@nestjs/common';
 
 import type { UserToken } from '@g/api/models.js';
-import { UsersRepository } from '@g/api/repository.js';
+import { UserRepository } from '@g/api/repository.js';
 
 @Injectable()
 export class CredentialsService {
   constructor(
-    private readonly usersRepository: UsersRepository,
+    private readonly usersRepository: UserRepository,
     private readonly passwordHasher: PasswordHasher,
   ) {}
 

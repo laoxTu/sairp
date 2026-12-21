@@ -19,7 +19,7 @@ import {
 } from '@g/dtos.js';
 import { RoleProxy, UserProxy } from '@g/web/proxy.js';
 
-import { UsersService } from '../service.js';
+import { UserService } from '../service.js';
 
 import { UserCreateComponent } from './create.js';
 import { UserUpdateComponent } from './update.js';
@@ -58,7 +58,7 @@ export class UserManagePage extends ComponentBase {
   protected readonly colcount = 5;
   protected readonly proxy = inject(UserProxy);
   protected readonly roleProxy = inject(RoleProxy);
-  protected readonly users = inject(UsersService);
+  protected readonly users = inject(UserService);
   protected readonly list = new Pagination<UserListDto, UserRequestDto>(
     this,
     (request) => this.proxy.list(request),
@@ -113,7 +113,7 @@ export class UserManagePage extends ComponentBase {
       const user = await this.proxy.get(dto.id);
       this.updateComponent()?.open(dto.id, user);
     } catch (err) {
-      this.handle(err);
+      await this.handle(err);
     }
   }
 

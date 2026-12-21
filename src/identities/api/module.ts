@@ -13,9 +13,9 @@ import { minutes, normalizeIp, ThrottlerModule } from '@nestjs/throttler';
 
 import { accountEmail } from '@/identities/auth/api/account-email.js';
 import { AuthModule } from '@/identities/auth/api/module.js';
-import { UsersModule } from '@/identities/users/api/module.js';
+import { UserModule } from '@/identities/users/api/module.js';
 
-import { RolesModule } from '../roles/api/module.js';
+import { RoleModule } from '../roles/api/module.js';
 
 import { GrantPolicy } from './policy.js';
 
@@ -64,8 +64,8 @@ import { GrantPolicy } from './policy.js';
       },
     }),
     AuthorizationModule.forRoot(),
-    RolesModule,
-    UsersModule,
+    RoleModule,
+    UserModule,
     AuthModule,
   ],
   providers: [GrantPolicy],

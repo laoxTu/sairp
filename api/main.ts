@@ -1,14 +1,6 @@
-import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
-import modules from '@g/api/modules.js';
-
-@Module({
-  imports: modules,
-  controllers: [],
-  providers: [],
-})
-class AppModule {}
+import { AppModule } from '@/generals/api/app.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {

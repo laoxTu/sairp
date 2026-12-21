@@ -10,27 +10,29 @@ import {
 } from '@nestjs/common';
 
 import { Granted } from '@/identities/api/policy.js';
-import {
+import type {
   PagedResult,
   PresetCatalogDto,
   PresetCreateDto,
-  presetCreateSchema,
   PresetDto,
   PresetItemDto,
   PresetItemRequestDto,
-  presetItemRequestSchema,
   PresetListDto,
   PresetRequestDto,
-  presetRequestSchema,
   PresetUpdateDto,
+} from '@g/dtos.js';
+import {
+  presetCreateSchema,
+  presetItemRequestSchema,
+  presetRequestSchema,
   presetUpdateSchema,
 } from '@g/dtos.js';
 
-import { PresetsService } from './service.js';
+import { PresetService } from './service.js';
 
 @Controller('preset')
 export class PresetController {
-  constructor(private readonly presets: PresetsService) {}
+  constructor(private readonly presets: PresetService) {}
 
   @Get('list')
   @Granted()

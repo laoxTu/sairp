@@ -5,7 +5,8 @@ import { LogoComponent } from '../components.js';
 
 @Component({
   imports: [RouterOutlet, LogoComponent],
-  selector: 'app',
+  selector: 'sign-layout',
+  host: { class: 'app' },
   templateUrl: './comp.html',
 })
 export class SignLayout {}

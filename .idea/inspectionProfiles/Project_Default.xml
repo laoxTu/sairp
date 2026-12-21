@@ -6,6 +6,7 @@
         <item value="fluid" />
         <item value="iconOnly" />
         <item value="raised" />
+        <item value="priority" />
       </myValues>
     </inspection_tool>
   </profile>

@@ -1,14 +1,26 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { RouterOutlet } from '@angular/router';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
+
+import { provideRouter } from '@web/routes.js';
 
 import { SignInPage } from './page.js';
 
 describe('SignInPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SignInPage],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      imports: [SignInPage, RouterOutlet, ToastModule, ConfirmDialogModule],
+      providers: [
+        provideRouter(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        MessageService,
+        ConfirmationService,
+      ],
     }).compileComponents();
   });
 

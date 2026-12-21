@@ -1,5 +1,6 @@
+import { AuthenticationContext } from '@nestjs/authentication';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, SQL } from 'drizzle-orm';
+import { and, asc, eq, isNull, SQL } from 'drizzle-orm';
 
 import type { DrizzleDb } from '@/generals/api/db.js';
 import { Drizzle } from '@/generals/api/db.js';
@@ -10,7 +11,7 @@ import { cUser } from '@g/api/models.js';
 import { cGrant, Grant, Role, RoleCreate, RoleUpdate } from './models.js';
 
 @Injectable()
-export class RolesRepository {
+export class RoleRepository {
   private readonly grantsCache = new Map<
     string,
     Promise<ReadonlyMap<string, boolean>>
@@ -18,12 +19,14 @@ export class RolesRepository {
   constructor(
     @Inject(Drizzle)
     private readonly db: DrizzleDb,
+    private readonly auth: AuthenticationContext,
   ) {}
 
   async list(
     pager: PagedRequest,
     condition?: SQL<unknown>,
   ): Promise<PagedResult<Role>> {
+    condition = and(condition, isNull(dbt.role.deletedAt));
     const [total, items] = await Promise.all([
       this.db.$count(dbt.role, condition),
       this.db
@@ -48,8 +51,8 @@ export class RolesRepository {
     id: string,
     withDetails: boolean = true,
   ): Promise<Role | undefined> {
-    const role = await this.db.query.role.findFirst({
-      where: { id },
+    return await this.db.query.role.findFirst({
+      where: { id, deletedAt: { isNull: true } },
       with: withDetails
         ? {
             users: { columns: cUser },
@@ -57,18 +60,20 @@ export class RolesRepository {
           }
         : undefined,
     });
-    return role;
   }
 
   async create(input: RoleCreate) {
-    const [role] = await this.db.insert(dbt.role).values(input).returning();
+    const [role] = await this.db
+      .insert(dbt.role)
+      .values({ ...input, createdBy: this.auth.requireUser().id })
+      .returning();
     return role;
   }
 
   async update(id: string, input: RoleUpdate): Promise<Entity> {
     const [identity] = await this.db
       .update(dbt.role)
-      .set(input)
+      .set({ ...input, updatedBy: this.auth.requireUser().id })
       .where(eq(dbt.role.id, id))
       .returning({ id: dbt.role.id });
     return identity;
@@ -76,13 +81,13 @@ export class RolesRepository {
 
   async delete(id: string) {
     return await this.db
-      .delete(dbt.role)
+      .update(dbt.role)
+      .set({
+        deletedAt: new Date(),
+        deletedBy: this.auth.requireUser().id,
+      })
       .where(eq(dbt.role.id, id))
       .returning({ id: dbt.role.id });
-  }
-
-  async existsByCode(code: string) {
-    return (await this.db.$count(dbt.role, eq(dbt.role.code, code))) > 0;
   }
 
   grant = {

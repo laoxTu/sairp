@@ -3,12 +3,12 @@ import { ilike, or } from 'drizzle-orm';
 
 import { PagedRequest } from '@/generals/dtos.js';
 import * as dbt from '@g/api/dbt.js';
-import { RolesRepository } from '@g/api/repository.js';
+import { RoleRepository } from '@g/api/repository.js';
 import { GrantDto, RoleCreateDto, RoleUpdateDto } from '@g/dtos.js';
 
 @Injectable()
-export class RolesService {
-  constructor(private readonly roles: RolesRepository) {}
+export class RoleService {
+  constructor(private readonly roles: RoleRepository) {}
 
   async list(pager: PagedRequest, filter?: string) {
     const pattern = filter ? `%${filter}%` : null;

@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { isNull, sql } from 'drizzle-orm';
 import {
   foreignKey,
   integer,
@@ -10,9 +10,8 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
+import { sCreate, sDelete, sUpdate } from '@/identities/api/constants.js';
 import { sEntry } from '@/spaces/api/constants.js';
-
-import { sCreate, sDelete, sUpdate } from '../../identities/api/constants.js';
 
 // 编辑中的预设，不保留历史信息
 export const preset = pgTable(
@@ -23,7 +22,7 @@ export const preset = pgTable(
       .primaryKey()
       .default(sql`uuidv7()`),
     // 逻辑主键，编码，用于确认预设的唯一性
-    code: text().notNull().unique('idx_preset'),
+    code: text().notNull(),
     // 标签，用于筛选
     tags: text().array().notNull().default([]),
     // 描述信息
@@ -32,7 +31,10 @@ export const preset = pgTable(
     ...sUpdate,
     ...sDelete,
   },
-  (t) => [],
+  (t) => [
+    // 去除delete的唯一索引
+    uniqueIndex('idx_preset').on(t.code).where(isNull(t.deletedAt)),
+  ],
 );
 
 // 编辑中的预设项
