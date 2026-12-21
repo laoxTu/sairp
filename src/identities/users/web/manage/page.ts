@@ -48,10 +48,11 @@ function defaultRequest(): UserRequestView {
     UserCreateComponent,
     UserUpdateComponent,
   ],
-  selector: 'main',
+  selector: 'sign-up',
   host: {
-    class: 'self-center flex-1 flex flex-col w-full max-w-360 gap-8 p-3',
+    class: 'self-center flex-1 flex flex-col w-full gap-8 p-3',
   },
+  styleUrls: ['./page.css'],
   templateUrl: './page.html',
 })
 export class UserManagePage extends ComponentBase {
@@ -78,14 +79,14 @@ export class UserManagePage extends ComponentBase {
       {
         label: $localize`更新`,
         icon: 'pi pi-pen-to-square',
-        command: () => void this.prepareUpdate(user),
+        command: () => this.prepareUpdate(user),
       },
       {
         label: $localize`删除`,
         icon: 'pi pi-trash',
         linkClass: 'text-red-500! dark:text-red-400!',
         iconClass: 'text-red-500! dark:text-red-400!',
-        command: () => void this.delete(user),
+        command: () => this.delete(user),
       },
     ];
     this.contextmenu()!.show(event);

@@ -1,30 +1,27 @@
+import { MainHomePage } from '@/generals/web/layouts/main-home.js';
+import { MainLayout } from '@/generals/web/layouts/main-layout.js';
 import { AdminGrad } from '@/identities/auth/web/guard.js';
 
-import { BlankLayout } from './blank-layout.js';
-import { ConsoleLayout } from './console-layout/comp.js';
-import { ConsoleHomePage } from './console-layout/home.js';
-import { MainLayout } from './main-layout/comp.js';
-import { HomePage } from './main-layout/home.js';
+import { ConsoleDashboardPage } from './layouts/console-dashboard.js';
+import { ConsoleLayout } from './layouts/console-layout.js';
 import { RouteConfigureContext } from './router.js';
-import { SignLayout } from './sign-layout/comp.js';
 
 export default function (ctx: RouteConfigureContext) {
-  ctx.layouts.main = {
+  ctx.main = {
     path: '',
     component: MainLayout,
-    children: [{ path: '', component: HomePage }],
+    children: [{ path: '', component: MainHomePage }],
   };
-  ctx.layouts.sign = { path: 'auth', component: SignLayout, children: [] };
-  ctx.layouts.blank = { path: 'ex', component: BlankLayout, children: [] };
-  ctx.layouts.console = {
+  ctx.console = {
     path: 'console',
     component: ConsoleLayout,
     children: [
       {
         path: '',
-        component: ConsoleHomePage,
+        component: ConsoleDashboardPage,
       },
     ],
     canActivate: [AdminGrad],
   };
+  ctx.root.push(ctx.main, ctx.console);
 }

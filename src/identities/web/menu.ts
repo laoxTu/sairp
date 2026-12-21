@@ -1,24 +1,19 @@
 import { Injectable } from '@angular/core';
 
-import {
-  ConsoleMenuConfigureContext,
-  ConsoleMenuContributor,
-  MainMenuConfigureContext,
-  MainMenuContributor,
-} from '@g/web/types.js';
+import { MenuConfigureContext, MenuContributor } from '@g/web/types.js';
 
 import { AuthService } from '../auth/web/auth.service.js';
 import { admin } from '../permission.js';
 
 @Injectable({ providedIn: 'root' })
-export class IdentityMenuContributor implements MainMenuContributor {
+export class IdentityMenuContributor implements MenuContributor {
   key = 'identity';
   sequence = 99;
 
   constructor(private readonly auth: AuthService) {}
 
-  async configure(context: MainMenuConfigureContext) {
-    const currentUser = await this.auth.currentUser();
+  async configureMain(context: MenuConfigureContext) {
+    const currentUser = await this.auth.currentUserAsync();
     if (currentUser && currentUser.grants.has(admin)) {
       context.items.push({
         label: $localize`控制台`,
@@ -27,13 +22,7 @@ export class IdentityMenuContributor implements MainMenuContributor {
       });
     }
   }
-}
-
-@Injectable({ providedIn: 'root' })
-export class IdentityConsoleMenuContributor implements ConsoleMenuContributor {
-  key = 'identity';
-
-  configure(context: ConsoleMenuConfigureContext): void | Promise<void> {
+  configureConsole(context: MenuConfigureContext): void | Promise<void> {
     context.items.push({
       label: $localize`角色`,
       icon: 'pi pi-shield',

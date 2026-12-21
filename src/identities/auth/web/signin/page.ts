@@ -15,7 +15,11 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputPasswordModule } from 'primeng/inputpassword';
 import { InputTextModule } from 'primeng/inputtext';
 
-import { ComponentBase, FormsService } from '@/generals/web/components.js';
+import {
+  ComponentBase,
+  FormsService,
+  LogoComponent,
+} from '@/generals/web/components.js';
 import type { SignInDto } from '@g/dtos.js';
 
 import { errors } from '../../constants.js';
@@ -32,10 +36,11 @@ import { AuthService } from '../auth.service.js';
     CardModule,
     FloatLabelModule,
     ButtonModule,
+    LogoComponent,
   ],
-  selector: 'main',
+  selector: 'sign-in',
   host: {
-    class: 'flex-1 w-full flex',
+    class: 'app',
   },
   templateUrl: './page.html',
 })

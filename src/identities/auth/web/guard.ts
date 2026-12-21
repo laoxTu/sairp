@@ -19,7 +19,7 @@ export class AuthGrad implements CanActivate {
   ) {}
 
   async canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    if (await this.authService.currentUser()) {
+    if (await this.authService.currentUserAsync()) {
       return true;
     }
     return this.router.createUrlTree(['/auth/signin'], {
@@ -39,7 +39,7 @@ export class AdminGrad implements CanActivate {
   ) {}
 
   async canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    const user = await this.authService.currentUser();
+    const user = await this.authService.currentUserAsync();
     if (user && user.grants.has(admin)) {
       return true;
     }

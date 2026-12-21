@@ -36,7 +36,7 @@ export async function createTestModule(options: CreateTestModuleOptions = {}) {
     await client.waitReady;
     const testDatabase = new TestDatabaseService(client);
     const migrations = readMigrationFiles({
-      migrationsFolder: '../scripts/migrations',
+      migrationsFolder: './scripts/migrations',
     });
     await migrate(migrations, testDatabase.db, './drizzle.config.ts');
     const builder = Test.createTestingModule({

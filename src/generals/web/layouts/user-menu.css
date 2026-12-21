@@ -1,3 +1,7 @@
+:host {
+  display: contents;
+}
+
 .menu-button {
   display: flex;
   align-items: center;
@@ -24,5 +28,5 @@
 }
 
 .sign-menu-item:hover {
-  background-color: var(--bg-surface-100);
+  background-color: var(--color-gray-100);
 }

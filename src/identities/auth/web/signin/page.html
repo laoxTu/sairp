@@ -1,3 +1,6 @@
+<header class="flex p-4">
+  <sairp-logo />
+</header>
 <p-card
   class="max-w-11/12 w-xs m-auto bg-white/75!"
   i18n-header
@@ -43,9 +46,9 @@
           />
           <p-inputicon (click)="mask = !mask" style="cursor: pointer">
             @if (mask) {
-              <svg data-p-icon="eye"></svg>
+              <i class="pi pi-eye"></i>
             } @else {
-              <svg data-p-icon="eye-slash"></svg>
+              <i class="pi pi-eye-slash"></i>
             }
           </p-inputicon>
         </p-icon-field>
@@ -67,7 +70,7 @@
       i18n="@@signin"
     >
       @if (signIn().submitting()) {
-        <svg data-p-icon="spinner" class="animate-spin" />
+        <i class="pi pi-spinner animate-spin"></i>
       }
       登录
     </button>

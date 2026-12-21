@@ -5,6 +5,6 @@ import { ComponentBase } from '@/generals/web/components.js';
 @Component({
   imports: [],
   selector: 'console-home',
-  templateUrl: './home.html',
+  templateUrl: './console-dashboard.html',
 })
-export class ConsoleHomePage extends ComponentBase {}
+export class ConsoleDashboardPage extends ComponentBase {}

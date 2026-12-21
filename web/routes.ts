@@ -5,8 +5,10 @@ import config from '@g/web/routes';
 
 export function provideRouter() {
   const context: RouteConfigureContext = {
-    layouts: {} as any,
+    root: [],
+    main: undefined!,
+    console: undefined!,
   };
   config(context);
-  return provide(Object.values(context.layouts) as Routes);
+  return provide(Object.values(context.root) as Routes);
 }

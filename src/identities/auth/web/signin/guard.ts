@@ -12,7 +12,7 @@ export class SigninGuard implements CanActivate {
   ) {}
 
   async canActivate() {
-    if (await this.authService.currentUser()) {
+    if (await this.authService.currentUserAsync()) {
       return this.router.createUrlTree(['/']);
     }
     return true;

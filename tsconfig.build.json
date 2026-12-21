@@ -9,13 +9,19 @@
     "outDir": "./dist",
     "removeComments": true,
     "resolvePackageJsonExports": true,
-    "rootDir": "..",
     "sourceMap": true,
     "strict": true,
     "strictPropertyInitialization": false,
     "types": ["vitest/globals", "node"]
   },
-  "exclude": ["../src/**/web"],
-  "extends": "../tsconfig.json",
-  "include": ["./**/*.ts", "../src"]
+  "exclude": [
+    "api/node_modules",
+    "dist",
+    "./**/test",
+    "./**/web",
+    "./**/*spec.ts",
+    "./**/*test.ts"
+  ],
+  "extends": "./tsconfig.json",
+  "include": ["./src/**/api", "./api/main.ts", "./api/seed.ts"]
 }

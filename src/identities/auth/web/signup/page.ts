@@ -18,7 +18,11 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TagModule } from 'primeng/tag';
 
-import { ComponentBase, FormsService } from '@/generals/web/components.js';
+import {
+  ComponentBase,
+  FormsService,
+  LogoComponent,
+} from '@/generals/web/components.js';
 import type { SignUpDto } from '@g/dtos.js';
 import { AuthProxy } from '@g/web/proxy.js';
 
@@ -35,10 +39,11 @@ import { AuthProxy } from '@g/web/proxy.js';
     FloatLabelModule,
     ButtonModule,
     ProgressBarModule,
+    LogoComponent,
   ],
-  selector: 'main',
+  selector: 'sign-up',
   host: {
-    class: 'flex-1 w-full flex',
+    class: 'app',
   },
   templateUrl: './page.html',
 })

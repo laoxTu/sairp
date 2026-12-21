@@ -7,18 +7,18 @@ import { RoleManagePage } from '../roles/web/manage/page.js';
 import { UserManagePage } from '../users/web/manage/page.js';
 
 export default function (context: RouteConfigureContext) {
-  context.layouts.sign.children?.push(
+  context.root.push(
     {
-      path: 'signin',
+      path: 'sign-in',
       component: SignInPage,
       canActivate: [SigninGuard],
     },
     {
-      path: 'signup',
+      path: 'sign-up',
       component: SignUpPage,
     },
   );
-  context.layouts.console.children?.push(
+  context.console.children?.push(
     {
       path: 'role',
       component: RoleManagePage,

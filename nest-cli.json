@@ -4,12 +4,12 @@
   "compilerOptions": {
     "assets": [
       {
-        "include": "../../src/**/templates/**/*",
+        "include": "src/**/templates/**/*",
         "watchAssets": true
       }
     ],
     "deleteOutDir": true
   },
-  "entryFile": "main",
-  "sourceRoot": "api"
+  "entryFile": "api/main",
+  "sourceRoot": "."
 }

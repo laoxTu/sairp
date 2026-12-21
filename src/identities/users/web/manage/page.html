@@ -35,10 +35,8 @@
   >
     @for (item of list.items; track item.id) {
       <div
-        pButton
-        raised
-        severity="secondary"
-        class="justify-start! h-20! gap-4! p-4! opacity-75!"
+        class="user-card rounded h-20 gap-4 p-4"
+        (click)="this.prepareUpdate(item)"
         (contextmenu)="onContextMenu($event, item)"
       >
         <p-avatar

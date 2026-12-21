@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 
 import { UserDtoBase } from '@/identities/users/dto.js';
 import { MeProxy } from '@/identities/users/web/me.proxy.js';
@@ -19,43 +19,56 @@ export class AuthService {
   readonly me = inject(MeProxy);
   readonly sessions = inject(SessionsProxy);
 
-  private _currentUser?: Promise<UserConfig | null>;
+  private _currentUserPromise?: Promise<UserConfig | null>;
 
-  currentUser() {
-    // 刚进入页面，通过session查询是否登录
-    if (!this._currentUser) {
-      this._currentUser = (async () => {
-        try {
-          const result = await this.me.me();
-          if (result) {
-            const { grantedList, ...user } = result;
-            return {
-              ...user,
-              grants: new Set(grantedList),
-            };
-          }
-          return null;
-        } catch (error) {
-          if (error instanceof HttpErrorResponse && error.status === 401) {
-            return null;
-          }
+  private readonly _currentUser = signal<UserConfig | null>(null);
 
-          throw error;
-        }
-      })();
-    }
+  get currentUser() {
+    this._currentUserPromise ??= this.requestCurrentUser();
     return this._currentUser;
+  }
+
+  async requestCurrentUser() {
+    let result: UserConfig | null = null;
+    try {
+      const dto = await this.me.me();
+      if (dto) {
+        const { grantedList, ...user } = dto;
+        result = {
+          ...user,
+          grants: new Set(grantedList),
+        };
+        return result;
+      }
+      return null;
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 401) {
+        return null;
+      }
+
+      // 这里会导致网络问题时无限重试，可以作为特性
+      this._currentUserPromise = undefined;
+      throw error;
+    } finally {
+      this._currentUser.set(result);
+    }
+  }
+
+  currentUserAsync() {
+    // 刚进入页面，通过session查询是否登录
+    return (this._currentUserPromise ??= this.requestCurrentUser());
   }
 
   async signIn(input: SignInDto) {
     // 没有mfa，返回值不需要。
     // 如果有mfa，后面需要判断是否进行邮箱验证
     await this.auth.signIn(input);
-    this._currentUser = undefined;
+    this._currentUserPromise = undefined;
   }
 
   async signOut() {
     await this.sessions.signOut();
-    this._currentUser = Promise.resolve(null);
+    this._currentUserPromise = Promise.resolve(null);
+    this._currentUser.set(null);
   }
 }

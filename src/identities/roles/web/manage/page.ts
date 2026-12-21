@@ -45,9 +45,9 @@ function defaultRequest(): RoleRequestView {
     RoleCreateComponent,
     RoleUpdateComponent,
   ],
-  selector: 'main',
+  selector: 'sign-in',
   host: {
-    class: 'self-center flex-1 flex flex-col w-full max-w-360 gap-8 p-3',
+    class: 'self-center flex-1 flex flex-col w-full gap-8 p-3',
   },
   templateUrl: './page.html',
 })
