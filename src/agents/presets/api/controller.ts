@@ -39,7 +39,7 @@ export class PresetController {
   list(
     @Query({ schema: presetRequestSchema }) body: PresetRequestDto,
   ): Promise<PagedResult<PresetListDto>> {
-    return this.presets.list(body, body.filter);
+    return this.presets.list(body);
   }
 
   @Get(':id')

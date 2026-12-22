@@ -1,4 +1,4 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -51,7 +51,7 @@ function defaultRequest(): RoleRequestView {
   },
   templateUrl: './page.html',
 })
-export class RoleManagePage extends ComponentBase {
+export class RoleManagePage extends ComponentBase implements OnInit {
   protected readonly permissionProvider = inject(PermissionProvider);
   protected readonly proxy = inject(RoleProxy);
   protected readonly list = new Virtualization<RoleListDto, RoleRequestDto>(
@@ -64,6 +64,13 @@ export class RoleManagePage extends ComponentBase {
   protected contextmenu = viewChild<ContextMenu>('rcm');
   protected menus: MenuItem[] = [];
 
+  async ngOnInit() {
+    try {
+      this.permissions = await this.permissionProvider.generate();
+    } catch (error) {
+      await this.handle(error);
+    }
+  }
   onContextMenu(event: Event, role: RoleListDto) {
     this.menus = [
       {
@@ -120,10 +127,4 @@ export class RoleManagePage extends ComponentBase {
       await this.handle(err);
     }
   };
-
-  ngOnInit() {
-    void (async () => {
-      this.permissions = await this.permissionProvider.generate();
-    })();
-  }
 }

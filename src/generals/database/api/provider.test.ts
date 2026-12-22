@@ -6,8 +6,8 @@ import { readMigrationFiles } from 'drizzle-orm/migrator';
 import { migrate } from 'drizzle-orm/pg-core';
 import { drizzle } from 'drizzle-orm/pglite';
 
-import { AppModule } from '@/generals/api/app.js';
 import { Drizzle } from '@/generals/database/api/constants.js';
+import { AppModule } from '@api/app.js';
 import * as dbt from '@g/api/dbt.js';
 import relations from '@g/api/relations.js';
 

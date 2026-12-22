@@ -64,10 +64,17 @@ export class UserUpdateComponent extends ComponentBase {
   roles = input.required<RoleListDto[]>();
 
   protected readonly forms = inject(FormsService);
-  protected visible = false;
+  protected readonly _visible = signal(false);
+  protected readonly entity = signal<UserUpdateView>(defaultValue());
   protected mask = true;
   protected id = '';
-  protected readonly entity = signal<UserUpdateView>(defaultValue());
+
+  get visible() {
+    return this._visible();
+  }
+  set visible(visible: boolean) {
+    this._visible.set(visible);
+  }
 
   open(id: string, entity: UserDto) {
     this.id = id;
@@ -81,7 +88,6 @@ export class UserUpdateComponent extends ComponentBase {
       lock: entity.lock,
       roles: new Set(entity.roles?.map((u) => u.id) ?? []),
     });
-    this.refresh();
   }
 
   submit = input.required<(id: string, dto: UserUpdateDto) => Promise<void>>();
@@ -122,7 +128,6 @@ export class UserUpdateComponent extends ComponentBase {
               $localize`成功更新用户 [${entity.name}:user:]`,
             );
             this.visible = false;
-            this.refresh();
           } catch (err) {
             await this.handle(err);
           }

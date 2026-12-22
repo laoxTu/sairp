@@ -4,6 +4,7 @@ import { and, asc, eq, isNull, sql, SQL } from 'drizzle-orm';
 
 import type { DrizzleDb } from '@/generals/api/db.js';
 import { Drizzle } from '@/generals/api/db.js';
+import { SimpleChecker } from '@/identities/api/simple-checker.js';
 import { EntryChanges } from '@/spaces/dto.js';
 import * as dbt from '@g/api/dbt.js';
 import {
@@ -20,6 +21,7 @@ export class PresetRepository {
     @Inject(Drizzle)
     private readonly db: DrizzleDb,
     private readonly auth: AuthenticationContext,
+    private readonly checker: SimpleChecker,
   ) {}
 
   async list(
@@ -74,20 +76,31 @@ export class PresetRepository {
     const [identity] = await this.db
       .update(dbt.preset)
       .set({ ...input, updatedBy: this.auth.requireUser().id })
-      .where(eq(dbt.preset.id, id))
+      .where(
+        and(
+          eq(dbt.preset.id, id),
+          this.checker.isUserOrAdminSql((id) => eq(dbt.preset.createdBy, id)),
+        ),
+      )
       .returning({ id: dbt.preset.id });
     return identity;
   }
 
   async delete(id: string) {
-    return await this.db
+    const [identity] = await this.db
       .update(dbt.preset)
       .set({
         deletedAt: new Date(),
         deletedBy: this.auth.requireUser().id,
       })
-      .where(eq(dbt.preset.id, id))
+      .where(
+        and(
+          eq(dbt.preset.id, id),
+          this.checker.isUserOrAdminSql((id) => eq(dbt.preset.createdBy, id)),
+        ),
+      )
       .returning({ id: dbt.preset.id });
+    return identity;
   }
 
   readonly items = {

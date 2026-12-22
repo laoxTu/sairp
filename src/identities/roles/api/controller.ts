@@ -35,7 +35,7 @@ export class RoleController {
   list(
     @Query({ schema: roleRequestSchema }) body: RoleRequestDto,
   ): Promise<PagedResult<RoleListDto>> {
-    return this.roles.list(body, body.filter);
+    return this.roles.list(body);
   }
 
   @Get(':id')

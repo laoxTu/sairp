@@ -1,13 +1,16 @@
 import { inject, Injectable } from '@angular/core';
+import { MenuItem } from 'primeng/api';
 
+import { PresetDto } from '@/agents/presets/dto.js';
 import { PresetProxy } from '@/agents/presets/web/proxy.js';
 import { Entry, EntryDesc } from '@/spaces/dto.js';
-import { SpaceService, SpaceSession } from '@/spaces/web/service.js';
-import { SpaceItem } from '@/spaces/web/trees/types.js';
+import { SpaceService } from '@/spaces/web/service.js';
+import { SpaceItem, SpaceTreeMember } from '@/spaces/web/trees/types.js';
 
 @Injectable({ providedIn: 'root' })
 export class PresetSpaceService extends SpaceService {
   readonly proxy = inject(PresetProxy);
+  readonly presets = new Map<string, PresetDto>();
   constructor() {
     super();
   }
@@ -24,28 +27,110 @@ export class PresetSpaceService extends SpaceService {
     return item;
   }
 
-  async load(id: string) {
-    const session = new SpaceSession(id);
-    const preset = await this.proxy.catalog(id);
-    session.meta = preset;
-    for (const path of preset.paths) {
+  override generateTreeMenu(items: MenuItem[]) {
+    const { current } = this.session().tree();
+    if (current?.folder?.folder) {
+      super.generateTreeMenu(items);
+      return;
+    } else if (!current || current instanceof SpaceTreeMember) return;
+
+    if (current.folder) {
+      // 文件夹。创建，粘贴
+      this.generateTreeFolderMenu(items);
+      items.push(
+        { separator: true },
+        {
+          label: $localize`保存预设`,
+          command: () => this.savePreset(current.name),
+        },
+        {
+          label: $localize`重载预设`,
+          command: () => this.loadPreset(current.name),
+        },
+        {
+          label: $localize`删除预设`,
+          command: () => this.deletePreset(current.name),
+        },
+        {
+          label: $localize`编辑预设`,
+          // TODO 编辑预设
+          // 缺少界面
+          command: () => {
+            throw new Error('not implemented');
+          },
+        },
+      );
+    }
+    // TODO 根目录下，创建预设，打开预设
+    else {
+      items.push(
+        {
+          // 缺少界面
+          label: $localize`创建预设`,
+          command: () => {
+            throw new Error('not implemented');
+          },
+        },
+        {
+          // 缺少界面
+          label: $localize`打开预设`,
+          command: () => {
+            throw new Error('not implemented');
+          },
+        },
+      );
+    }
+  }
+
+  async deletePreset(code: string) {
+    const { folder } = this.session();
+    const preset = this.presets.get(code);
+    const target = folder.folders.get(code);
+    if (!preset || !target)
+      throw new Error($localize`未找到预设${code}，无法删除`);
+    await this.proxy.delete(preset.id);
+    target.delete();
+    target.clearChanges();
+    this.presets.delete(code);
+  }
+  /**
+   * 加载预设后放到根目录
+   */
+  async loadPreset(id: string) {
+    const { folder } = this.session();
+    const { paths, code, ...preset } = await this.proxy.catalog(id);
+    this.presets.set(code, { id, code, ...preset });
+    const origin = folder.folders.get(code);
+    if (origin && !(await this.message.confirm($localize`是否确认重载预设？`)))
+      return;
+    origin?.delete();
+    const target = folder.createFolder(code);
+    target.clearChanges();
+
+    for (const path of paths) {
       const parts = path.split('/').filter(Boolean);
       const name = parts.pop();
       if (!name) continue;
-      const folder = session.folder.findPath(parts, true);
+      const folder = target.findPath(parts, true);
       folder.createMember(name, async () => this.loadItem(id, path));
     }
   }
-  async save() {
-    const { folder, id, meta } = this.session();
-    const changes = folder.solveChanges();
-    await this.proxy.update(id, {
-      code: meta.code,
-      tags: meta.tags,
+
+  /**
+   * 保存只保存一个文件夹
+   */
+  async savePreset(code: string) {
+    const { folder } = this.session();
+    const preset = this.presets.get(code);
+    const target = folder.folders.get(code);
+    if (!preset || !target)
+      throw new Error($localize`未找到预设${code}，无法保存`);
+    const changes = target.solveChanges();
+    await this.proxy.update(preset.id, {
       changes: await Promise.all(
         Object.entries(changes).map(async (u) => {
           const res: Entry = {
-            path: u[0],
+            path: u[0].substring(preset.code.length + 1),
             content: null,
           };
           if (u[1]) {
@@ -63,6 +148,6 @@ export class PresetSpaceService extends SpaceService {
         }),
       ),
     });
-    folder.clearChanges();
+    target.clearChanges();
   }
 }

@@ -119,7 +119,7 @@ abstract class SpaceTreeNodeBase<T extends SpaceTreeNodeBase<T> = any> {
   readonly path: string;
   readonly level: number;
 
-  state?: SpaceState;
+  readonly state = signal<SpaceState | undefined>(undefined);
 
   protected constructor(
     public readonly name: string,
@@ -143,7 +143,7 @@ abstract class SpaceTreeNodeBase<T extends SpaceTreeNodeBase<T> = any> {
     changes: Record<string, SpaceTreeNode> | null,
   ): T | undefined {
     // 已删除的文件不可复制
-    if (this.state === 'delete') return;
+    if (this.state() === 'delete') return;
     // 文件位置一样不可复制，但是返回目标文件
     if (this.folder === folder && name === this.name) return this.self;
     const target = this.copyImpl(folder, name, changes);
@@ -152,7 +152,7 @@ abstract class SpaceTreeNodeBase<T extends SpaceTreeNodeBase<T> = any> {
   }
 
   delete(): this | undefined {
-    if (this.state === 'delete') return;
+    if (this.state() === 'delete') return;
     this.deleteImpl();
     this.folder?.dirty();
     return this;
@@ -166,7 +166,7 @@ abstract class SpaceTreeNodeBase<T extends SpaceTreeNodeBase<T> = any> {
   abstract deleteImpl(): void;
 
   update() {
-    if (this.state !== 'create') this.state = 'update';
+    if (this.state() !== 'create') this.state.set('update');
     this.folder?.update();
   }
 }
@@ -186,13 +186,13 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
   readonly getFolders = computed(() => {
     this.version();
     return [...this.folders.values()]
-      .filter((u) => u.state !== 'delete')
+      .filter((u) => u.state() !== 'delete')
       .sort(sortByName);
   });
   readonly getMembers = computed(() => {
     this.version();
     return [...this.members.values()]
-      .filter((u) => u.state !== 'delete')
+      .filter((u) => u.state() !== 'delete')
       .sort(sortByName);
   });
 
@@ -219,14 +219,14 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
   createFolder(name: string): SpaceTreeFolder {
     const origin = this.folders.get(name);
     if (origin) {
-      if (origin.state === 'delete') {
-        origin.state = 'update';
+      if (origin.state() === 'delete') {
+        origin.state.set('update');
         this.dirty();
       }
       return origin;
     } else {
       const target = new SpaceTreeFolder(name, this);
-      target.state = 'create';
+      target.state.set('create');
       this.folders.set(name, target);
       this.dirty();
       return target;
@@ -236,15 +236,15 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
   createMember(name: string, accessor: SpaceItemAccessor) {
     const origin = this.members.get(name);
     if (origin) {
-      if (origin.state === 'delete') {
-        origin.state = 'update';
+      if (origin.state() === 'delete') {
+        origin.state.set('update');
         this.dirty();
       }
       origin.setAccessor(accessor);
       return origin;
     } else {
       const target = new SpaceTreeMember(name, this, accessor);
-      target.state = 'create';
+      target.state.set('create');
       this.members.set(name, target);
       this.dirty();
       return target;
@@ -283,7 +283,7 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
     for (const sub of this.folders.values()) {
       sub.delete();
     }
-    this.state = 'delete';
+    this.state.set('delete');
   }
 
   solveChanges() {
@@ -293,7 +293,7 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
 
     function collect(node: SpaceTreeFolder) {
       for (const item of node.members.values()) {
-        switch (item.state) {
+        switch (item.state()) {
           case 'create':
           case 'update':
             res[item.path] = item;
@@ -313,10 +313,10 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
     collect(this.self);
     function collect(node: SpaceTreeFolder) {
       for (const item of node.members.values()) {
-        switch (item.state) {
+        switch (item.state()) {
           case 'create':
           case 'update':
-            item.state = undefined;
+            item.state.set(undefined);
             break;
           case 'delete':
             node.members.delete(item.name);
@@ -324,10 +324,10 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
         }
       }
       for (const item of node.folders.values()) {
-        switch (item.state) {
+        switch (item.state()) {
           case 'create':
           case 'update':
-            item.state = undefined;
+            item.state.set(undefined);
             collect(item);
             break;
           case 'delete':
@@ -391,10 +391,10 @@ export class SpaceTreeMember extends SpaceTreeNodeBase<SpaceTreeMember> {
   }
 
   override deleteImpl() {
-    if (this.state === 'create') {
+    if (this.state() === 'create') {
       this.folder.members.delete(this.name);
     }
-    this.state = 'delete';
+    this.state.set('delete');
   }
 }
 

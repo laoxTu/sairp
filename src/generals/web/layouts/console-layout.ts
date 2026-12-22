@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MegaMenuItem } from 'primeng/api';
 
@@ -16,18 +16,17 @@ import { UserMenuComponent } from './user-menu.js';
   templateUrl: './console-layout.html',
   styleUrl: './console-layout.css',
 })
-export class ConsoleLayout extends ComponentBase {
+export class ConsoleLayout extends ComponentBase implements OnInit {
   protected readonly menu = inject(MenuProvider);
   protected readonly menus = signal<MegaMenuItem[]>([]);
 
-  ngOnInit() {
-    void this.loading();
+  async ngOnInit() {
+    await this.loading();
   }
 
   async loading() {
     try {
       this.menus.set(await this.menu.generateConsoleMenus());
-      this.refresh();
     } catch (error) {
       await this.handle(error);
     }

@@ -29,10 +29,14 @@
       pInputText
     />
   } @else {
-    <span
+    <div
       [class.text-neutral-400]="isCuting()"
-      class="flex-1 h-5 text-sm leading-5 px-0.5 border-xl border-transparent"
-      >{{ node.name }}</span
+      class="flex-1 text-sm px-0.5 border-xl border-transparent"
     >
+      {{ node.name }}
+    </div>
+  }
+  @if (node.state()) {
+    <i class="w-5 pi pi-dot"></i>
   }
 </div>

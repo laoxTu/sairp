@@ -1,12 +1,12 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { ilike, or } from 'drizzle-orm';
+import { and, ilike } from 'drizzle-orm';
 
 import { RoleRepository } from '@/identities/roles/api/repository.js';
 import * as dbt from '@g/api/dbt.js';
 import { UserToken } from '@g/api/models.js';
 import { UserRepository } from '@g/api/repository.js';
-import { PagedRequest, UserCreateDto, UserUpdateDto } from '@g/dtos.js';
+import { UserCreateDto, UserRequestDto, UserUpdateDto } from '@g/dtos.js';
 
 @Injectable()
 export class UserService {
@@ -16,13 +16,11 @@ export class UserService {
     private readonly rolesRepository: RoleRepository,
   ) {}
 
-  async list(pager: PagedRequest, filter?: string) {
+  async list({ filter, ...pager }: UserRequestDto) {
     const pattern = filter ? `%${filter}%` : null;
     return this.users.list(
       pager,
-      pattern
-        ? or(ilike(dbt.user.name, pattern), ilike(dbt.role.code, pattern))
-        : undefined,
+      and(pattern ? ilike(dbt.role.name, pattern) : undefined),
     );
   }
 

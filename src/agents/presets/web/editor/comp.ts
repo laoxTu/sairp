@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
+import { MenuItem } from 'primeng/api';
+import { MenubarModule } from 'primeng/menubar';
 
 import { ComponentBase } from '@/generals/web/components.js';
 import { SpaceComponent } from '@/spaces/web/comp.js';
@@ -7,9 +9,11 @@ import { SPACE_CONTEXT_SERVICE } from '@/spaces/web/service.js';
 import { PresetSpaceService } from '../service.js';
 
 @Component({
+  selector: 'preset-editor',
   templateUrl: `./comp.html`,
   styleUrls: ['./comp.css'],
-  imports: [SpaceComponent],
+  host: { class: 'app' },
+  imports: [SpaceComponent, MenubarModule],
   providers: [
     {
       provide: SPACE_CONTEXT_SERVICE,
@@ -17,4 +21,17 @@ import { PresetSpaceService } from '../service.js';
     },
   ],
 })
-export class PresetEditor extends ComponentBase {}
+export class PresetEditor extends ComponentBase implements OnInit {
+  readonly menus = signal<MenuItem[]>([]);
+  async ngOnInit() {
+    this.menus.set([
+      {
+        label: $localize`文件`,
+        items: [
+          { label: $localize`打开`, icon: 'pi pi-folder-open' },
+          { label: $localize`保存`, icon: 'pi pi-save' },
+        ],
+      },
+    ]);
+  }
+}

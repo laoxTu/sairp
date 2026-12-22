@@ -37,17 +37,16 @@ function defaultValue(): RoleCreateDto {
 })
 export class RoleCreateComponent extends ComponentBase {
   protected readonly forms = inject(FormsService);
-
-  private _visible = false;
+  protected readonly _visible = signal(false);
   get visible() {
-    return this._visible;
+    return this._visible();
   }
   set visible(visible: boolean) {
     if (visible) {
       this.entity.set(defaultValue());
       this.form().reset();
     }
-    this._visible = visible;
+    this._visible.set(visible);
   }
 
   protected readonly entity = signal<RoleCreateDto>(defaultValue());
@@ -73,7 +72,6 @@ export class RoleCreateComponent extends ComponentBase {
               $localize`成功创建角色 [${entity.name}:role:]`,
             );
             this.visible = false;
-            this.refresh();
           } catch (err) {
             await this.handle(err);
           }

@@ -1,22 +1,20 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { ilike, or } from 'drizzle-orm';
+import { and, ilike } from 'drizzle-orm';
 
-import { PagedRequest } from '@/generals/dtos.js';
 import * as dbt from '@g/api/dbt.js';
 import { RoleRepository } from '@g/api/repository.js';
+import type { RoleRequestDto } from '@g/dtos.js';
 import { GrantDto, RoleCreateDto, RoleUpdateDto } from '@g/dtos.js';
 
 @Injectable()
 export class RoleService {
   constructor(private readonly roles: RoleRepository) {}
 
-  async list(pager: PagedRequest, filter?: string) {
+  async list({ filter, ...pager }: RoleRequestDto) {
     const pattern = filter ? `%${filter}%` : null;
     return this.roles.list(
       pager,
-      pattern
-        ? or(ilike(dbt.role.name, pattern), ilike(dbt.role.code, pattern))
-        : undefined,
+      and(pattern ? ilike(dbt.role.name, pattern) : undefined),
     );
   }
 

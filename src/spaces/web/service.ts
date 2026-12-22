@@ -47,7 +47,6 @@ export class SpaceSession {
     window: null,
   });
   constructor(public readonly id: string) {}
-  meta: any = {};
 }
 
 export abstract class SpaceService extends ServiceBase {
@@ -280,30 +279,35 @@ export abstract class SpaceService extends ServiceBase {
     );
   }
 
+  generateTreeFolderMenu(items: MenuItem[]) {
+    const { clip } = this.session();
+    const fileMenus: MenuItem[] = [];
+    this.generateFileMenu(fileMenus);
+    items.push(
+      {
+        label: $localize`新文件`,
+        items: fileMenus,
+      },
+      {
+        label: $localize`新目录`,
+        command: () => {
+          this.onTreeFolderCreate();
+        },
+      },
+      {
+        label: $localize`粘贴`,
+        shortcut: '⌘+V',
+        disabled: !clip(),
+        command: () => this.onTreeNodePaste(),
+      },
+    );
+  }
+
   generateTreeMenu(items: MenuItem[]) {
-    const { tree, clip } = this.session();
+    const { tree } = this.session();
     const { current } = tree();
     if (current instanceof SpaceTreeFolder) {
-      const fileMenus: MenuItem[] = [];
-      this.generateFileMenu(fileMenus);
-      items.push(
-        {
-          label: $localize`新文件`,
-          items: fileMenus,
-        },
-        {
-          label: $localize`新目录`,
-          command: () => {
-            this.onTreeFolderCreate();
-          },
-        },
-        {
-          label: $localize`粘贴`,
-          shortcut: '⌘+V',
-          disabled: !clip(),
-          command: () => this.onTreeNodePaste(),
-        },
-      );
+      this.generateTreeFolderMenu(items);
     }
 
     if (current?.folder) {
@@ -362,7 +366,7 @@ export abstract class SpaceService extends ServiceBase {
   onEditorValidateDeletion() {
     const { windows } = this.collectLayoutsAnWindows();
     for (const window of windows) {
-      window.delete((u) => u.node.state === 'delete');
+      window.delete((u) => u.node.state() === 'delete');
     }
   }
 
@@ -486,19 +490,19 @@ export abstract class SpaceService extends ServiceBase {
     return result;
 
     function traverse(node: SpaceTreeFolder) {
-      if (node.state === 'delete') return;
+      if (node.state() === 'delete') return;
       result.push(node);
       if (!node.expanded()) return;
 
       // 子文件夹
       [...node.folders.values()]
-        .filter((u) => u.state !== 'delete')
+        .filter((u) => u.state() !== 'delete')
         .sort(sortByName)
         .forEach((u) => traverse(u));
 
       // 文件
       [...node.members.values()]
-        .filter((u) => u.state !== 'delete')
+        .filter((u) => u.state() !== 'delete')
         .sort(sortByName)
         .forEach((u) => result.push(u));
     }

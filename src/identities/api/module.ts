@@ -18,6 +18,7 @@ import { UserModule } from '@/identities/users/api/module.js';
 import { RoleModule } from '../roles/api/module.js';
 
 import { GrantPolicy } from './policy.js';
+import { SimpleChecker } from './simple-checker.js';
 
 @Module({
   imports: [
@@ -68,7 +69,7 @@ import { GrantPolicy } from './policy.js';
     UserModule,
     AuthModule,
   ],
-  providers: [GrantPolicy],
-  exports: [GrantPolicy],
+  providers: [GrantPolicy, SimpleChecker],
+  exports: [GrantPolicy, SimpleChecker],
 })
 export class IdentityModule {}

@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { ilike, or } from 'drizzle-orm';
+import { and, eq, ilike } from 'drizzle-orm';
 
 import * as dbt from '@g/api/dbt.js';
 import { PresetRepository } from '@g/api/repository.js';
 import type {
-  PagedRequest,
   PresetCreateDto,
+  PresetRequestDto,
   PresetUpdateDto,
 } from '@g/dtos.js';
 
@@ -13,11 +13,14 @@ import type {
 export class PresetService {
   constructor(private readonly presets: PresetRepository) {}
 
-  async list(pager: PagedRequest, filter?: string) {
+  async list({ filter, createdBy, ...pager }: PresetRequestDto) {
     const pattern = filter ? `%${filter}%` : null;
     return this.presets.list(
       pager,
-      pattern ? or(ilike(dbt.preset.code, pattern)) : undefined,
+      and(
+        pattern ? ilike(dbt.preset.code, pattern) : undefined,
+        createdBy ? eq(dbt.preset.createdBy, createdBy) : undefined,
+      ),
     );
   }
 
@@ -34,11 +37,22 @@ export class PresetService {
   }
 
   async update(id: string, preset: PresetUpdateDto) {
-    await this.presets.update(id, preset);
+    const real = await this.presets.update(id, preset);
+    if (!real) {
+      throw new NotFoundException(
+        'preset not found or you do not have permission to update it.',
+      );
+    }
+    await this.presets.change(real.id, preset.changes);
   }
 
   async delete(id: string) {
-    await this.presets.delete(id);
+    const real = await this.presets.delete(id);
+    if (!real) {
+      throw new NotFoundException(
+        'preset not found or you do not have permission to update it.',
+      );
+    }
   }
 
   async catalog(id: string) {

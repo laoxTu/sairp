@@ -5,6 +5,7 @@ export const cUser = { hash: false, stamp: false } as const;
 export type UserRef = Omit<typeof user.$inferSelect, keyof typeof cUser>;
 export type UserToken = UserRef & {
   roles?: RoleCode[];
+  isAdmin?: boolean;
 };
 export type User = UserRef & {
   roles?: RoleRef[];

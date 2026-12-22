@@ -35,7 +35,7 @@ export class UserController {
   list(
     @Query({ schema: userRequestSchema }) body: UserRequestDto,
   ): Promise<PagedResult<UserListDto>> {
-    return this.users.list(body, body.filter);
+    return this.users.list(body);
   }
 
   @Get(':id')

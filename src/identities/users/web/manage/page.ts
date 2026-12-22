@@ -1,4 +1,4 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { MenuItem } from 'primeng/api';
 import { AvatarModule } from 'primeng/avatar';
@@ -55,7 +55,7 @@ function defaultRequest(): UserRequestView {
   styleUrls: ['./page.css'],
   templateUrl: './page.html',
 })
-export class UserManagePage extends ComponentBase {
+export class UserManagePage extends ComponentBase implements OnInit {
   protected readonly colcount = 5;
   protected readonly proxy = inject(UserProxy);
   protected readonly roleProxy = inject(RoleProxy);
@@ -68,11 +68,20 @@ export class UserManagePage extends ComponentBase {
       skip: 0,
     },
   );
-  roles!: RoleListDto[];
+  roles: RoleListDto[] = [];
 
   protected contextmenu = viewChild<ContextMenu>('ucm');
   protected updateComponent = viewChild(UserUpdateComponent);
   protected menus: MenuItem[] = [];
+
+  async ngOnInit() {
+    try {
+      const roles = await this.roleProxy.list({ count: 1000, skip: 0 });
+      this.roles = roles.items;
+    } catch (error) {
+      await this.handle(error);
+    }
+  }
 
   onContextMenu(event: Event, user: UserListDto) {
     this.menus = [
@@ -143,10 +152,4 @@ export class UserManagePage extends ComponentBase {
       await this.handle(err);
     }
   };
-  ngOnInit() {
-    void (async () => {
-      const roles = await this.roleProxy.list({ count: 1000, skip: 0 });
-      this.roles = roles.items;
-    })();
-  }
 }

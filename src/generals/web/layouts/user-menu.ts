@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { MegaMenuItem, MenuItem } from 'primeng/api';
 import { AvatarModule } from 'primeng/avatar';
 import { BadgeModule } from 'primeng/badge';
@@ -30,8 +30,8 @@ export class UserMenuComponent extends ComponentBase {
   readonly users = inject(UserService);
   readonly menus = input.required<MegaMenuItem[]>();
   readonly load = output();
-  // 后续动态配置
-  userItems?: MenuItem[];
+  // TODO 后续动态配置
+  readonly userMenus = signal<MenuItem[]>([]);
   get currentUser() {
     return this.auth.currentUser;
   }
