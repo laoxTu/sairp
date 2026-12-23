@@ -115,3 +115,18 @@ export const array = {
     return arr;
   },
 };
+
+export const text = {
+  format(template: string, data: Record<string, any>) {
+    return template.replace(/{{|}}|{([^{}]+)}/g, (match, key) => {
+      switch (match) {
+        case '{{':
+          return '{';
+        case '}}':
+          return '}';
+        default:
+          return key in data ? String(data[key]) : match;
+      }
+    });
+  },
+};

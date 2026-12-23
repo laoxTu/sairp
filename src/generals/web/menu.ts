@@ -10,14 +10,14 @@ export class GeneralMenuContributor implements MenuContributor {
 
   configureMain(context: MenuConfigureContext): void | Promise<void> {
     context.items.push({
-      label: $localize`主页`,
+      label: $localize`:@@homepage:主页`,
       icon: 'pi pi-home',
       url: '/',
     });
   }
   configureConsole(context: MenuConfigureContext): void | Promise<void> {
     context.items.push({
-      label: $localize`仪表盘`,
+      label: $localize`:@@dashboard:仪表盘`,
       icon: 'pi pi-gauge',
       url: '/console',
     });

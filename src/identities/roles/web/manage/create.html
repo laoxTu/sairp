@@ -1,11 +1,10 @@
 <button pButton (click)="visible = true">
-  <i class="pi pi-plus"></i><span i18n>新建角色</span>
+  <i class="pi pi-plus"></i><span>{{ i18n.title }}</span>
 </button>
 <p-dialog
   [(visible)]="visible"
   [style]="forms.styles.popup"
-  i18n-header
-  header="新角色"
+  [header]="i18n.title"
 >
   <form [formRoot]="form" class="size-full flex flex-col">
     <div class="grid grid-cols-1 py-2 gap-4 min-h-32">
@@ -38,9 +37,8 @@
         severity="secondary"
         (click)="visible = false"
         i18n="@@cancel"
+        >取消</button
       >
-        取消
-      </button>
       <button pButton type="submit" i18n="@@create">创建</button>
     </div>
   </form>

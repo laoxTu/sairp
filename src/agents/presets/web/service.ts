@@ -5,26 +5,34 @@ import { PresetDto } from '@/agents/presets/dto.js';
 import { PresetProxy } from '@/agents/presets/web/proxy.js';
 import { Entry, EntryDesc } from '@/spaces/dto.js';
 import { SpaceService } from '@/spaces/web/service.js';
-import { SpaceItem, SpaceTreeMember } from '@/spaces/web/trees/types.js';
+import {
+  LazySpaceItem,
+  SpaceItemContent,
+  SpaceTreeMember,
+} from '@/spaces/web/trees/types.js';
 
 @Injectable({ providedIn: 'root' })
 export class PresetSpaceService extends SpaceService {
   readonly proxy = inject(PresetProxy);
   readonly presets = new Map<string, PresetDto>();
+  readonly i18n = {
+    preset: $localize`:@@preset:预设`,
+    preset_1: (code: string) => $localize`:@@preset-1:预设[${code}:code:]`,
+  };
   constructor() {
     super();
   }
 
-  async loadItem(id: string, path: string): Promise<SpaceItem> {
+  async loadItem(id: string, path: string): Promise<SpaceItemContent> {
     const {
       data,
-      desc: { views, type, meta },
+      desc: { views, meta },
     }: { data: any; desc: EntryDesc } = await this.proxy.getItem(id, { path });
-
-    const descriptor = this.getDescriptor(type);
-    const item = new SpaceItem(type, descriptor, data, meta);
-    views.map((u) => item.create(u));
-    return item;
+    return {
+      content: data,
+      meta,
+      views,
+    };
   }
 
   override generateTreeMenu(items: MenuItem[]) {
@@ -40,19 +48,19 @@ export class PresetSpaceService extends SpaceService {
       items.push(
         { separator: true },
         {
-          label: $localize`保存预设`,
+          label: $localize`:@@save-1:保存${this.i18n.preset}:item:`,
           command: () => this.savePreset(current.name),
         },
         {
-          label: $localize`重载预设`,
+          label: $localize`:@@reload-1:重载${this.i18n.preset}:item:`,
           command: () => this.loadPreset(current.name),
         },
         {
-          label: $localize`删除预设`,
+          label: $localize`:@@delete-1:删除${this.i18n.preset}:item:`,
           command: () => this.deletePreset(current.name),
         },
         {
-          label: $localize`编辑预设`,
+          label: $localize`:@@edit-1:编辑${this.i18n.preset}:item:`,
           // TODO 编辑预设
           // 缺少界面
           command: () => {
@@ -66,14 +74,14 @@ export class PresetSpaceService extends SpaceService {
       items.push(
         {
           // 缺少界面
-          label: $localize`创建预设`,
+          label: $localize`:@@create-1:创建${this.i18n.preset}:item:`,
           command: () => {
             throw new Error('not implemented');
           },
         },
         {
           // 缺少界面
-          label: $localize`打开预设`,
+          label: $localize`:@@open-1:打开${this.i18n.preset}:item:`,
           command: () => {
             throw new Error('not implemented');
           },
@@ -87,7 +95,9 @@ export class PresetSpaceService extends SpaceService {
     const preset = this.presets.get(code);
     const target = folder.folders.get(code);
     if (!preset || !target)
-      throw new Error($localize`未找到预设${code}，无法删除`);
+      throw new Error(
+        $localize`:@@warn-not_found-1:未找到${this.i18n.preset_1(code)}`,
+      );
     await this.proxy.delete(preset.id);
     target.delete();
     target.clearChanges();
@@ -101,18 +111,28 @@ export class PresetSpaceService extends SpaceService {
     const { paths, code, ...preset } = await this.proxy.catalog(id);
     this.presets.set(code, { id, code, ...preset });
     const origin = folder.folders.get(code);
-    if (origin && !(await this.message.confirm($localize`是否确认重载预设？`)))
+    const i18n_reloadPreset = $localize`:@@reload-1:重载${this.i18n.preset}:item:`;
+    if (
+      origin &&
+      !(await this.message.confirm(
+        $localize`:@@warn-ensure-1:是否确认${i18n_reloadPreset}？`,
+      ))
+    )
       return;
     origin?.delete();
     const target = folder.createFolder(code);
     target.clearChanges();
 
-    for (const path of paths) {
+    for (const [path, type] of paths) {
       const parts = path.split('/').filter(Boolean);
       const name = parts.pop();
       if (!name) continue;
+      const descriptor = this.getDescriptor(type);
       const folder = target.findPath(parts, true);
-      folder.createMember(name, async () => this.loadItem(id, path));
+      const item = new LazySpaceItem(type, descriptor, async () =>
+        this.loadItem(id, path),
+      );
+      folder.createMember(name, item);
     }
   }
 
@@ -124,23 +144,25 @@ export class PresetSpaceService extends SpaceService {
     const preset = this.presets.get(code);
     const target = folder.folders.get(code);
     if (!preset || !target)
-      throw new Error($localize`未找到预设${code}，无法保存`);
+      throw new Error(
+        $localize`:@@warn-not_found-1:未找到${this.i18n.preset_1(code)}`,
+      );
     const changes = target.solveChanges();
     await this.proxy.update(preset.id, {
       changes: await Promise.all(
-        Object.entries(changes).map(async (u) => {
+        Object.entries(changes).map(async ([path, member]) => {
           const res: Entry = {
-            path: u[0].substring(preset.code.length + 1),
+            path: path.substring(preset.code.length + 1),
             content: null,
           };
-          if (u[1]) {
-            const item = await u[1].value;
+          if (member) {
+            const { item } = member;
             res.content = {
-              data: item.content,
+              type: item.type,
+              data: await item.contentAsync(),
               desc: {
-                type: item.type,
                 views: item.views(),
-                meta: item.meta,
+                meta: await item.metaAsync(),
               },
             };
           }

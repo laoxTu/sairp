@@ -43,12 +43,12 @@ export interface SpaceItemView {
 }
 
 function createAccessor<T = string>(
-  obj: any,
+  obj: () => any,
   parts: string[],
   name: string,
   defaultValue?: T,
 ) {
-  const property = () => {
+  const property = (obj: any) => {
     return parts.reduce((p, c) => {
       // 由模型决定，不校验 但模型需要规范，不让不同数据种类的命名重名，以防错误
       return p[c] ?? (p[c] = {});
@@ -56,12 +56,18 @@ function createAccessor<T = string>(
   };
   return {
     get value(): T | typeof defaultValue {
-      return property()[name] ?? defaultValue;
+      return property(obj())[name] ?? defaultValue;
     },
     set value(value: T) {
-      property()[name] = value;
+      property(obj())[name] = value;
     },
   };
+}
+
+export interface SpaceItemContent {
+  readonly content: Record<string, any>;
+  readonly meta: Record<string, any>;
+  readonly views: string[];
 }
 
 export class SpaceItem {
@@ -69,13 +75,33 @@ export class SpaceItem {
   public readonly views = computed(() => {
     return Object.keys(this.fields()).sort((a, b) => a.localeCompare(b));
   });
+
+  protected _content;
+  protected _meta: Record<string, any> = {};
+
   constructor(
     // 描述信息
     public readonly type: string,
     public readonly descriptor: ItemDescriptor,
-    public readonly content: Record<string, any> = {},
-    public readonly meta: Record<string, any> = {},
-  ) {}
+  ) {
+    this._content = structuredClone(descriptor.default);
+  }
+
+  get content() {
+    return this._content;
+  }
+
+  get meta() {
+    return this._meta;
+  }
+
+  async contentAsync() {
+    return this.content;
+  }
+
+  async metaAsync() {
+    return this.meta;
+  }
 
   create(key: string) {
     const fields = this.fields();
@@ -99,21 +125,69 @@ export class SpaceItem {
   }
 
   getMeta<T = string>(key: string, name: string, defaultValue?: T) {
-    return createAccessor<T>(this.meta, key.split('.'), name, defaultValue);
+    return createAccessor<T>(
+      () => this._meta,
+      key.split('.'),
+      name,
+      defaultValue,
+    );
   }
 
   getField<T = string>(key: string, defaultValue?: T) {
     const parts = key.split('.');
     const name = parts.pop()!;
-    return createAccessor<T>(this.content, parts, name, defaultValue);
+    return createAccessor<T>(() => this._content, parts, name, defaultValue);
+  }
+}
+
+export type LazyAccessor = () => Promise<SpaceItemContent>;
+
+export class LazySpaceItem extends SpaceItem {
+  private _promise?: Promise<SpaceItemContent>;
+
+  constructor(
+    type: string,
+    descriptor: ItemDescriptor,
+    private readonly accessor: LazyAccessor,
+  ) {
+    super(type, descriptor);
+  }
+
+  getAwaitable() {
+    this._promise ??= (async () => {
+      const result = await this.accessor();
+      this._content = result.content;
+      this._meta = result.meta;
+      result.views.map((u) => this.create(u));
+      return result;
+    })();
+    return this._promise;
+  }
+
+  override get content() {
+    void this.getAwaitable();
+    return this._content;
+  }
+
+  override get meta() {
+    void this.getAwaitable();
+    return this._meta;
+  }
+
+  override async contentAsync() {
+    const { content } = await this.getAwaitable();
+    return content;
+  }
+
+  override async metaAsync(): Promise<Record<string, any>> {
+    const { meta } = await this.getAwaitable();
+    return meta;
   }
 }
 
 export function treeItemPosition({ y }: SpacePosition) {
   return y <= 0.1 ? 'before' : y >= 0.9 ? 'behind' : 'middle';
 }
-
-export type SpaceItemAccessor = () => Promise<SpaceItem>;
 
 abstract class SpaceTreeNodeBase<T extends SpaceTreeNodeBase<T> = any> {
   readonly path: string;
@@ -233,17 +307,17 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
     }
   }
 
-  createMember(name: string, accessor: SpaceItemAccessor) {
+  createMember(name: string, item: SpaceItem) {
     const origin = this.members.get(name);
     if (origin) {
       if (origin.state() === 'delete') {
         origin.state.set('update');
         this.dirty();
       }
-      origin.setAccessor(accessor);
+      origin.item = item;
       return origin;
     } else {
-      const target = new SpaceTreeMember(name, this, accessor);
+      const target = new SpaceTreeMember(name, this, item);
       target.state.set('create');
       this.members.set(name, target);
       this.dirty();
@@ -348,7 +422,7 @@ export class SpaceTreeMember extends SpaceTreeNodeBase<SpaceTreeMember> {
   constructor(
     name: string,
     folder: SpaceTreeFolder,
-    private accessor: SpaceItemAccessor,
+    public item: SpaceItem,
   ) {
     super(name, folder);
   }
@@ -357,35 +431,18 @@ export class SpaceTreeMember extends SpaceTreeNodeBase<SpaceTreeMember> {
     return this;
   }
 
-  get value(): Promise<SpaceItem> {
-    return (this._content ??= this.accessor().catch((error) => {
-      this._content = undefined;
-      throw error;
-    }));
-  }
-
-  setAccessor(accessor: SpaceItemAccessor) {
-    this.accessor = accessor;
-    this._content = undefined;
-  }
-
   override copyImpl(
     folder: SpaceTreeFolder,
     name: string,
     changes: Record<string, SpaceTreeNode> | null,
   ): SpaceTreeMember {
-    const result = folder.createMember(name, async () => {
-      const item = await this.value;
-      const target = new SpaceItem(
-        item.type,
-        item.descriptor,
-        structuredClone(item.content),
-      );
-      for (const key of item.views()) {
-        item.create(key);
-      }
-      return target;
-    });
+    const { type, descriptor, contentAsync, metaAsync, views } = this.item;
+    const item = new LazySpaceItem(type, descriptor, async () => ({
+      content: structuredClone(await contentAsync()),
+      meta: structuredClone(await metaAsync()),
+      views: views(),
+    }));
+    const result = folder.createMember(name, item);
     if (changes) changes[this.path] = result;
     return result;
   }

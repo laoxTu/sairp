@@ -2,11 +2,7 @@ import { computed, signal } from '@angular/core';
 import { v7 } from 'uuid';
 
 import { array } from '@/generals/utils.js';
-import {
-  SpaceDirection,
-  SpaceItem,
-  SpaceTreeMember,
-} from '@/spaces/web/trees/types.js';
+import { SpaceDirection, SpaceTreeMember } from '@/spaces/web/trees/types.js';
 
 /**
  * 编辑器标签页状态
@@ -19,10 +15,11 @@ export class SpaceEditorMember {
     return field && this.item.fields()[field] ? field : undefined;
   });
 
-  private constructor(
-    public readonly item: SpaceItem,
-    public readonly node: SpaceTreeMember,
-  ) {}
+  constructor(public readonly node: SpaceTreeMember) {}
+
+  get item() {
+    return this.node.item;
+  }
 
   select(index?: number) {
     const fields = this.item.views();
@@ -33,10 +30,6 @@ export class SpaceEditorMember {
     this.active.set(value);
     console.debug('select', value);
     return value;
-  }
-
-  static async create(node: SpaceTreeMember) {
-    return new SpaceEditorMember(await node.value, node);
   }
 }
 
@@ -54,10 +47,7 @@ export class SpaceEditorWindow {
   /**
    * 根据移动列表，重新计算成员
    */
-  async retrace(
-    dict: Record<string, SpaceTreeMember>,
-    factory: (node: SpaceTreeMember) => Promise<SpaceEditorMember>,
-  ): Promise<void> {
+  async retrace(dict: Record<string, SpaceTreeMember>): Promise<void> {
     console.debug(`retrace`, this);
     const list = [...this.members()];
     const member = this.member();
@@ -67,7 +57,7 @@ export class SpaceEditorWindow {
       const node = dict[origin.node.path];
       if (!node) continue;
       console.debug(`retrace`, origin.node, node);
-      const target = await factory(node);
+      const target = new SpaceEditorMember(node);
       list[i] = target;
       changed = true;
       if (member === origin) {

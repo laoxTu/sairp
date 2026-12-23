@@ -104,12 +104,12 @@ export class PresetRepository {
   }
 
   readonly items = {
-    paths: async (id: string) => {
+    paths: async (id: string): Promise<[string, string][]> => {
       const result = await this.db.query.presetItem.findMany({
         where: { pid: id },
-        columns: { path: true },
+        columns: { path: true, type: true },
       });
-      return result.map((u) => u.path);
+      return result.map((u) => [u.path, u.type]);
     },
     get: async (id: string, path: string): Promise<PresetItem | undefined> => {
       return await this.db.query.presetItem.findFirst({

@@ -101,10 +101,14 @@ export class RoleUpdateComponent extends ComponentBase {
   protected readonly form = form(
     this.entity,
     (path) => {
-      required(path.code, { message: $localize`必须输入编码。` });
-      required(path.name, { message: $localize`必须输入名称。` });
+      required(path.code, {
+        message: $localize`:@@warn-code_required:必须输入编码。`,
+      });
+      required(path.name, {
+        message: $localize`:@@warn-name_required:必须输入名称。`,
+      });
       pattern(path.code, /^[a-zA-Z0-9_]+$/, {
-        message: $localize`编码只能包含字母、数字和下划线。`,
+        message: $localize`:@@warn-code_invalid:编码只能包含字母、数字和下划线。`,
       });
     },
     {
@@ -122,7 +126,7 @@ export class RoleUpdateComponent extends ComponentBase {
                 })),
             });
             await this.message.success(
-              $localize`成功更新角色 [${entity.name}:role:]`,
+              $localize`:@@info-update_success-1:成功更新${$localize`:@@role-1:角色[${entity.name}:role:]`}:item:`,
             );
           } catch (err) {
             await this.handle(err);

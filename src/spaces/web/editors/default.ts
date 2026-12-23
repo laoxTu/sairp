@@ -46,10 +46,10 @@ export class SpaceDefaultEditorComponent extends ComponentBase {
 }
 
 export const defaultEditor: ItemDescriptor<DefaultEditorContent> = {
-  name: '文件',
+  name: $localize`:@@file:文件`,
   fields: {
     content: {
-      name: '内容',
+      name: $localize`:@@content:内容`,
       options: (item) => ({
         language: item.content['language'],
       }),

@@ -7,7 +7,7 @@
         [options]="languages"
         [(ngModel)]="language().value"
       />
-      <label [for]="`${window().id}-language`" i18n>类型</label>
+      <label [for]="`${window().id}-language`" i18n="@@type">类型</label>
     </p-floatlabel>
   </div>
   <editor-field
@@ -16,7 +16,7 @@
     [window]="window()"
     [member]="member()"
     key="content"
-    i18n-label
+    i18n-label="@@content"
     label="内容"
   />
 </div>

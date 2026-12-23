@@ -1,9 +1,13 @@
 <div class="flex justify-between">
   <div class="space-y-4 max-w-xl">
-    <h1 class="text-3xl font-bold text-zinc-900" i18n>用户管理</h1>
-    <p class="text-sm font-normal text-zinc-500" i18n>
-      创建用户以及配置用户的角色。
-    </p>
+    <h1 class="text-3xl font-bold text-zinc-900" i18n="@@user_management-title"
+      >用户管理</h1
+    >
+    <p
+      class="text-sm font-normal text-zinc-500"
+      i18n="@@user_management-description"
+      >创建用户以及配置用户的角色。</p
+    >
   </div>
 
   <div class="flex gap-2 items-end">
@@ -17,7 +21,7 @@
         pInputText
         fluid
         [formField]="form.filter"
-        i18n-placeholder
+        i18n-placeholder="@@info-search_user"
         placeholder="搜索用户"
       />
       <p-inputgroup-addon>

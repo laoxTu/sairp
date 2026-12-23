@@ -1,9 +1,13 @@
 <div class="flex justify-between">
   <div class="space-y-4 max-w-xl">
-    <h1 class="text-3xl font-bold text-zinc-900" i18n>角色与权限</h1>
-    <p class="text-sm font-normal text-zinc-500" i18n>
-      创建角色以及配置角色的权限。
-    </p>
+    <h1 class="text-3xl font-bold text-zinc-900" i18n="@@role_management-title"
+      >角色与权限</h1
+    >
+    <p
+      class="text-sm font-normal text-zinc-500"
+      i18n="@@role_management-description"
+      >创建角色以及配置角色的权限。</p
+    >
   </div>
 
   <div class="flex gap-2 items-end">
@@ -18,7 +22,7 @@
           pInputText
           fluid
           [formField]="form.filter"
-          i18n-placeholder
+          i18n-placeholder="@@role-search"
           placeholder="搜索角色"
         />
         <p-inputgroup-addon>
@@ -63,7 +67,7 @@
         [submit]="update"
       />
     } @else {
-      <div class="m-auto" i18n>请选择一个角色</div>
+      <div class="m-auto" i18n="@@info-role_select">请选择一个角色</div>
     }
   </div>
 </div>

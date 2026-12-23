@@ -1,15 +1,15 @@
 <p-dialog
   [(visible)]="visible"
   [style]="forms.styles.popup"
-  i18n-header
+  i18n-header="@@update"
   header="更新"
 >
   <ng-template #headless>
     <form [formRoot]="form" class="size-full flex flex-col p-4">
       <p-tabs value="general">
         <p-tablist>
-          <p-tab value="general" i18n>用户信息</p-tab>
-          <p-tab value="roles" i18n>角色</p-tab>
+          <p-tab value="general" i18n="@@user-info">用户信息</p-tab>
+          <p-tab value="roles" i18n="@@role">角色</p-tab>
         </p-tablist>
         <p-tabpanels>
           <p-tabpanel value="general">
@@ -98,7 +98,11 @@
                     [binary]="true"
                     inputId="update-verified"
                   />
-                  <label pLabel for="update-verified" class="text-sm" i18n
+                  <label
+                    pLabel
+                    for="update-verified"
+                    class="text-sm"
+                    i18n="@@email-validated"
                     >已校验邮箱</label
                   >
                 </div>
@@ -109,7 +113,11 @@
                     [binary]="true"
                     inputId="update-lock"
                   />
-                  <label pLabel for="update-verified" class="text-sm" i18n
+                  <label
+                    pLabel
+                    for="update-verified"
+                    class="text-sm"
+                    i18n="@@locked"
                     >已锁定</label
                   >
                 </div>
@@ -153,9 +161,8 @@
           severity="secondary"
           (click)="visible = false"
           i18n="@@cancel"
+          >取消</button
         >
-          取消
-        </button>
         <button pButton type="submit" i18n="@@update">更新</button>
       </div>
     </form>

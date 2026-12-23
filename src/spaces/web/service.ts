@@ -63,35 +63,35 @@ export abstract class SpaceService extends ServiceBase {
     const index = members.indexOf(member);
     items.push(
       {
-        label: $localize`关闭标签`,
+        label: $localize`:@@close-tag:关闭标签`,
         command: () => {
           window.delete((u) => u === member);
           this.refreshWindow();
         },
       },
       {
-        label: $localize`关闭其它标签`,
+        label: $localize`:@@close-tag_other:关闭其它标签`,
         command: () => {
           window.delete((u) => u !== member);
           this.refreshWindow();
         },
       },
       {
-        label: $localize`关闭所有标签`,
+        label: $localize`:@@close-tag_all:关闭所有标签`,
         command: () => {
           window.delete(() => true);
           this.refreshWindow();
         },
       },
       {
-        label: $localize`关闭左侧标签`,
+        label: $localize`:@@close-tag_left:关闭左侧标签`,
         command: () => {
           window.delete((_, i) => i < index);
           this.refreshWindow();
         },
       },
       {
-        label: $localize`关闭右侧标签`,
+        label: $localize`:@@close-tag_right:关闭右侧标签`,
         command: () => {
           window.delete((_, i) => i > index);
           this.refreshWindow();
@@ -139,7 +139,11 @@ export abstract class SpaceService extends ServiceBase {
 
   async onTreeNodeDelete() {
     const { tree } = this.session();
-    if (await this.message.confirm($localize`确定要删除吗？`)) {
+    if (
+      await this.message.confirm(
+        $localize`:@@info-delete_confirm:确定要删除${$localize`:@@target:目标`}:item:吗？`,
+      )
+    ) {
       for (const node of tree().actives) {
         node.delete();
       }
@@ -166,7 +170,9 @@ export abstract class SpaceService extends ServiceBase {
     for (const item of nodes) {
       if (item instanceof SpaceTreeFolder) {
         if (folder.path.startsWith(item.path + '/')) {
-          await this.message.error($localize`不可以复制到内部文件夹！`);
+          await this.message.error(
+            $localize`:@@warn-space-copy_target_invalid:不可以复制到内部文件夹！`,
+          );
           return;
         }
         hasSameName ||= folder !== item.folder && folder.folders.has(item.name);
@@ -175,7 +181,11 @@ export abstract class SpaceService extends ServiceBase {
       }
     }
     if (hasSameName)
-      if (!(await this.message.confirm($localize`是否覆盖所有同名文件？`))) {
+      if (
+        !(await this.message.confirm(
+          $localize`:@@info-cover_file_confirm:是否覆盖所有同名文件？`,
+        ))
+      ) {
         return;
       }
     const dict: Record<string, SpaceTreeMember> = {};
@@ -219,7 +229,7 @@ export abstract class SpaceService extends ServiceBase {
     const members = await Promise.all(
       [...actives]
         .filter((u) => u instanceof SpaceTreeMember)
-        .map((u) => this.createEditorMember(u)),
+        .map((u) => new SpaceEditorMember(u)),
     );
     console.debug('open tabs', members);
     const first = layout.firstWindow();
@@ -243,11 +253,8 @@ export abstract class SpaceService extends ServiceBase {
     const folder =
       current instanceof SpaceTreeFolder ? current : current.folder;
     const descriptor = this.getDescriptor(type);
-    const member = folder.createMember(
-      '',
-      async () =>
-        new SpaceItem(type, descriptor, structuredClone(descriptor.default)),
-    );
+    const item = new SpaceItem(type, descriptor);
+    const member = folder.createMember('', item);
     tree.set({
       name: true,
       current: member,
@@ -256,15 +263,11 @@ export abstract class SpaceService extends ServiceBase {
     folder.expanded.set(true);
   }
 
-  async createEditorMember(target: SpaceTreeMember) {
-    return await SpaceEditorMember.create(target);
-  }
-
   async createEditorMembers(nodes: SpaceTreeNode[]) {
     return await Promise.all(
       nodes
         .filter((u) => u instanceof SpaceTreeMember)
-        .map((u) => this.createEditorMember(u)),
+        .map((u) => new SpaceEditorMember(u)),
     );
   }
 
@@ -285,17 +288,17 @@ export abstract class SpaceService extends ServiceBase {
     this.generateFileMenu(fileMenus);
     items.push(
       {
-        label: $localize`新文件`,
+        label: $localize`:@@new-1:新建${$localize`:@@file:文件`}:item:`,
         items: fileMenus,
       },
       {
-        label: $localize`新目录`,
+        label: $localize`:@@new-1:新建${$localize`:@@folder:目录`}:item:`,
         command: () => {
           this.onTreeFolderCreate();
         },
       },
       {
-        label: $localize`粘贴`,
+        label: $localize`:@@paste:粘贴`,
         shortcut: '⌘+V',
         disabled: !clip(),
         command: () => this.onTreeNodePaste(),
@@ -313,22 +316,22 @@ export abstract class SpaceService extends ServiceBase {
     if (current?.folder) {
       items.push(
         {
-          label: $localize`复制`,
+          label: $localize`:@@copy:复制`,
           shortcut: '⌘+C',
           command: () => this.onTreeNodeCopy(false),
         },
         {
-          label: $localize`剪切`,
+          label: $localize`:@@cut:剪切`,
           shortcut: '⌘+X',
           command: () => this.onTreeNodeCopy(true),
         },
         {
-          label: $localize`重命名`,
+          label: $localize`:@@rename:重命名`,
           shortcut: 'F2',
           command: () => this.onTreeNodeRename(),
         },
         {
-          label: $localize`删除`,
+          label: $localize`:@@delete:删除`,
           shortcut: 'Delete',
           command: () => this.onTreeNodeDelete(),
         },
@@ -374,7 +377,7 @@ export abstract class SpaceService extends ServiceBase {
     const { windows } = this.collectLayoutsAnWindows();
     console.debug('retrace', windows);
     for (const window of windows) {
-      await window.retrace(dict, (node) => this.createEditorMember(node));
+      await window.retrace(dict);
     }
   }
 
@@ -455,7 +458,9 @@ export abstract class SpaceService extends ServiceBase {
   getDescriptor(type: string) {
     const editor = this.descriptors.get(type);
     if (!editor) {
-      throw new Error($localize`未能找到相应类型目标${type}`);
+      throw new Error(
+        $localize`:@@warn-space-descriptor_not_found:未能找到相应类型目标${type}`,
+      );
     }
     return editor;
   }

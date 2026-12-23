@@ -1,12 +1,921 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
-  <file source-language="zh" datatype="plaintext" original="ng2.template">
+  <file source-language="zh" datatype="plaintext" original="ng2.template" target-language="en-US">
     <body>
-      <trans-unit id="6107718221022448367" datatype="html">
-        <source>使用邮箱和密码登录你的账号。</source>
+      <trans-unit id="file" datatype="html">
+        <source>文件</source>
+        <target>File</target>
         <context-group purpose="location">
-          <context context-type="sourcefile">../src/identities/auth/web/sign-in.page.html</context>
-          <context context-type="linenumber">12,14</context>
+          <context context-type="sourcefile">src/agents/presets/web/editor/comp.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/editors/default.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">292</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="open" datatype="html">
+        <source>打开</source>
+        <target>Open</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/editor/comp.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="save" datatype="html">
+        <source>保存</source>
+        <target>Save</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/editor/comp.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/update.html</context>
+          <context context-type="linenumber">60,61</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="preset" datatype="html">
+        <source>预设</source>
+        <target>Preset</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/service.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="preset-1" datatype="html">
+        <source>预设[<x id="code" equiv-text="code"/>]</source>
+        <target>Preset [<x id="code" equiv-text="code"/>]</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/service.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="save-1" datatype="html">
+        <source>保存<x id="item" equiv-text="this.i18n.preset"/></source>
+        <target>Save <x id="item" equiv-text="this.i18n.preset"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/service.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reload-1" datatype="html">
+        <source>重载<x id="item" equiv-text="this.i18n.preset"/></source>
+        <target>Reload <x id="item" equiv-text="this.i18n.preset"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/service.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="delete-1" datatype="html">
+        <source>删除<x id="item" equiv-text="this.i18n.preset"/></source>
+        <target>Delete <x id="item" equiv-text="this.i18n.preset"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/service.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="edit-1" datatype="html">
+        <source>编辑<x id="item" equiv-text="this.i18n.preset"/></source>
+        <target>Edit <x id="item" equiv-text="this.i18n.preset"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/service.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="create-1" datatype="html">
+        <source>创建<x id="item" equiv-text="this.i18n.preset"/></source>
+        <target>Create <x id="item" equiv-text="this.i18n.preset"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/service.ts</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="open-1" datatype="html">
+        <source>打开<x id="item" equiv-text="this.i18n.preset"/></source>
+        <target>Open <x id="item" equiv-text="this.i18n.preset"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/service.ts</context>
+          <context context-type="linenumber">80</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="warn-not_found-1" datatype="html">
+        <source>未找到<x id="PH" equiv-text="this.i18n.preset_1(code)"/></source>
+        <target>Could not find <x id="PH" equiv-text="this.i18n.preset_1(code)"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/service.ts</context>
+          <context context-type="linenumber">95</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/service.ts</context>
+          <context context-type="linenumber">134</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4404246085785599142" datatype="html">
+        <source>是否确认重载预设？</source>
+        <target>Are you sure you want to reload the preset?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/agents/presets/web/service.ts</context>
+          <context context-type="linenumber">110</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error" datatype="html">
+        <source>错误</source>
+        <target>Error</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/components/base.ts</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/components/base.ts</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ensure" datatype="html">
+        <source>确认</source>
+        <target>Confirm</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/components/base.ts</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/components/base.ts</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="cancel" datatype="html">
+        <source>取消</source>
+        <target>Cancel</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/components/base.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/create.html</context>
+          <context context-type="linenumber">40,42</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.html</context>
+          <context context-type="linenumber">95,97</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.html</context>
+          <context context-type="linenumber">156,158</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4131692890623454696" datatype="html">
+        <source>未知的错误</source>
+        <target>Unknown error</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/components/base.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="strength-xw" datatype="html">
+        <source>极弱</source>
+        <target>Very weak</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/components/forms.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="strength-wk" datatype="html">
+        <source>弱</source>
+        <target>Weak</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/components/forms.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="strength-md" datatype="html">
+        <source>中</source>
+        <target>Medium</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/components/forms.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="strength-st" datatype="html">
+        <source>强</source>
+        <target>Strong</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/components/forms.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="strength-xs" datatype="html">
+        <source>极强</source>
+        <target>Very strong</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/components/forms.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="signout" datatype="html">
+        <source> 登出 </source>
+        <target> Sign out </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/layouts/user-menu.html</context>
+          <context context-type="linenumber">72,73</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8806832318605201510" datatype="html">
+        <source>主页</source>
+        <target>Home</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/menu.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8464474248160957541" datatype="html">
+        <source>仪表盘</source>
+        <target>Dashboard</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/generals/web/menu.ts</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="824496244092548297" datatype="html">
+        <source>登录您的 S-AIRP 账户</source>
+        <target>Sign in to your S-AIRP account</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signin/page.html</context>
+          <context context-type="linenumber">7,9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="email" datatype="html">
+        <source>邮箱</source>
+        <target>Email</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signin/page.html</context>
+          <context context-type="linenumber">24,25</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signup/page.html</context>
+          <context context-type="linenumber">24,25</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.html</context>
+          <context context-type="linenumber">20,21</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.html</context>
+          <context context-type="linenumber">26,27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="password" datatype="html">
+        <source>密码</source>
+        <target>Password</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signin/page.html</context>
+          <context context-type="linenumber">56,57</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signup/page.html</context>
+          <context context-type="linenumber">55,56</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.html</context>
+          <context context-type="linenumber">63,64</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.html</context>
+          <context context-type="linenumber">69,70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="signin" datatype="html">
+        <source><x id="START_BLOCK_IF" equiv-text="@if (signIn().submitting()) {"/><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;pi pi-spinner animate-spin&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/> 登录 </source>
+        <target><x id="START_BLOCK_IF" equiv-text="@if (signIn().submitting()) {"/><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;pi pi-spinner animate-spin&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/> Sign in </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signin/page.html</context>
+          <context context-type="linenumber">72,76</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5951845976729893612" datatype="html">
+        <source>邮箱或密码不正确。</source>
+        <target>Incorrect email or password.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signin/page.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2547686399630259232" datatype="html">
+        <source>您的账号已经锁定，请联系管理员。</source>
+        <target>Your account is locked. Please contact your administrator.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signin/page.ts</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="warn-email_required" datatype="html">
+        <source>必须输入邮箱。</source>
+        <target>Email is required.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signin/page.ts</context>
+          <context context-type="linenumber">72</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signup/page.ts</context>
+          <context context-type="linenumber">67</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.ts</context>
+          <context context-type="linenumber">85</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.ts</context>
+          <context context-type="linenumber">113</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="warn-email_invalid" datatype="html">
+        <source>邮箱格式不正确。</source>
+        <target>Invalid email format.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signin/page.ts</context>
+          <context context-type="linenumber">75</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signup/page.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.ts</context>
+          <context context-type="linenumber">94</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.ts</context>
+          <context context-type="linenumber">119</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="warn-password_required" datatype="html">
+        <source>必须输入密码。</source>
+        <target>Password is required.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signin/page.ts</context>
+          <context context-type="linenumber">78</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signup/page.ts</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.ts</context>
+          <context context-type="linenumber">91</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7775181147475620371" datatype="html">
+        <source>注册您的 S-AIRP 账户</source>
+        <target>Create your S-AIRP account</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signup/page.html</context>
+          <context context-type="linenumber">7,9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="signup" datatype="html">
+        <source><x id="START_BLOCK_IF" equiv-text="@if (signUp().submitting()) {"/><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;pi pi-spinner animate-spin&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/> 注册 </source>
+        <target><x id="START_BLOCK_IF" equiv-text="@if (signUp().submitting()) {"/><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;pi pi-spinner animate-spin&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/> Sign up </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signup/page.html</context>
+          <context context-type="linenumber">85,89</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4951685899271822555" datatype="html">
+        <source>密码长度至少为8位。</source>
+        <target>Password must be at least 8 characters long.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/auth/web/signup/page.ts</context>
+          <context context-type="linenumber">75</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="code" datatype="html">
+        <source>编码</source>
+        <target>Code</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/create.html</context>
+          <context context-type="linenumber">14,15</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/update.html</context>
+          <context context-type="linenumber">6,7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="name" datatype="html">
+        <source>名称</source>
+        <target>Name</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/create.html</context>
+          <context context-type="linenumber">25,26</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/update.html</context>
+          <context context-type="linenumber">17,18</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.html</context>
+          <context context-type="linenumber">39,40</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.html</context>
+          <context context-type="linenumber">45,46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="create" datatype="html">
+        <source>创建</source>
+        <target>Create</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/create.html</context>
+          <context context-type="linenumber">42,44</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.html</context>
+          <context context-type="linenumber">97,99</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="role" datatype="html">
+        <source>角色</source>
+        <target>Role</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/create.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.html</context>
+          <context context-type="linenumber">12,13</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/web/menu.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="new-1" datatype="html">
+        <source>新建<x id="item" equiv-text="role"/></source>
+        <target>New <x id="item" equiv-text="role"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/create.ts</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.ts</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">292</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">296</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="warn-code_required" datatype="html">
+        <source>必须输入编码。</source>
+        <target>Code is required.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/create.ts</context>
+          <context context-type="linenumber">67</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/update.ts</context>
+          <context context-type="linenumber">105</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="warn-name_required" datatype="html">
+        <source>必须输入名称。</source>
+        <target>Name is required.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/create.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/update.ts</context>
+          <context context-type="linenumber">108</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.ts</context>
+          <context context-type="linenumber">88</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.ts</context>
+          <context context-type="linenumber">116</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="warn-code_invalid" datatype="html">
+        <source>编码只能包含字母、数字和下划线。</source>
+        <target>Code can only contain letters, numbers, and underscores.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/create.ts</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/update.ts</context>
+          <context context-type="linenumber">111</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="info-create_success-1" datatype="html">
+        <source>成功创建<x id="item" equiv-text="$localize`:@@role-1:角色[${entity.name}:role:]`"/></source>
+        <target>Successfully created <x id="item" equiv-text="$localize`:@@role-1:角色[${entity.name}:role:]`"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/create.ts</context>
+          <context context-type="linenumber">83</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.ts</context>
+          <context context-type="linenumber">104</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="role-1" datatype="html">
+        <source>角色[<x id="role" equiv-text="entity.name"/>]</source>
+        <target>Role [<x id="role" equiv-text="entity.name"/>]</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/create.ts</context>
+          <context context-type="linenumber">83</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/page.ts</context>
+          <context context-type="linenumber">113</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/page.ts</context>
+          <context context-type="linenumber">123</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/update.ts</context>
+          <context context-type="linenumber">129</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5207458594973662229" datatype="html">
+        <source>角色与权限</source>
+        <target>Roles and Permissions</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/page.html</context>
+          <context context-type="linenumber">3,4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8227831761156756558" datatype="html">
+        <source> 创建角色以及配置角色的权限。 </source>
+        <target> Create roles and configure their permissions. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/page.html</context>
+          <context context-type="linenumber">5,6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2891160720478045264" datatype="html">
+        <source>搜索角色</source>
+        <target>Search roles</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/page.html</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5495184969008321135" datatype="html">
+        <source>请选择一个角色</source>
+        <target>Please select a role</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/page.html</context>
+          <context context-type="linenumber">66,67</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="delete" datatype="html">
+        <source>删除</source>
+        <target>Delete</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/page.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/page.ts</context>
+          <context context-type="linenumber">94</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">335</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="info-delete_confirm-1" datatype="html">
+        <source>确定要删除<x id="item" equiv-text="$localize`:@@role-1:角色[${role.name}:role:]`"/>吗？</source>
+        <target>Are you sure you want to delete <x id="item" equiv-text="$localize`:@@role-1:角色[${role.name}:role:]`"/>?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/page.ts</context>
+          <context context-type="linenumber">113</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/page.ts</context>
+          <context context-type="linenumber">139</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="info-delete_success-1" datatype="html">
+        <source>已成功删除<x id="item" equiv-text="$localize`:@@role-1:角色[${role.name}:role:]`"/></source>
+        <target>Successfully deleted <x id="item" equiv-text="$localize`:@@role-1:角色[${role.name}:role:]`"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/page.ts</context>
+          <context context-type="linenumber">123</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/page.ts</context>
+          <context context-type="linenumber">148</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="info-update_success-1" datatype="html">
+        <source>成功更新<x id="item" equiv-text="$localize`:@@role-1:角色[${entity.name}:role:]`"/></source>
+        <target>Successfully updated <x id="item" equiv-text="$localize`:@@role-1:角色[${entity.name}:role:]`"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/roles/web/manage/update.ts</context>
+          <context context-type="linenumber">129</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.ts</context>
+          <context context-type="linenumber">132</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="user" datatype="html">
+        <source>用户</source>
+        <target>User</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.ts</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/web/menu.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="user-1" datatype="html">
+        <source>用户[<x id="user" equiv-text="entity.name"/>]</source>
+        <target>User [<x id="user" equiv-text="entity.name"/>]</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/create.ts</context>
+          <context context-type="linenumber">104</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/page.ts</context>
+          <context context-type="linenumber">139</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/page.ts</context>
+          <context context-type="linenumber">148</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.ts</context>
+          <context context-type="linenumber">132</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="396595666480538745" datatype="html">
+        <source>用户管理</source>
+        <target>User Management</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/page.html</context>
+          <context context-type="linenumber">3,4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5596366166867579001" datatype="html">
+        <source> 创建用户以及配置用户的角色。 </source>
+        <target> Create users and configure their roles. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/page.html</context>
+          <context context-type="linenumber">5,6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3977169911971069924" datatype="html">
+        <source>搜索用户</source>
+        <target>Search users</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/page.html</context>
+          <context context-type="linenumber">22,23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="update" datatype="html">
+        <source>更新</source>
+        <target>Update</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/page.ts</context>
+          <context context-type="linenumber">89</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.html</context>
+          <context context-type="linenumber">158,159</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4710233104778163383" datatype="html">
+        <source>更新</source>
+        <target>Update</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.html</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="user-info" datatype="html">
+        <source>用户信息</source>
+        <target>User Information</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.html</context>
+          <context context-type="linenumber">11,12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2579660361129422058" datatype="html">
+        <source>已校验邮箱</source>
+        <target>Email verified</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.html</context>
+          <context context-type="linenumber">102,103</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5612110253709407588" datatype="html">
+        <source>已锁定</source>
+        <target>Locked</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/users/web/manage/update.html</context>
+          <context context-type="linenumber">113,114</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="console" datatype="html">
+        <source>控制台</source>
+        <target>Console</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/web/menu.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin" datatype="html">
+        <source>管理员</source>
+        <target>Administrator</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/web/permission.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/identities/web/permission.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="type" datatype="html">
+        <source>类型</source>
+        <target>Type</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/editors/default.html</context>
+          <context context-type="linenumber">10,11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8628005441198202117" datatype="html">
+        <source>内容</source>
+        <target>Content</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/editors/default.html</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="content" datatype="html">
+        <source>内容</source>
+        <target>Content</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/editors/default.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7542904528891924567" datatype="html">
+        <source> 你还没有打开任何文件，请打开一个文件。 </source>
+        <target> You haven't opened any files yet. Please open a file. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/editors/layout.html</context>
+          <context context-type="linenumber">12,13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="property" datatype="html">
+        <source>属性</source>
+        <target>Properties</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/editors/window.html</context>
+          <context context-type="linenumber">42,44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="close-tag" datatype="html">
+        <source>关闭标签</source>
+        <target>Close tab</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="close-tag_other" datatype="html">
+        <source>关闭其它标签</source>
+        <target>Close other tabs</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="close-tag_all" datatype="html">
+        <source>关闭所有标签</source>
+        <target>Close all tabs</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">80</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="close-tag_left" datatype="html">
+        <source>关闭左侧标签</source>
+        <target>Close tabs to the left</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">87</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="close-tag_right" datatype="html">
+        <source>关闭右侧标签</source>
+        <target>Close tabs to the right</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">94</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="info-delete_confirm" datatype="html">
+        <source>确定要删除<x id="item" equiv-text="$localize`:@@target:目标`"/>吗？</source>
+        <target>Are you sure you want to delete <x id="item" equiv-text="$localize`:@@target:目标`"/>?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">144</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="target" datatype="html">
+        <source>目标</source>
+        <target>Target</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">144</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8410809101674323278" datatype="html">
+        <source>不可以复制到内部文件夹！</source>
+        <target>Cannot copy a folder into its own subfolder!</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">173</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5050896537674570157" datatype="html">
+        <source>是否覆盖所有同名文件？</source>
+        <target>Overwrite all files with the same name?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">182</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="folder" datatype="html">
+        <source>目录</source>
+        <target>Folder</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">296</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="paste" datatype="html">
+        <source>粘贴</source>
+        <target>Paste</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">302</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="copy" datatype="html">
+        <source>复制</source>
+        <target>Copy</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">320</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="cut" datatype="html">
+        <source>剪切</source>
+        <target>Cut</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">325</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="rename" datatype="html">
+        <source>重命名</source>
+        <target>Rename</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">330</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5553461941105973534" datatype="html">
+        <source>未能找到相应类型目标<x id="PH" equiv-text="type"/></source>
+        <target>Could not find a target for type <x id="PH" equiv-text="type"/>.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/service.ts</context>
+          <context context-type="linenumber">462</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4484396748265175205" datatype="html">
+        <source>当前文件夹已有重名文件。</source>
+        <target>A file with the same name already exists in the current folder.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/spaces/web/trees/node.ts</context>
+          <context context-type="linenumber">204</context>
         </context-group>
       </trans-unit>
     </body>

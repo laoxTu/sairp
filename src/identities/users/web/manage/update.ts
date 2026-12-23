@@ -109,10 +109,14 @@ export class UserUpdateComponent extends ComponentBase {
   protected readonly form = form(
     this.entity,
     (path) => {
-      required(path.email, { message: $localize`必须输入邮箱。` });
-      required(path.name, { message: $localize`必须输入名称。` });
+      required(path.email, {
+        message: $localize`:@@warn-email_required:必须输入邮箱。`,
+      });
+      required(path.name, {
+        message: $localize`:@@warn-name_required:必须输入名称。`,
+      });
       email(path.email, {
-        message: $localize`邮箱格式不正确。`,
+        message: $localize`:@@warn-email_invalid:邮箱格式不正确。`,
       });
     },
     {
@@ -125,7 +129,7 @@ export class UserUpdateComponent extends ComponentBase {
               roles: [...entity.roles],
             });
             await this.message.success(
-              $localize`成功更新用户 [${entity.name}:user:]`,
+              $localize`:@@info-update_success-1:成功更新${$localize`:@@user-1:用户[${entity.name}:user:]`}:item:`,
             );
             this.visible = false;
           } catch (err) {

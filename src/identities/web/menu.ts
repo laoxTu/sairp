@@ -16,7 +16,7 @@ export class IdentityMenuContributor implements MenuContributor {
     const currentUser = await this.auth.currentUserAsync();
     if (currentUser && currentUser.grants.has(admin)) {
       context.items.push({
-        label: $localize`控制台`,
+        label: $localize`:@@console:控制台`,
         icon: 'pi pi-sliders-h',
         url: '/console',
       });
@@ -24,12 +24,12 @@ export class IdentityMenuContributor implements MenuContributor {
   }
   configureConsole(context: MenuConfigureContext): void | Promise<void> {
     context.items.push({
-      label: $localize`角色`,
+      label: $localize`:@@role:角色`,
       icon: 'pi pi-shield',
       url: '/console/role',
     });
     context.items.push({
-      label: $localize`用户`,
+      label: $localize`:@@user:用户`,
       icon: 'pi pi-user',
       url: '/console/user',
     });

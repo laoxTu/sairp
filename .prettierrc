@@ -8,6 +8,7 @@
       }
     }
   ],
+  "htmlWhitespaceSensitivity": "strict",
   "plugins": ["prettier-plugin-sort", "prettier-plugin-sort-json", "@tailwindcss/postcss"],
   "printWidth": 80,
   "singleQuote": true

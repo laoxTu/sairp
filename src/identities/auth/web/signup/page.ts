@@ -63,10 +63,18 @@ export class SignUpPage extends ComponentBase {
   protected readonly signUp = form(
     this.model,
     (path) => {
-      required(path.email, { message: $localize`请输入邮箱地址。` });
-      email(path.email, { message: $localize`邮箱格式不正确。` });
-      required(path.password, { message: $localize`请输入密码。` });
-      minLength(path.password, 8, { message: $localize`密码长度至少为8位。` });
+      required(path.email, {
+        message: $localize`:@@warn-email_required:必须输入邮箱。`,
+      });
+      email(path.email, {
+        message: $localize`:@@warn-email_invalid:邮箱格式不正确。`,
+      });
+      required(path.password, {
+        message: $localize`:@@warn-password_required:必须输入密码。`,
+      });
+      minLength(path.password, 8, {
+        message: $localize`:@@warn-password_length:密码长度至少为8位。`,
+      });
     },
     {
       submission: {

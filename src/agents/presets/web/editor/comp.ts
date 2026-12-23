@@ -26,10 +26,10 @@ export class PresetEditor extends ComponentBase implements OnInit {
   async ngOnInit() {
     this.menus.set([
       {
-        label: $localize`文件`,
+        label: $localize`:@@file:文件`,
         items: [
-          { label: $localize`打开`, icon: 'pi pi-folder-open' },
-          { label: $localize`保存`, icon: 'pi pi-save' },
+          { label: $localize`:@@open:打开`, icon: 'pi pi-folder-open' },
+          { label: $localize`:@@save:保存`, icon: 'pi pi-save' },
         ],
       },
     ]);

@@ -86,12 +86,12 @@ export class UserManagePage extends ComponentBase implements OnInit {
   onContextMenu(event: Event, user: UserListDto) {
     this.menus = [
       {
-        label: $localize`更新`,
+        label: $localize`:@@update:更新`,
         icon: 'pi pi-pen-to-square',
         command: () => this.prepareUpdate(user),
       },
       {
-        label: $localize`删除`,
+        label: $localize`:@@delete:删除`,
         icon: 'pi pi-trash',
         linkClass: 'text-red-500! dark:text-red-400!',
         iconClass: 'text-red-500! dark:text-red-400!',
@@ -136,7 +136,7 @@ export class UserManagePage extends ComponentBase implements OnInit {
     try {
       if (
         await this.message.confirm(
-          $localize`确定要删除用户 [${user.name}:user:] 吗？`,
+          $localize`:@@info-delete_confirm-1:确定要删除${$localize`:@@user-1:用户[${user.name}:user:]`}:item:吗？`,
           {
             icon: 'pi pi-trash',
           },
@@ -145,7 +145,7 @@ export class UserManagePage extends ComponentBase implements OnInit {
         await this.proxy.delete(user.id);
         this.list.update({});
         await this.message.success(
-          $localize`用户 [${user.name}:user:] 已删除。`,
+          $localize`:@@info-delete_success-1:已成功删除${$localize`:@@user-1:用户[${user.name}:user:]`}:item:`,
         );
       }
     } catch (err) {

@@ -54,8 +54,10 @@ export class SignInPage extends ComponentBase {
   constructor() {
     super();
     this.error({
-      [errors.account.invalid.code]: $localize`邮箱或密码不正确。`,
-      [errors.account.locked.code]: $localize`您的账号已经锁定，请联系管理员。`,
+      [errors.account.invalid.code]:
+        $localize`:@@warn-account_invalid:邮箱或密码不正确。`,
+      [errors.account.locked.code]:
+        $localize`:@@warn-account_locked:您的账号已经锁定，请联系管理员。`,
     });
   }
 
@@ -68,9 +70,15 @@ export class SignInPage extends ComponentBase {
   protected readonly signIn = form(
     this.model,
     (path) => {
-      required(path.email, { message: $localize`请输入邮箱地址。` });
-      email(path.email, { message: $localize`邮箱格式不正确。` });
-      required(path.password, { message: $localize`请输入密码。` });
+      required(path.email, {
+        message: $localize`:@@warn-email_required:必须输入邮箱。`,
+      });
+      email(path.email, {
+        message: $localize`:@@warn-email_invalid:邮箱格式不正确。`,
+      });
+      required(path.password, {
+        message: $localize`:@@warn-password_required:必须输入密码。`,
+      });
     },
     {
       submission: {

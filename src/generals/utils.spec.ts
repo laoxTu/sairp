@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { graph } from './utils.js';
+import { graph, text } from './utils.js';
 
 type Node = {
   key: string;
@@ -51,5 +51,11 @@ describe('graph.list.sort', () => {
     ];
 
     expect(() => sort(list)).toThrow(/circular dependency/);
+  });
+
+  it('text format', () => {
+    expect(text.format('{name}', { name: 'a' })).toEqual('a');
+    expect(text.format('{{name}}', { name: 'a' })).toEqual('{name}');
+    expect(text.format('{{{name}}}', { name: 'a' })).toEqual('{a}');
   });
 });

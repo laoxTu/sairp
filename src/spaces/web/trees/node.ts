@@ -201,7 +201,9 @@ export class SpaceTreeNodeComponent extends ComponentBase {
           ? current.folder.folders.get(value)
           : current.folder.members.get(value);
       if (target && target.state() !== 'delete') {
-        await this.message.error($localize`当前文件夹已有重名文件。`);
+        await this.message.error(
+          $localize`:@@warn-filename_duplicated:当前文件夹已有重名文件。`,
+        );
       } else {
         const changes = {};
         current.copy(current.folder, value, true, changes);

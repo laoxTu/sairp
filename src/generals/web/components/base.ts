@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, inject } from '@angular/core';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
-import format from 'string-format';
+
+import { text } from '@/generals/utils.js';
 
 export abstract class ServiceBase {
   protected readonly toast = inject(MessageService);
@@ -18,7 +19,7 @@ export abstract class ServiceBase {
     error: async (detail: string, summary?: string) => {
       this.toast.add({
         severity: 'error',
-        summary: summary ?? $localize`错误`,
+        summary: summary ?? $localize`:@@error:错误`,
         detail,
       });
     },
@@ -33,14 +34,14 @@ export abstract class ServiceBase {
       return new Promise((resolve) => {
         this.confirmation.confirm({
           message,
-          header: $localize`确认`,
+          header: $localize`:@@ensure:确认`,
           rejectButtonProps: {
-            label: $localize`:@@default.cancel:取消`,
+            label: $localize`:@@cancel:取消`,
             severity: 'secondary',
             outlined: true,
           },
           acceptButtonProps: {
-            label: $localize`:@@default.save:确认`,
+            label: $localize`:@@ensure:确认`,
           },
           accept: () => {
             resolve(true);
@@ -63,15 +64,15 @@ export abstract class ServiceBase {
       const error = err instanceof HttpErrorResponse ? err.error : err;
       if (localizable(error)) {
         const template = this.errors[error.code];
-        detail = format(template, error.data ?? {});
+        detail = text.format(template, error.data ?? {});
       } else if ('message' in error && typeof error.message === 'string') {
         detail = error.message;
       } else {
-        detail = $localize`未知的错误`;
+        detail = $localize`:@@unknown_error:未知的错误`;
       }
     }
 
-    await this.message.error(detail ?? '', $localize`:@@default.error:错误`);
+    await this.message.error(detail ?? '', $localize`:@@error:错误`);
   }
 }
 

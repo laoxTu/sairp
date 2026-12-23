@@ -37,7 +37,8 @@ export type PresetCreateDto = z.infer<typeof presetCreateSchema> & {
 };
 
 export type PresetCatalogDto = z.infer<typeof presetSchema> & {
-  paths: string[];
+  // path, type
+  paths: [string, string][];
 };
 
 export const presetItemRequestSchema = z.object({
@@ -47,6 +48,7 @@ export const presetItemRequestSchema = z.object({
 export type PresetItemRequestDto = z.infer<typeof presetItemRequestSchema>;
 
 export interface PresetItemDto {
+  type: string;
   desc: any;
   data: any;
 }

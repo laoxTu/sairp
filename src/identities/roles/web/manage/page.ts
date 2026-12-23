@@ -60,9 +60,12 @@ export class RoleManagePage extends ComponentBase implements OnInit {
   );
 
   protected permissions: Record<string, PermissionGroup> = null!;
-  protected select = signal<RoleListDto | undefined>(undefined);
-  protected contextmenu = viewChild<ContextMenu>('rcm');
+  protected readonly select = signal<RoleListDto | undefined>(undefined);
+  protected readonly contextmenu = viewChild<ContextMenu>('rcm');
   protected menus: MenuItem[] = [];
+  protected readonly i18n = {
+    role_1: (name: string) => $localize`:@@role-1:角色[${name}:role:]`,
+  };
 
   async ngOnInit() {
     try {
@@ -74,7 +77,7 @@ export class RoleManagePage extends ComponentBase implements OnInit {
   onContextMenu(event: Event, role: RoleListDto) {
     this.menus = [
       {
-        label: $localize`删除`,
+        label: $localize`:@@delete:删除`,
         icon: 'pi pi-trash',
         linkClass: 'text-red-500! dark:text-red-400!',
         iconClass: 'text-red-500! dark:text-red-400!',
@@ -110,7 +113,7 @@ export class RoleManagePage extends ComponentBase implements OnInit {
     try {
       if (
         await this.message.confirm(
-          $localize`确定要删除角色 [${role.name}:role:] 吗？`,
+          $localize`:@@info-delete_confirm-1:确定要删除${this.i18n.role_1(role.name)}:item:吗？`,
           {
             icon: 'pi pi-trash',
           },
@@ -120,7 +123,7 @@ export class RoleManagePage extends ComponentBase implements OnInit {
         this.list.update({});
         if (this.select()?.id === role.id) this.select.set(undefined);
         await this.message.success(
-          $localize`角色 [${role.name}:role:] 已删除。`,
+          $localize`:@@info-delete_success-1:已成功删除${this.i18n.role_1(role.name)}:item:`,
         );
       }
     } catch (err) {

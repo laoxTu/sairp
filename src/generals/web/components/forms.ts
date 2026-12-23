@@ -11,27 +11,27 @@ export interface PasswordStrength {
 
 export const passwordStrengths: Omit<PasswordStrength, 'percent'>[] = [
   {
-    label: $localize`极弱`,
+    label: $localize`:@@strength-xw:极弱`,
     color: 'var(--color-zinc-500)',
     severity: 'secondary',
   },
   {
-    label: $localize`弱`,
+    label: $localize`:@@strength-wk:弱`,
     color: 'var(--color-red-500)',
     severity: 'danger',
   },
   {
-    label: $localize`中`,
+    label: $localize`:@@strength-md:中`,
     color: 'var(--color-amber-500)',
     severity: 'warn',
   },
   {
-    label: $localize`强`,
+    label: $localize`:@@strength-st:强`,
     color: 'var(--color-sky-500)',
     severity: 'info',
   },
   {
-    label: $localize`极强`,
+    label: $localize`:@@strength-xs:极强`,
     color: 'var(--color-lime-500)',
     severity: 'success',
   },

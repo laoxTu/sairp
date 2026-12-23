@@ -67,6 +67,13 @@ export class UserCreateComponent extends ComponentBase {
   }
   mask = true;
 
+  readonly i18n = (() => {
+    const item = $localize`:@@user:用户`;
+    return {
+      title: $localize`:@@new-1:新建${item}:item:`,
+    };
+  })();
+
   protected readonly entity = signal<UserCreateView>(defaultValue());
 
   submit = input.required<(dto: UserCreateView) => Promise<void>>();
@@ -74,11 +81,17 @@ export class UserCreateComponent extends ComponentBase {
   protected readonly form = form(
     this.entity,
     (path) => {
-      required(path.email, { message: $localize`必须输入邮箱。` });
-      required(path.name, { message: $localize`必须输入名称。` });
-      required(path.password, { message: $localize`必须输入密码。` });
+      required(path.email, {
+        message: $localize`:@@warn-email_required:必须输入邮箱。`,
+      });
+      required(path.name, {
+        message: $localize`:@@warn-name_required:必须输入名称。`,
+      });
+      required(path.password, {
+        message: $localize`:@@warn-password_required:必须输入密码。`,
+      });
       email(path.email, {
-        message: $localize`邮箱格式不正确。`,
+        message: $localize`:@@warn-email_invalid:邮箱格式不正确。`,
       });
     },
     {
@@ -88,7 +101,7 @@ export class UserCreateComponent extends ComponentBase {
             const entity = field().value();
             await this.submit()(entity);
             await this.message.success(
-              $localize`成功创建用户 [${entity.name}:user:]`,
+              $localize`:@@info-create_success-1:成功创建${$localize`:@@user-1:用户[${entity.name}:user:]`}:item:`,
             );
             this.visible = false;
           } catch (err) {

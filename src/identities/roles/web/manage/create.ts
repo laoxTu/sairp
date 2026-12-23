@@ -38,6 +38,13 @@ function defaultValue(): RoleCreateDto {
 export class RoleCreateComponent extends ComponentBase {
   protected readonly forms = inject(FormsService);
   protected readonly _visible = signal(false);
+  readonly i18n = (() => {
+    const role = $localize`:@@role:角色`;
+    return {
+      title: $localize`:@@new-1:新建${role}:item:`,
+    };
+  })();
+
   get visible() {
     return this._visible();
   }
@@ -56,10 +63,14 @@ export class RoleCreateComponent extends ComponentBase {
   protected readonly form = form(
     this.entity,
     (path) => {
-      required(path.code, { message: $localize`必须输入编码。` });
-      required(path.name, { message: $localize`必须输入名称。` });
+      required(path.code, {
+        message: $localize`:@@warn-code_required:必须输入编码。`,
+      });
+      required(path.name, {
+        message: $localize`:@@warn-name_required:必须输入名称。`,
+      });
       pattern(path.code, /^[a-zA-Z0-9_]+$/, {
-        message: $localize`编码只能包含字母、数字和下划线。`,
+        message: $localize`:@@warn-code_invalid:编码只能包含字母、数字和下划线。`,
       });
     },
     {
@@ -69,7 +80,7 @@ export class RoleCreateComponent extends ComponentBase {
             const entity = field().value();
             await this.submit()(entity);
             await this.message.success(
-              $localize`成功创建角色 [${entity.name}:role:]`,
+              $localize`:@@info-create_success-1:成功创建${$localize`:@@role-1:角色[${entity.name}:role:]`}:item:`,
             );
             this.visible = false;
           } catch (err) {
