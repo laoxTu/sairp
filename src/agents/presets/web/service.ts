@@ -1,14 +1,20 @@
 import { inject, Injectable } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 
-import { PresetDto } from '@/agents/presets/dto.js';
+import {
+  PresetCreateDto,
+  PresetDto,
+  PresetUpdateDto,
+} from '@/agents/presets/dto.js';
 import { PresetProxy } from '@/agents/presets/web/proxy.js';
+import { check } from '@/generals/utils.js';
 import { Entry, EntryDesc } from '@/spaces/dto.js';
 import { SpaceService } from '@/spaces/web/service.js';
 import {
   LazySpaceItem,
   SpaceItemContent,
   SpaceTreeMember,
+  SpaceTreeNode,
 } from '@/spaces/web/trees/types.js';
 
 @Injectable({ providedIn: 'root' })
@@ -17,10 +23,48 @@ export class PresetSpaceService extends SpaceService {
   readonly presets = new Map<string, PresetDto>();
   readonly i18n = {
     preset: $localize`:@@preset:预设`,
-    preset_1: (code: string) => $localize`:@@preset-1:预设[${code}:code:]`,
+    preset_1: (code: string) => $localize`:@@preset-1:预设[${code}:preset:]`,
   };
+
   constructor() {
     super();
+  }
+
+  override async deleteTreeNode() {
+    const { current } = this.session().tree();
+    if (current && !current?.folder) {
+      try {
+        await this.deletePreset(current.name);
+      } catch (e) {
+        await this.handle(e);
+      }
+      return;
+    }
+    await super.deleteTreeNode();
+  }
+
+  override async createTreeFolder() {
+    const { current } = this.session().tree();
+    if (current && !current?.folder) {
+      await this.message.warn(
+        $localize`:@@warn-preset-root-create:禁止在非预设目录创建项目`,
+      );
+      return;
+    }
+
+    super.createTreeFolder();
+  }
+
+  override async createTreeMember(type: string) {
+    const { current } = this.session().tree();
+    if (current && !current?.folder) {
+      await this.message.warn(
+        $localize`:@@warn-preset-root-create:禁止在非预设目录创建项目`,
+      );
+      return;
+    }
+
+    await super.createTreeMember(type);
   }
 
   async loadItem(id: string, path: string): Promise<SpaceItemContent> {
@@ -35,6 +79,8 @@ export class PresetSpaceService extends SpaceService {
     };
   }
 
+  generateRootMenus?: (node: SpaceTreeNode | null) => MenuItem[];
+
   override generateTreeMenu(items: MenuItem[]) {
     const { current } = this.session().tree();
     if (current?.folder?.folder) {
@@ -42,51 +88,13 @@ export class PresetSpaceService extends SpaceService {
       return;
     } else if (!current || current instanceof SpaceTreeMember) return;
 
+    if (!this.generateRootMenus) return;
     if (current.folder) {
       // 文件夹。创建，粘贴
       this.generateTreeFolderMenu(items);
-      items.push(
-        { separator: true },
-        {
-          label: $localize`:@@save-1:保存${this.i18n.preset}:item:`,
-          command: () => this.savePreset(current.name),
-        },
-        {
-          label: $localize`:@@reload-1:重载${this.i18n.preset}:item:`,
-          command: () => this.loadPreset(current.name),
-        },
-        {
-          label: $localize`:@@delete-1:删除${this.i18n.preset}:item:`,
-          command: () => this.deletePreset(current.name),
-        },
-        {
-          label: $localize`:@@edit-1:编辑${this.i18n.preset}:item:`,
-          // TODO 编辑预设
-          // 缺少界面
-          command: () => {
-            throw new Error('not implemented');
-          },
-        },
-      );
-    }
-    // TODO 根目录下，创建预设，打开预设
-    else {
-      items.push(
-        {
-          // 缺少界面
-          label: $localize`:@@create-1:创建${this.i18n.preset}:item:`,
-          command: () => {
-            throw new Error('not implemented');
-          },
-        },
-        {
-          // 缺少界面
-          label: $localize`:@@open-1:打开${this.i18n.preset}:item:`,
-          command: () => {
-            throw new Error('not implemented');
-          },
-        },
-      );
+      items.push(...this.generateRootMenus(current));
+    } else {
+      items.push(...this.generateRootMenus(null));
     }
   }
 
@@ -103,13 +111,30 @@ export class PresetSpaceService extends SpaceService {
     target.clearChanges();
     this.presets.delete(code);
   }
+
+  async createPreset(dto: PresetCreateDto): Promise<void> {
+    const preset = await this.proxy.create(dto);
+    await this.loadPreset(preset.id);
+  }
+
+  async updatePreset(code: string, dto: PresetUpdateDto): Promise<void> {
+    const preset = check.notNull(this.presets.get(code), 'preset');
+    await this.proxy.update(preset.id, dto);
+    if (dto.code !== code) {
+      const folder = this.session().folder.folders.get(code);
+      if (folder) {
+        await this.renameTreeNode(folder, dto.code);
+      }
+    }
+  }
+
   /**
    * 加载预设后放到根目录
    */
   async loadPreset(id: string) {
     const { folder } = this.session();
     const { paths, code, ...preset } = await this.proxy.catalog(id);
-    this.presets.set(code, { id, code, ...preset });
+    this.presets.set(code, { code, ...preset });
     const origin = folder.folders.get(code);
     const i18n_reloadPreset = $localize`:@@reload-1:重载${this.i18n.preset}:item:`;
     if (
@@ -121,7 +146,6 @@ export class PresetSpaceService extends SpaceService {
       return;
     origin?.delete();
     const target = folder.createFolder(code);
-    target.clearChanges();
 
     for (const [path, type] of paths) {
       const parts = path.split('/').filter(Boolean);
@@ -134,6 +158,7 @@ export class PresetSpaceService extends SpaceService {
       );
       folder.createMember(name, item);
     }
+    target.clearChanges();
   }
 
   /**

@@ -55,7 +55,6 @@ export class RoleManagePage extends ComponentBase implements OnInit {
   protected readonly permissionProvider = inject(PermissionProvider);
   protected readonly proxy = inject(RoleProxy);
   protected readonly list = new Virtualization<RoleListDto, RoleRequestDto>(
-    this,
     (request) => this.proxy.list(request),
   );
 

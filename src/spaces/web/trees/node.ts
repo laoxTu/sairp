@@ -145,7 +145,7 @@ export class SpaceTreeNodeComponent extends ComponentBase {
 
     if (target instanceof SpaceTreeFolder) {
       target.expanded.update((u) => !u);
-    } else await this.service.onTreeMembersOpen();
+    } else await this.service.openTreeMembers();
   }
 
   onContextMenu(event: PointerEvent) {
@@ -193,23 +193,7 @@ export class SpaceTreeNodeComponent extends ComponentBase {
     if (!current || !name) return;
     // 白名单外一律剔除
     const value = element?.value.trim();
-    if (!value) {
-      if (!current.name) current.delete();
-    } else if (current.name !== value) {
-      const target =
-        current instanceof SpaceTreeFolder
-          ? current.folder.folders.get(value)
-          : current.folder.members.get(value);
-      if (target && target.state() !== 'delete') {
-        await this.message.error(
-          $localize`:@@warn-filename_duplicated:当前文件夹已有重名文件。`,
-        );
-      } else {
-        const changes = {};
-        current.copy(current.folder, value, true, changes);
-        await this.service.onEditorValidateRetrace(changes);
-      }
-    }
+    await this.service.renameTreeNode(current, value);
     tree.update((u) => ({
       ...u,
       name: false,

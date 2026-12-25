@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 
+import { Entity } from '@/generals/dtos.js';
 import { UserDtoBase } from '@/identities/users/dto.js';
 import { MeProxy } from '@/identities/users/web/me.proxy.js';
 
@@ -9,7 +10,7 @@ import { SignInDto } from '../dto.js';
 import { AuthProxy } from './auth.proxy.js';
 import { SessionsProxy } from './sessions.proxy.js';
 
-export interface UserConfig extends UserDtoBase {
+export interface UserConfig extends UserDtoBase, Entity {
   grants: ReadonlySet<string>;
 }
 

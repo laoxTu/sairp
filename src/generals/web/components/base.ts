@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, inject } from '@angular/core';
+import { inject } from '@angular/core';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 
 import { text } from '@/generals/utils.js';
@@ -16,6 +16,13 @@ export abstract class ServiceBase {
   }
 
   readonly message = {
+    warn: async (detail: string, summary?: string) => {
+      this.toast.add({
+        severity: 'warn',
+        summary: summary ?? $localize`:@@warn:警告`,
+        detail,
+      });
+    },
     error: async (detail: string, summary?: string) => {
       this.toast.add({
         severity: 'error',
@@ -76,13 +83,7 @@ export abstract class ServiceBase {
   }
 }
 
-export abstract class ComponentBase extends ServiceBase {
-  protected readonly cdr = inject(ChangeDetectorRef);
-
-  refresh() {
-    this.cdr.markForCheck();
-  }
-}
+export abstract class ComponentBase extends ServiceBase {}
 
 function localizable(err: unknown) {
   return (

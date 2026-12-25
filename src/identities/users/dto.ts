@@ -25,7 +25,7 @@ export interface UserDto extends UserDtoBase, Entity {
   roles?: RoleListDto[];
 }
 
-export interface UserTokenDto extends UserDtoBase {
+export interface UserTokenDto extends UserDtoBase, Entity {
   grantedList: string[];
 }
 

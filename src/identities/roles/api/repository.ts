@@ -65,7 +65,7 @@ export class RoleRepository {
   async create(input: RoleCreate) {
     const [role] = await this.db
       .insert(dbt.role)
-      .values({ ...input, createdBy: this.auth.requireUser().id })
+      .values({ ...input, createdBy: this.auth.user?.id })
       .returning();
     return role;
   }
@@ -73,7 +73,7 @@ export class RoleRepository {
   async update(id: string, input: RoleUpdate): Promise<Entity> {
     const [identity] = await this.db
       .update(dbt.role)
-      .set({ ...input, updatedBy: this.auth.requireUser().id })
+      .set({ ...input, updatedBy: this.auth.user?.id })
       .where(eq(dbt.role.id, id))
       .returning({ id: dbt.role.id });
     return identity;
@@ -84,7 +84,7 @@ export class RoleRepository {
       .update(dbt.role)
       .set({
         deletedAt: new Date(),
-        deletedBy: this.auth.requireUser().id,
+        deletedBy: this.auth.user?.id,
       })
       .where(eq(dbt.role.id, id))
       .returning({ id: dbt.role.id });

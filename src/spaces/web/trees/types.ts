@@ -386,6 +386,19 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
   clearChanges() {
     collect(this.self);
     function collect(node: SpaceTreeFolder) {
+      switch (node.state()) {
+        case 'create':
+        case 'update':
+          node.state.set(undefined);
+          for (const item of node.folders.values()) {
+            collect(item);
+          }
+          break;
+        case 'delete':
+          node.folders.delete(node.name);
+          break;
+      }
+
       for (const item of node.members.values()) {
         switch (item.state()) {
           case 'create':
@@ -394,18 +407,6 @@ export class SpaceTreeFolder extends SpaceTreeNodeBase<SpaceTreeFolder> {
             break;
           case 'delete':
             node.members.delete(item.name);
-            break;
-        }
-      }
-      for (const item of node.folders.values()) {
-        switch (item.state()) {
-          case 'create':
-          case 'update':
-            item.state.set(undefined);
-            collect(item);
-            break;
-          case 'delete':
-            node.folders.delete(item.name);
             break;
         }
       }
@@ -436,10 +437,10 @@ export class SpaceTreeMember extends SpaceTreeNodeBase<SpaceTreeMember> {
     name: string,
     changes: Record<string, SpaceTreeNode> | null,
   ): SpaceTreeMember {
-    const { type, descriptor, contentAsync, metaAsync, views } = this.item;
+    const { type, descriptor, views } = this.item;
     const item = new LazySpaceItem(type, descriptor, async () => ({
-      content: structuredClone(await contentAsync()),
-      meta: structuredClone(await metaAsync()),
+      content: structuredClone(await this.item.contentAsync()),
+      meta: structuredClone(await this.item.metaAsync()),
       views: views(),
     }));
     const result = folder.createMember(name, item);

@@ -61,7 +61,6 @@ export class UserManagePage extends ComponentBase implements OnInit {
   protected readonly roleProxy = inject(RoleProxy);
   protected readonly users = inject(UserService);
   protected readonly list = new Pagination<UserListDto, UserRequestDto>(
-    this,
     (request) => this.proxy.list(request),
     {
       count: this.colcount * 5,
@@ -71,7 +70,7 @@ export class UserManagePage extends ComponentBase implements OnInit {
   roles: RoleListDto[] = [];
 
   protected contextmenu = viewChild<ContextMenu>('ucm');
-  protected updateComponent = viewChild(UserUpdateComponent);
+  protected updateRef = viewChild(UserUpdateComponent);
   protected menus: MenuItem[] = [];
 
   async ngOnInit() {
@@ -121,7 +120,7 @@ export class UserManagePage extends ComponentBase implements OnInit {
   protected async prepareUpdate(dto: UserListDto) {
     try {
       const user = await this.proxy.get(dto.id);
-      this.updateComponent()?.open(dto.id, user);
+      this.updateRef()?.open(dto.id, user);
     } catch (err) {
       await this.handle(err);
     }

@@ -34,25 +34,26 @@
     </form>
     <p-scroller
       class="w-full scrollbar-none"
-      [items]="list.items"
-      [loading]="list.loading"
+      [items]="list.items()"
+      [loading]="list.loading()"
       [itemSize]="50"
       [showLoader]="true"
       [lazy]="true"
       (onLazyLoad)="list.lazy($event)"
     >
-      <ng-template #item let-item let-options="options">
-        @if (item) {
+      <ng-template #item let-item>
+        @let data = list.item(item);
+        @if (data) {
           <div
             pButton
             fluid
             variant="text"
             class="justify-start!"
-            [class.active]="select()?.id === item.id"
-            (click)="select.set(item)"
-            (contextmenu)="onContextMenu($event, item)"
+            [class.active]="select()?.id === data.id"
+            (click)="select.set(data)"
+            (contextmenu)="onContextMenu($event, data)"
           >
-            {{ item.name }} - {{ item.code }}
+            {{ data.name }} - {{ data.code }}
           </div>
         }
       </ng-template>

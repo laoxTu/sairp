@@ -130,3 +130,10 @@ export const text = {
     });
   },
 };
+
+export const check = {
+  notNull<T>(t: T | null | undefined, name: string) {
+    if (!t) throw new Error(`${name} should not be null.`);
+    return t;
+  },
+};

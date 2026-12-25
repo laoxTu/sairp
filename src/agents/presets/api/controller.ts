@@ -11,11 +11,13 @@ import {
 
 import { Granted } from '@/identities/api/policy.js';
 import type {
+  Entity,
   PagedResult,
   PresetCatalogDto,
   PresetCreateDto,
   PresetDto,
   PresetItemDto,
+  PresetItemListRequestDto,
   PresetItemRequestDto,
   PresetListDto,
   PresetRequestDto,
@@ -23,6 +25,7 @@ import type {
 } from '@g/dtos.js';
 import {
   presetCreateSchema,
+  presetItemListRequestSchema,
   presetItemRequestSchema,
   presetRequestSchema,
   presetUpdateSchema,
@@ -52,7 +55,7 @@ export class PresetController {
   @Granted()
   create(
     @Body({ schema: presetCreateSchema }) body: PresetCreateDto,
-  ): Promise<void> {
+  ): Promise<PresetDto> {
     return this.presets.create(body);
   }
 
@@ -61,13 +64,13 @@ export class PresetController {
   update(
     @Param('id') id: string,
     @Body({ schema: presetUpdateSchema }) body: PresetUpdateDto,
-  ): Promise<void> {
+  ): Promise<Entity> {
     return this.presets.update(id, body);
   }
 
   @Delete('delete/:id')
   @Granted()
-  delete(@Param('id') id: string): Promise<void> {
+  delete(@Param('id') id: string): Promise<Entity> {
     return this.presets.delete(id);
   }
 
@@ -84,5 +87,15 @@ export class PresetController {
     @Query({ schema: presetItemRequestSchema }) body: PresetItemRequestDto,
   ): Promise<PresetItemDto> {
     return this.presets.items.get(id, body.path);
+  }
+
+  @Get('item/:id/list')
+  @Granted()
+  getItemList(
+    @Param('id') id: string,
+    @Query({ schema: presetItemListRequestSchema })
+    body: PresetItemListRequestDto,
+  ): Promise<PresetItemDto[]> {
+    return this.presets.items.list(id, body.type);
   }
 }

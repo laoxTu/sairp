@@ -108,7 +108,7 @@ export abstract class SpaceService extends ServiceBase {
   /**
    * 触发复制
    */
-  async onTreeNodeCopy(move: boolean) {
+  async copyTreeNode(move: boolean) {
     const { folder, tree, clip } = this.session();
     const { actives, current } = tree();
     if (current === folder) return;
@@ -125,7 +125,7 @@ export abstract class SpaceService extends ServiceBase {
    * 触发粘贴
    * 不包含拖动，只有右键菜单以及快捷键
    */
-  async onTreeNodePaste() {
+  async pasteTreeNode() {
     const { tree, clip } = this.session();
     const { current: node } = tree();
     const clipSession = clip();
@@ -133,11 +133,11 @@ export abstract class SpaceService extends ServiceBase {
     const folder = node instanceof SpaceTreeMember ? node.folder : node;
     const { nodes, isCut } = clipSession;
     folder.expanded.set(true);
-    await this.onTreeClipApply(folder, [...nodes], isCut);
+    await this.applyTreeClip(folder, [...nodes], isCut);
     clip.set(null);
   }
 
-  async onTreeNodeDelete() {
+  async deleteTreeNode() {
     const { tree } = this.session();
     if (
       await this.message.confirm(
@@ -159,7 +159,7 @@ export abstract class SpaceService extends ServiceBase {
   /**
    * 处理移动或复制（拖拽或复制粘贴）
    */
-  async onTreeClipApply(
+  async applyTreeClip(
     folder: SpaceTreeFolder,
     nodes: SpaceTreeNode[],
     move: boolean,
@@ -209,7 +209,27 @@ export abstract class SpaceService extends ServiceBase {
     }));
   }
 
-  onTreeFolderCreate() {
+  async renameTreeNode(current: SpaceTreeNode, value?: string) {
+    if (!value) {
+      if (!current.name) current.delete();
+    } else if (current.name !== value) {
+      const target =
+        current instanceof SpaceTreeFolder
+          ? current.folder.folders.get(value)
+          : current.folder.members.get(value);
+      if (target && target.state() !== 'delete') {
+        await this.message.error(
+          $localize`:@@warn-filename_duplicated:当前文件夹已有重名文件。`,
+        );
+      } else {
+        const changes = {};
+        current.copy(current.folder, value, true, changes);
+        await this.onEditorValidateRetrace(changes);
+      }
+    }
+  }
+
+  createTreeFolder() {
     const { tree } = this.session();
     const { current } = tree();
     if (!(current instanceof SpaceTreeFolder)) return;
@@ -222,7 +242,7 @@ export abstract class SpaceService extends ServiceBase {
     });
   }
 
-  async onTreeMembersOpen() {
+  async openTreeMembers() {
     const { tree, editor, layout } = this.session();
     const { actives } = tree();
     const { window } = editor();
@@ -294,14 +314,14 @@ export abstract class SpaceService extends ServiceBase {
       {
         label: $localize`:@@new-1:新建${$localize`:@@folder:目录`}:item:`,
         command: () => {
-          this.onTreeFolderCreate();
+          this.createTreeFolder();
         },
       },
       {
         label: $localize`:@@paste:粘贴`,
         shortcut: '⌘+V',
         disabled: !clip(),
-        command: () => this.onTreeNodePaste(),
+        command: () => this.pasteTreeNode(),
       },
     );
   }
@@ -318,12 +338,12 @@ export abstract class SpaceService extends ServiceBase {
         {
           label: $localize`:@@copy:复制`,
           shortcut: '⌘+C',
-          command: () => this.onTreeNodeCopy(false),
+          command: () => this.copyTreeNode(false),
         },
         {
           label: $localize`:@@cut:剪切`,
           shortcut: '⌘+X',
-          command: () => this.onTreeNodeCopy(true),
+          command: () => this.copyTreeNode(true),
         },
         {
           label: $localize`:@@rename:重命名`,
@@ -333,7 +353,7 @@ export abstract class SpaceService extends ServiceBase {
         {
           label: $localize`:@@delete:删除`,
           shortcut: 'Delete',
-          command: () => this.onTreeNodeDelete(),
+          command: () => this.deleteTreeNode(),
         },
       );
     }
@@ -394,7 +414,7 @@ export abstract class SpaceService extends ServiceBase {
         key: 'c',
         invoke: async () => {
           if (area() === 'tree') {
-            await this.onTreeNodeCopy(false);
+            await this.copyTreeNode(false);
             return true;
           }
           return false;
@@ -407,7 +427,7 @@ export abstract class SpaceService extends ServiceBase {
         key: 'x',
         invoke: async () => {
           if (area() === 'tree') {
-            await this.onTreeNodeCopy(true);
+            await this.copyTreeNode(true);
             return true;
           }
           return false;
@@ -420,7 +440,7 @@ export abstract class SpaceService extends ServiceBase {
         key: 'v',
         invoke: async () => {
           if (area() === 'tree') {
-            await this.onTreeNodePaste();
+            await this.pasteTreeNode();
             return true;
           }
           return false;
@@ -446,7 +466,7 @@ export abstract class SpaceService extends ServiceBase {
         key: 'delete',
         invoke: async () => {
           if (area() === 'tree') {
-            await this.onTreeNodeDelete();
+            await this.deleteTreeNode();
             return true;
           }
           return false;

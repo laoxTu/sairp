@@ -1,6 +1,6 @@
 CREATE TABLE "preset" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
-	"code" text NOT NULL CONSTRAINT "idx_preset" UNIQUE,
+	"code" text NOT NULL,
 	"tags" text[] DEFAULT '{}'::text[] NOT NULL,
 	"desc" jsonb NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -14,6 +14,7 @@ CREATE TABLE "preset" (
 CREATE TABLE "preset_item" (
 	"pid" uuid,
 	"path" text,
+	"type" text NOT NULL,
 	"desc" jsonb NOT NULL,
 	"data" jsonb NOT NULL,
 	CONSTRAINT "pk_preset_item" PRIMARY KEY("pid","path")
@@ -38,6 +39,7 @@ CREATE TABLE "publish" (
 CREATE TABLE "publish_item" (
 	"pid" uuid,
 	"path" text,
+	"type" text NOT NULL,
 	"desc" jsonb NOT NULL,
 	"data" jsonb NOT NULL,
 	CONSTRAINT "pk_publish_item" PRIMARY KEY("pid","path")
@@ -70,7 +72,7 @@ CREATE TABLE "refresh_token" (
 --> statement-breakpoint
 CREATE TABLE "role" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
-	"code" text NOT NULL CONSTRAINT "idx_role" UNIQUE,
+	"code" text NOT NULL,
 	"name" text NOT NULL,
 	"desc" jsonb NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -93,7 +95,7 @@ CREATE TABLE "session" (
 --> statement-breakpoint
 CREATE TABLE "user" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
-	"email" text NOT NULL CONSTRAINT "idx_user" UNIQUE,
+	"email" text NOT NULL,
 	"verified" boolean DEFAULT false NOT NULL,
 	"name" text,
 	"avatar" text,
@@ -115,12 +117,15 @@ CREATE TABLE "user_role" (
 	CONSTRAINT "pk_user_role" PRIMARY KEY("uid","rid")
 );
 --> statement-breakpoint
+CREATE UNIQUE INDEX "idx_preset" ON "preset" ("code") WHERE ("deleted_at" is null);--> statement-breakpoint
 CREATE UNIQUE INDEX "idx_publish" ON "publish" ("pid","ver");--> statement-breakpoint
 CREATE INDEX "refresh_tokens_family_id_idx" ON "refresh_token" ("family_id");--> statement-breakpoint
 CREATE INDEX "refresh_tokens_user_id_idx" ON "refresh_token" ("user_id");--> statement-breakpoint
 CREATE INDEX "refresh_tokens_family_expires_at_idx" ON "refresh_token" ("family_expires_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "idx_role" ON "role" ("code") WHERE ("deleted_at" is null);--> statement-breakpoint
 CREATE INDEX "sessions_user_id_idx" ON "session" ("user_id");--> statement-breakpoint
 CREATE INDEX "sessions_expires_at_idx" ON "session" ("expires_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "idx_user_email" ON "user" ("email") WHERE ("deleted_at" is null);--> statement-breakpoint
 ALTER TABLE "preset_item" ADD CONSTRAINT "fk_preset_item" FOREIGN KEY ("pid") REFERENCES "preset"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "preset_ref" ADD CONSTRAINT "fk_preset_ref_source" FOREIGN KEY ("sid") REFERENCES "preset"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "preset_ref" ADD CONSTRAINT "fk_preset_ref_target" FOREIGN KEY ("tid") REFERENCES "publish"("id") ON DELETE RESTRICT;--> statement-breakpoint

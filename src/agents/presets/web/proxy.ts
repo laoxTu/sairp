@@ -3,7 +3,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type { PagedResult, PresetCatalogDto, PresetCreateDto, PresetDto, PresetItemDto, PresetItemRequestDto, PresetListDto, PresetRequestDto, PresetUpdateDto } from '@g/dtos.js';
+import type { Entity, PagedResult, PresetCatalogDto, PresetCreateDto, PresetDto, PresetItemDto, PresetItemListRequestDto, PresetItemRequestDto, PresetListDto, PresetRequestDto, PresetUpdateDto } from '@g/dtos.js';
 
 @Service()
 export class PresetProxy {
@@ -23,19 +23,19 @@ export class PresetProxy {
 
   create(body: PresetCreateDto) {
     return firstValueFrom(
-      this.http.post<void>(`/api/preset/create`, body)
+      this.http.post<PresetDto>(`/api/preset/create`, body)
     );
   }
 
   update(id: string, body: PresetUpdateDto) {
     return firstValueFrom(
-      this.http.put<void>(`/api/preset/update/${id}`, body)
+      this.http.put<Entity>(`/api/preset/update/${id}`, body)
     );
   }
 
   delete(id: string) {
     return firstValueFrom(
-      this.http.delete<void>(`/api/preset/delete/${id}`)
+      this.http.delete<Entity>(`/api/preset/delete/${id}`)
     );
   }
 
@@ -48,6 +48,12 @@ export class PresetProxy {
   getItem(id: string, body: PresetItemRequestDto) {
     return firstValueFrom(
       this.http.get<PresetItemDto>(`/api/preset/item/${id}`, { params: body })
+    );
+  }
+
+  getItemList(id: string, body: PresetItemListRequestDto) {
+    return firstValueFrom(
+      this.http.get<PresetItemDto[]>(`/api/preset/item/${id}/list`, { params: body })
     );
   }
 

@@ -1,0 +1,64 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [dismissableMask]="true"
+  [style]="{ minWidth: '24rem', maxWidth: '95%', 'min-height': '50dvh' }"
+  i18n-header="@@preset-open"
+  header="打开预设"
+>
+  <ng-template #headless>
+    <div class="flex flex-col flex-1 space-y-2 p-1">
+      <form class="space-y-1" [formRoot]="form">
+        <p-input-tags
+          fluid
+          [formField]="form.tags"
+          i18n-placeholder="@@preset-search-tags"
+          placeholder="搜索标签"
+        />
+        <p-inputgroup>
+          <input
+            pInputText
+            fluid
+            [formField]="form.filter"
+            i18n-placeholder="@@preset-search"
+            placeholder="搜索字段"
+          />
+          <p-inputgroup-addon>
+            <button pButton iconOnly variant="text" type="submit">
+              <i class="pi pi-search"></i>
+            </button>
+          </p-inputgroup-addon>
+        </p-inputgroup>
+      </form>
+      <p-scroller
+        class="w-full flex-1 scrollbar-none"
+        [items]="list.items()"
+        [loading]="list.loading()"
+        [itemSize]="50"
+        [showLoader]="true"
+        [lazy]="true"
+        (onLazyLoad)="list.lazy($event)"
+      >
+        <ng-template #item let-item>
+          @let data = list.item(item);
+          @if (data) {
+            <div
+              pButton
+              fluid
+              variant="text"
+              class="justify-start!"
+              (click)="onClick(data)"
+            >
+              <div class="m-auto flex-1">
+                {{ data.code }}
+              </div>
+              @for (tag of data.tags; track $index) {
+                <p-tag [value]="tag" />
+              }
+            </div>
+          }
+        </ng-template>
+      </p-scroller>
+    </div>
+  </ng-template>
+</p-dialog>

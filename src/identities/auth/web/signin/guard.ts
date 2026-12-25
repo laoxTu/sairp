@@ -5,7 +5,7 @@ import { AuthService } from '../auth.service.js';
 
 // 已登录的人员无法访问登录页，直接跳转主页
 @Injectable({ providedIn: 'root' })
-export class SigninGuard implements CanActivate {
+export class UnsignedGuard implements CanActivate {
   constructor(
     private authService: AuthService,
     private router: Router,

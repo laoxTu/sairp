@@ -64,10 +64,10 @@ export class PresetRepository {
     });
   }
 
-  async create(input: PresetCreate) {
+  async create(input: PresetCreate): Promise<Preset> {
     const [preset] = await this.db
       .insert(dbt.preset)
-      .values({ ...input, createdBy: this.auth.requireUser().id })
+      .values({ ...input, createdBy: this.auth.user?.id })
       .returning();
     return preset;
   }
@@ -75,7 +75,7 @@ export class PresetRepository {
   async update(id: string, input: PresetUpdate): Promise<Entity> {
     const [identity] = await this.db
       .update(dbt.preset)
-      .set({ ...input, updatedBy: this.auth.requireUser().id })
+      .set({ ...input, updatedBy: this.auth.user?.id })
       .where(
         and(
           eq(dbt.preset.id, id),
@@ -86,12 +86,12 @@ export class PresetRepository {
     return identity;
   }
 
-  async delete(id: string) {
+  async delete(id: string): Promise<Entity> {
     const [identity] = await this.db
       .update(dbt.preset)
       .set({
         deletedAt: new Date(),
-        deletedBy: this.auth.requireUser().id,
+        deletedBy: this.auth.user?.id,
       })
       .where(
         and(
@@ -116,6 +116,11 @@ export class PresetRepository {
         where: { pid: id, path: path },
       });
     },
+    list: async (id: string, type?: string): Promise<PresetItem[]> => {
+      return await this.db.query.presetItem.findMany({
+        where: { pid: id, type: type },
+      });
+    },
   };
 
   /**
@@ -128,6 +133,7 @@ export class PresetRepository {
       changes.map(
         ({ path, content }) => sql`(
     ${path},
+    ${content ? content.type : null},
     ${content ? JSON.stringify(content.desc) : null}::jsonb,
     ${content ? JSON.stringify(content.data) : null}::jsonb,
     ${content === null}::boolean
@@ -139,7 +145,7 @@ export class PresetRepository {
     MERGE INTO ${dbt.presetItem} AS target
     USING (
       VALUES ${values}
-    ) AS source(path, "desc", data, deleted)
+    ) AS source(path, type, "desc", data, deleted)
     ON target.pid = ${id} AND target.path = source.path
 
     WHEN MATCHED AND source.deleted THEN
@@ -151,8 +157,8 @@ export class PresetRepository {
         data = source.data
 
     WHEN NOT MATCHED AND NOT source.deleted THEN
-      INSERT (pid, path, "desc", data)
-      VALUES (${id}, source.path, source."desc", source.data)
+      INSERT (pid, path, type, "desc", data)
+      VALUES (${id}, source.path, source.type, source."desc", source.data)
   `);
   }
 }

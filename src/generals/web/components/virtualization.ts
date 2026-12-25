@@ -1,8 +1,6 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 
 import { PagedRequest, PagedResult } from '@/generals/dtos.js';
-
-import { ComponentBase } from './base.js';
 
 interface LazyEvent {
   first: number;
@@ -10,13 +8,11 @@ interface LazyEvent {
 }
 
 export class Virtualization<T, Q extends PagedRequest> {
-  private _items: (T | null | undefined)[] = [];
+  readonly items = signal<(T | null | undefined)[]>([]);
   private readonly _pager;
-  private _loading = 0;
-  loadLazyTimeout: any;
+  private readonly _loading = signal(0);
 
   constructor(
-    private component: ComponentBase,
     private fetch: (params: Q) => Promise<PagedResult<T>>,
     initial?: Omit<Q, 'skip' | 'count'>,
   ) {
@@ -24,24 +20,15 @@ export class Virtualization<T, Q extends PagedRequest> {
     void this.load();
   }
 
-  get total() {
-    return this._items.length;
-  }
-
-  get loading() {
-    return this._loading > 0;
-  }
-
-  get items() {
-    return this._items;
-  }
+  readonly total = computed(() => this.items().length);
+  readonly loading = computed(() => this._loading() > 0);
 
   lazy(event: LazyEvent) {
     void this.load(event.first, event.last);
   }
 
   async load(start: number = 0, end: number = 20) {
-    const items = this._items;
+    const items = this.items().slice();
     while (start < end && items[start] !== undefined) {
       start++;
     }
@@ -53,7 +40,7 @@ export class Virtualization<T, Q extends PagedRequest> {
     for (let i = start; i < end; i++) {
       items[i] = null;
     }
-    this._loading++;
+    this._loading.update((u) => u++);
 
     try {
       const result = await this.fetch({
@@ -73,11 +60,18 @@ export class Virtualization<T, Q extends PagedRequest> {
         items[i] = undefined;
       }
 
-      await this.component.handle(error);
+      console.error(error);
     } finally {
-      this._loading--;
-      this.component.refresh();
+      this.items.set(items);
+      this._loading.update((u) => u--);
     }
+  }
+
+  item(item: unknown): T | undefined | null {
+    if (typeof item === 'number') {
+      return this.items()[item];
+    }
+    return item as T;
   }
 
   /**
@@ -90,7 +84,11 @@ export class Virtualization<T, Q extends PagedRequest> {
       ...params,
     }));
 
-    this._items = [];
+    this.refresh();
+  }
+
+  refresh() {
+    this.items.set([]);
     void this.load();
   }
 }

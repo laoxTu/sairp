@@ -70,7 +70,7 @@ export class UserRepository {
       .values({
         ...input,
         email: normalizeEmail(input.email),
-        createdBy: this.auth.requireUser().id,
+        createdBy: this.auth.user?.id,
       })
       .returning();
     return user ?? null;
@@ -81,7 +81,7 @@ export class UserRepository {
       .update(dbt.user)
       .set({
         ...input,
-        updatedBy: this.auth.requireUser().id,
+        updatedBy: this.auth.user?.id,
       })
       .where(eq(dbt.user.id, id))
       .returning({ id: dbt.user.id });
@@ -94,7 +94,7 @@ export class UserRepository {
       .update(dbt.user)
       .set({
         deletedAt: new Date(),
-        deletedBy: this.auth.requireUser().id,
+        deletedBy: this.auth.user?.id,
       })
       .where(eq(dbt.user.id, id))
       .returning({ id: dbt.user.id });

@@ -1,7 +1,7 @@
-import { Route } from '@angular/router';
+import { Route, Routes } from '@angular/router';
 
 export interface RouteConfigureContext {
-  root: Route[];
+  root: Routes;
   main: Route;
   console: Route;
 }

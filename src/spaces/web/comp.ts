@@ -108,7 +108,7 @@ export class SpaceComponent extends ComponentBase {
         source.type === 'tree'
           ? [true, source.nodes]
           : [false, source.members.map((u) => u.node)];
-      await this.service.onTreeClipApply(folder, items, move);
+      await this.service.applyTreeClip(folder, items, move);
       return;
     }
 
@@ -236,7 +236,7 @@ export class SpaceComponent extends ComponentBase {
 
   onFolderCreateClick(event: PointerEvent) {
     event.stopPropagation();
-    this.service.onTreeFolderCreate();
+    this.service.createTreeFolder();
   }
 
   onCollapseAllClick(event: PointerEvent) {

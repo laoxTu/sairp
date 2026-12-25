@@ -17,7 +17,8 @@ describe('PresetRepository.change', () => {
   });
 
   const content = (version: string) => ({
-    desc: { type: 'text', meta: { version }, views: [] },
+    type: 'text',
+    desc: { meta: { version }, views: [] },
     data: { version },
   });
 

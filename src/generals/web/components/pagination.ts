@@ -1,37 +1,21 @@
-import { resource, signal, WritableSignal } from '@angular/core';
+import { computed, resource, signal, WritableSignal } from '@angular/core';
 
 import { PagedRequest, PagedResult } from '@/generals/dtos.js';
-
-import { ComponentBase } from './base.js';
 
 export class Pagination<T, Q extends PagedRequest> {
   private readonly _pager: WritableSignal<Q>;
   private readonly _state;
+  readonly items = computed(() => this._state.value()?.items ?? []);
+  readonly total = computed(() => this._state.value()?.total ?? 0);
 
-  constructor(
-    private readonly component: ComponentBase,
-    fetch: (params: Q) => Promise<PagedResult<T>>,
-    initial?: Q,
-  ) {
+  constructor(fetch: (params: Q) => Promise<PagedResult<T>>, initial?: Q) {
     this._pager = signal(initial ?? ({ count: 20, skip: 0 } as Q));
     this._state = resource({
       params: () => this._pager(),
       loader: async ({ params }) => {
-        try {
-          return await fetch(params);
-        } catch (error) {
-          await this.component.handle(error);
-          throw error;
-        }
+        return await fetch(params);
       },
     });
-  }
-
-  get items() {
-    return this._state.value()?.items ?? [];
-  }
-  get total() {
-    return this._state.value()?.total ?? 0;
   }
 
   get skip() {
@@ -59,7 +43,7 @@ export class Pagination<T, Q extends PagedRequest> {
     }));
   }
   get pages() {
-    return Math.ceil(this.total / this.count);
+    return Math.ceil(this.total() / this.count);
   }
   get max() {
     return Math.max(0, this.pages - 1);

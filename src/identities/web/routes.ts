@@ -1,6 +1,6 @@
 import { RouteConfigureContext } from '@/generals/web/router.js';
 
-import { SigninGuard } from '../auth/web/signin/guard.js';
+import { UnsignedGuard } from '../auth/web/signin/guard.js';
 import { SignInPage } from '../auth/web/signin/page.js';
 import { SignUpPage } from '../auth/web/signup/page.js';
 import { RoleManagePage } from '../roles/web/manage/page.js';
@@ -11,7 +11,7 @@ export default function (context: RouteConfigureContext) {
     {
       path: 'sign-in',
       component: SignInPage,
-      canActivate: [SigninGuard],
+      canActivate: [UnsignedGuard],
     },
     {
       path: 'sign-up',

@@ -1,4 +1,4 @@
-import { provideRouter as provide, Routes } from '@angular/router';
+import { provideRouter as provide } from '@angular/router';
 
 import { RouteConfigureContext } from '@/generals/web/router.js';
 import config from '@g/web/routes';
@@ -10,5 +10,5 @@ export function provideRouter() {
     console: undefined!,
   };
   config(context);
-  return provide(Object.values(context.root) as Routes);
+  return provide(context.root);
 }

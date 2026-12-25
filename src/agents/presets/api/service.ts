@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { and, eq, ilike } from 'drizzle-orm';
+import { and, arrayContains, eq, ilike } from 'drizzle-orm';
 
 import * as dbt from '@g/api/dbt.js';
 import { PresetRepository } from '@g/api/repository.js';
@@ -13,12 +13,13 @@ import type {
 export class PresetService {
   constructor(private readonly presets: PresetRepository) {}
 
-  async list({ filter, createdBy, ...pager }: PresetRequestDto) {
+  async list({ tags, filter, createdBy, ...pager }: PresetRequestDto) {
     const pattern = filter ? `%${filter}%` : null;
     return this.presets.list(
       pager,
       and(
         pattern ? ilike(dbt.preset.code, pattern) : undefined,
+        tags?.length ? arrayContains(dbt.preset.tags, tags) : undefined,
         createdBy ? eq(dbt.preset.createdBy, createdBy) : undefined,
       ),
     );
@@ -33,17 +34,18 @@ export class PresetService {
   }
 
   async create(preset: PresetCreateDto) {
-    await this.presets.create(preset);
+    return await this.presets.create(preset);
   }
 
-  async update(id: string, preset: PresetUpdateDto) {
+  async update(id: string, { changes, ...preset }: PresetUpdateDto) {
     const real = await this.presets.update(id, preset);
     if (!real) {
       throw new NotFoundException(
         'preset not found or you do not have permission to update it.',
       );
     }
-    await this.presets.change(real.id, preset.changes);
+    if (changes) await this.presets.change(real.id, changes);
+    return real;
   }
 
   async delete(id: string) {
@@ -53,6 +55,7 @@ export class PresetService {
         'preset not found or you do not have permission to update it.',
       );
     }
+    return real;
   }
 
   async catalog(id: string) {
@@ -68,6 +71,9 @@ export class PresetService {
         throw new NotFoundException(`preset ${id} item ${path} is not found.`);
       }
       return result;
+    },
+    list: async (id: string, type?: string) => {
+      return await this.presets.items.list(id, type);
     },
   };
 }
