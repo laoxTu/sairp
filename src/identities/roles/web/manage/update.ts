@@ -1,12 +1,6 @@
 import { KeyValuePipe } from '@angular/common';
 import { Component, effect, inject, input, signal } from '@angular/core';
-import {
-  form,
-  FormField,
-  FormRoot,
-  pattern,
-  required,
-} from '@angular/forms/signals';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { FloatLabelModule } from 'primeng/floatlabel';
@@ -14,21 +8,16 @@ import { InputTextModule } from 'primeng/inputtext';
 import { LabelModule } from 'primeng/label';
 
 import { ComponentBase, FormsService } from '@/generals/web/components.js';
+import { forms } from '@/generals/web/utils.js';
+import { generals, roles } from '@/generated/web/i18n.js';
 import { RoleUpdateDto } from '@g/dtos.js';
 import { RoleProxy } from '@g/web/proxy.js';
 import { PermissionGroup } from '@g/web/types.js';
 
-interface RoleUpdateView extends Omit<RoleUpdateDto, 'grants'> {
-  grants: Record<string, boolean | undefined>;
-}
-
-function defaultValue(): RoleUpdateView {
-  return {
-    code: '',
-    name: '',
-    grants: {},
-  };
-}
+const fc = forms.restrict<RoleUpdateDto>()(['code', 'name'], {
+  code: '',
+  name: '',
+});
 
 function nextGrant(value: boolean | undefined) {
   switch (value) {
@@ -59,11 +48,15 @@ function nextGrant(value: boolean | undefined) {
   templateUrl: `./update.html`,
 })
 export class RoleUpdateComponent extends ComponentBase {
-  protected readonly forms = inject(FormsService);
-  protected readonly roles = inject(RoleProxy);
-  permissions = input.required<Record<string, PermissionGroup>>();
-  id = input.required<string>();
-  submit = input.required<(id: string, dto: RoleUpdateDto) => Promise<void>>();
+  readonly forms = inject(FormsService);
+  readonly roles = inject(RoleProxy);
+  readonly permissions = input.required<Record<string, PermissionGroup>>();
+  readonly id = input.required<string>();
+  readonly submit =
+    input.required<(id: string, dto: RoleUpdateDto) => Promise<void>>();
+  readonly grants = signal<Record<string, boolean | undefined>>({});
+  readonly entity = signal(fc.default());
+
   constructor() {
     super();
     effect(async () => {
@@ -71,29 +64,21 @@ export class RoleUpdateComponent extends ComponentBase {
 
       try {
         const role = await this.roles.get(id);
-        this.entity.set({
-          ...role,
-          grants: Object.fromEntries(
-            role.grants?.map((u) => [u.code, u.active]) ?? [],
-          ),
-        });
+        this.grants.set(
+          Object.fromEntries(role.grants?.map((u) => [u.code, u.active]) ?? []),
+        );
+        this.entity.set(fc.mapAtob(role));
       } catch (err) {
         await this.handle(err);
       }
     });
   }
 
-  protected readonly entity = signal<RoleUpdateView>(defaultValue());
-
-  protected grant(key: string) {
-    this.entity.update((entity) => {
-      const grants = entity.grants;
+  grant(key: string) {
+    this.grants.update((grants) => {
       return {
-        ...entity,
-        grants: {
-          ...grants,
-          [key]: nextGrant(grants[key]),
-        },
+        ...grants,
+        [key]: nextGrant(grants[key]),
       };
     });
   }
@@ -101,15 +86,9 @@ export class RoleUpdateComponent extends ComponentBase {
   protected readonly form = form(
     this.entity,
     (path) => {
-      required(path.code, {
-        message: $localize`:@@warn-code_required:必须输入编码。`,
-      });
-      required(path.name, {
-        message: $localize`:@@warn-name_required:必须输入名称。`,
-      });
-      pattern(path.code, /^[a-zA-Z0-9_]+$/, {
-        message: $localize`:@@warn-code_invalid:编码只能包含字母、数字和下划线。`,
-      });
+      forms.validate.required(path.code, generals.dict.code);
+      forms.validate.required(path.name, generals.dict.name);
+      forms.validate.code(path.code);
     },
     {
       submission: {
@@ -118,7 +97,7 @@ export class RoleUpdateComponent extends ComponentBase {
             const entity = field().value();
             await this.submit()(this.id(), {
               ...entity,
-              grants: Object.entries(entity.grants)
+              grants: Object.entries(this.grants())
                 .filter((u) => u[1] !== undefined)
                 .map((u) => ({
                   code: u[0],
@@ -126,7 +105,7 @@ export class RoleUpdateComponent extends ComponentBase {
                 })),
             });
             await this.message.success(
-              $localize`:@@info-update_success-1:成功更新${$localize`:@@role-1:角色[${entity.name}:role:]`}:item:`,
+              generals.success.update(roles.name(entity)),
             );
           } catch (err) {
             await this.handle(err);

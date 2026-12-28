@@ -1,17 +1,17 @@
 <div class="flex justify-between">
   <div class="space-y-4 max-w-xl">
-    <h1 class="text-3xl font-bold text-zinc-900" i18n="@@role_management-title"
-      >角色与权限</h1
-    >
-    <p
-      class="text-sm font-normal text-zinc-500"
-      i18n="@@role_management-description"
-      >创建角色以及配置角色的权限。</p
-    >
+    <h1 class="text-3xl font-bold text-zinc-900">{{
+      i18n.roles.manage.title
+    }}</h1>
+    <p class="text-sm font-normal text-zinc-500">{{
+      i18n.roles.manage.description
+    }}</p>
   </div>
 
-  <div class="flex gap-2 items-end">
-    <role-create [submit]="create" />
+  <div class="flex gap-2 items-end"
+    ><button pButton (click)="createRef()?.show()">
+      <i class="pi pi-plus"></i><span>{{ i18n.generals.dict.create }}</span>
+    </button>
   </div>
 </div>
 <div class="flex-1 flex gap-6">
@@ -68,10 +68,11 @@
         [submit]="update"
       />
     } @else {
-      <div class="m-auto" i18n="@@info-role_select">请选择一个角色</div>
+      <div class="m-auto">{{ i18n.generals.info.select(i18n.users.id) }}</div>
     }
   </div>
 </div>
 <div>
+  <role-create [submit]="create" />
   <p-contextmenu #rcm [model]="menus" />
 </div>

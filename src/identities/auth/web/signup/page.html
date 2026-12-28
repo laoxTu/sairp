@@ -21,7 +21,7 @@
           [formField]="signUp.email"
           [class.p-invalid]="emailInvalid"
         />
-        <label for="signup-email" i18n="@@email">邮箱</label>
+        <label for="signup-email"> {{ i18n.identities.dict.email }}</label>
       </p-floatlabel>
 
       <small [class.hidden]="!emailInvalid" class="error-tip">{{
@@ -52,7 +52,9 @@
             }
           </p-inputicon>
         </p-icon-field>
-        <label for="signup-password" i18n="@@password">密码</label>
+        <label for="signup-password">
+          {{ i18n.identities.dict.password }}</label
+        >
       </p-floatlabel>
       @let strengthInfo = forms.getPasswordStrength(model().password);
       <div class="flex py-1 gap-2" [class.hidden]="!strengthInfo">
@@ -80,12 +82,11 @@
       class="w-full"
       type="submit"
       [disabled]="signUp().submitting()"
-      i18n="@@signup"
     >
       @if (signUp().submitting()) {
         <i class="pi pi-spinner animate-spin"></i>
       }
-      注册
+      {{ i18n.identities.dict.signup }}
     </button>
   </form>
 </p-card>

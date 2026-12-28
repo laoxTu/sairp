@@ -1,3 +1,4 @@
+import { identities } from '@/identities/web/i18n.js';
 import {
   PermissionConfigureContext,
   PermissionContributor,
@@ -7,10 +8,10 @@ export class IdentityPermissionContributor implements PermissionContributor {
   key = 'identity';
   configure(context: PermissionConfigureContext) {
     context.permissions['admin'] = {
-      name: $localize`:@@admin:管理员`,
+      name: identities.dict.admin,
       items: [
         {
-          name: $localize`:@@admin:管理员`,
+          name: identities.dict.admin,
           code: 'admin',
         },
       ],

@@ -61,7 +61,7 @@ export class PresetListComponent extends ComponentBase {
   );
   visible = signal(false);
 
-  open() {
+  show() {
     this.request.set(defaultRequest());
     this.list.refresh();
     this.visible.set(true);

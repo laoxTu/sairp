@@ -1,11 +1,5 @@
 import { Component, inject, input, signal } from '@angular/core';
-import {
-  email,
-  form,
-  FormField,
-  FormRoot,
-  required,
-} from '@angular/forms/signals';
+import { email, form, FormField, FormRoot } from '@angular/forms/signals';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { FloatLabelModule } from 'primeng/floatlabel';
@@ -17,23 +11,20 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { TagModule } from 'primeng/tag';
 
 import { ComponentBase, FormsService } from '@/generals/web/components.js';
+import { forms } from '@/generals/web/utils.js';
+import { generals, identities, users } from '@/generated/web/i18n.js';
 import { UserCreateDto } from '@g/dtos.js';
 
-type UserCreateView = UserCreateDto & {
-  name: string;
-};
-
-function defaultValue(): UserCreateView {
-  return {
-    name: '',
-    avatar: '',
-    email: '',
-    password: '',
-    desc: {},
+const fc = forms.restrict<UserCreateDto>()(
+  ['email', 'name', 'password', 'lock', 'verified'],
+  {
     verified: false,
     lock: false,
-  };
-}
+    name: '',
+    password: '',
+    email: '',
+  },
+);
 
 @Component({
   imports: [
@@ -54,44 +45,29 @@ function defaultValue(): UserCreateView {
 })
 export class UserCreateComponent extends ComponentBase {
   protected readonly forms = inject(FormsService);
-  protected readonly _visible = signal(false);
-  get visible() {
-    return this._visible();
+  protected visible = signal(false);
+  hide() {
+    return this.visible.set(false);
   }
-  set visible(visible: boolean) {
-    if (visible) {
-      this.entity.set(defaultValue());
-      this.form().reset();
-    }
-    this._visible.set(visible);
+  show() {
+    this.entity.set(fc.default());
+    this.form().reset();
+    this.visible.set(true);
   }
   mask = true;
 
-  readonly i18n = (() => {
-    const item = $localize`:@@user:用户`;
-    return {
-      title: $localize`:@@new-1:新建${item}:item:`,
-    };
-  })();
+  protected readonly entity = signal(fc.default());
 
-  protected readonly entity = signal<UserCreateView>(defaultValue());
-
-  submit = input.required<(dto: UserCreateView) => Promise<void>>();
+  submit = input.required<(dto: UserCreateDto) => Promise<void>>();
 
   protected readonly form = form(
     this.entity,
     (path) => {
-      required(path.email, {
-        message: $localize`:@@warn-email_required:必须输入邮箱。`,
-      });
-      required(path.name, {
-        message: $localize`:@@warn-name_required:必须输入名称。`,
-      });
-      required(path.password, {
-        message: $localize`:@@warn-password_required:必须输入密码。`,
-      });
+      forms.validate.required(path.email, identities.dict.email);
+      forms.validate.required(path.name, generals.dict.name);
+      forms.validate.required(path.password, identities.dict.password);
       email(path.email, {
-        message: $localize`:@@warn-email_invalid:邮箱格式不正确。`,
+        message: identities.warn.emailInvalid,
       });
     },
     {
@@ -99,11 +75,11 @@ export class UserCreateComponent extends ComponentBase {
         action: async (field) => {
           try {
             const entity = field().value();
-            await this.submit()(entity);
+            await this.submit()(fc.mapBtoa(entity, ['password']));
             await this.message.success(
-              $localize`:@@info-create_success-1:成功创建${$localize`:@@user-1:用户[${entity.name}:user:]`}:item:`,
+              generals.success.create(users.name(entity)),
             );
-            this.visible = false;
+            this.hide();
           } catch (err) {
             await this.handle(err);
           }

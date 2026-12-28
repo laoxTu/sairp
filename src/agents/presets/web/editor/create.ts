@@ -1,11 +1,5 @@
 import { Component, inject, input, signal } from '@angular/core';
-import {
-  form,
-  FormField,
-  FormRoot,
-  pattern,
-  required,
-} from '@angular/forms/signals';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { FloatLabelModule } from 'primeng/floatlabel';
@@ -13,6 +7,8 @@ import { InputTagsModule } from 'primeng/inputtags';
 import { InputTextModule } from 'primeng/inputtext';
 
 import { ComponentBase, FormsService } from '@/generals/web/components.js';
+import { forms } from '@/generals/web/utils.js';
+import { generals, presets } from '@/generated/web/i18n.js';
 
 import { PresetCreateDto } from '../../dto.js';
 
@@ -42,14 +38,8 @@ export class PresetCreateComponent extends ComponentBase {
   submit = input.required<(dto: PresetCreateDto) => Promise<void>>();
 
   protected visible = signal(false);
-  readonly i18n = (() => {
-    const item = $localize`:@@preset:预设`;
-    return {
-      title: $localize`:@@new-1:新建${item}:item:`,
-    };
-  })();
 
-  open() {
+  show() {
     this.entity.set(defaultValue());
     this.form().reset();
     this.visible.set(true);
@@ -64,12 +54,8 @@ export class PresetCreateComponent extends ComponentBase {
   protected readonly form = form(
     this.entity,
     (path) => {
-      required(path.code, {
-        message: $localize`:@@warn-code_required:必须输入编码。`,
-      });
-      pattern(path.code, /^[a-zA-Z0-9_]+$/, {
-        message: $localize`:@@warn-code_invalid:编码只能包含字母、数字和下划线。`,
-      });
+      forms.validate.required(path.code, generals.dict.code);
+      forms.validate.code(path.code);
     },
     {
       submission: {
@@ -78,7 +64,7 @@ export class PresetCreateComponent extends ComponentBase {
             const entity = field().value();
             await this.submit()(entity);
             await this.message.success(
-              $localize`:@@info-create_success-1:成功创建${$localize`:@@preset-1:预设[${entity.code}:preset:]`}:item:`,
+              generals.success.create(presets.code(entity)),
             );
             this.hide();
           } catch (err) {

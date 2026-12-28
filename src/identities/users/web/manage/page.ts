@@ -10,6 +10,9 @@ import { InputTextModule } from 'primeng/inputtext';
 import { PaginatorModule } from 'primeng/paginator';
 
 import { ComponentBase, Pagination } from '@/generals/web/components.js';
+import { generals } from '@/generals/web/i18n.js';
+import { forms } from '@/generals/web/utils.js';
+import { users } from '@/generated/web/i18n.js';
 import {
   RoleListDto,
   UserCreateDto,
@@ -24,15 +27,9 @@ import { UserService } from '../service.js';
 import { UserCreateComponent } from './create.js';
 import { UserUpdateComponent } from './update.js';
 
-type UserRequestView = Omit<UserRequestDto, 'skip' | 'count'> & {
-  filter: string;
-};
-
-function defaultRequest(): UserRequestView {
-  return {
-    filter: '',
-  };
-}
+const fc = forms.restrict<UserRequestDto>()(['filter'], {
+  filter: '',
+});
 
 @Component({
   imports: [
@@ -69,8 +66,10 @@ export class UserManagePage extends ComponentBase implements OnInit {
   );
   roles: RoleListDto[] = [];
 
-  protected contextmenu = viewChild<ContextMenu>('ucm');
-  protected updateRef = viewChild(UserUpdateComponent);
+  protected readonly request = signal(fc.default());
+  protected readonly contextmenu = viewChild<ContextMenu>('ucm');
+  protected readonly updateRef = viewChild(UserUpdateComponent);
+  protected readonly createRef = viewChild(UserCreateComponent);
   protected menus: MenuItem[] = [];
 
   async ngOnInit() {
@@ -85,12 +84,12 @@ export class UserManagePage extends ComponentBase implements OnInit {
   onContextMenu(event: Event, user: UserListDto) {
     this.menus = [
       {
-        label: $localize`:@@update:更新`,
+        label: generals.dict.update,
         icon: 'pi pi-pen-to-square',
         command: () => this.prepareUpdate(user),
       },
       {
-        label: $localize`:@@delete:删除`,
+        label: generals.dict.delete,
         icon: 'pi pi-trash',
         linkClass: 'text-red-500! dark:text-red-400!',
         iconClass: 'text-red-500! dark:text-red-400!',
@@ -99,9 +98,6 @@ export class UserManagePage extends ComponentBase implements OnInit {
     ];
     this.contextmenu()!.show(event);
   }
-
-  protected readonly request = signal<UserRequestView>(defaultRequest());
-
   protected readonly form = form(this.request, () => {}, {
     submission: {
       action: async (field) => {
@@ -120,7 +116,7 @@ export class UserManagePage extends ComponentBase implements OnInit {
   protected async prepareUpdate(dto: UserListDto) {
     try {
       const user = await this.proxy.get(dto.id);
-      this.updateRef()?.open(dto.id, user);
+      this.updateRef()?.show(dto.id, user);
     } catch (err) {
       await this.handle(err);
     }
@@ -134,18 +130,13 @@ export class UserManagePage extends ComponentBase implements OnInit {
   protected delete = async (user: UserListDto) => {
     try {
       if (
-        await this.message.confirm(
-          $localize`:@@info-delete_confirm-1:确定要删除${$localize`:@@user-1:用户[${user.name}:user:]`}:item:吗？`,
-          {
-            icon: 'pi pi-trash',
-          },
-        )
+        await this.message.confirm(generals.confirm.delete(users.name(user)), {
+          icon: 'pi pi-trash',
+        })
       ) {
         await this.proxy.delete(user.id);
         this.list.update({});
-        await this.message.success(
-          $localize`:@@info-delete_success-1:已成功删除${$localize`:@@user-1:用户[${user.name}:user:]`}:item:`,
-        );
+        await this.message.success(generals.success.delete(users.name(user)));
       }
     } catch (err) {
       await this.handle(err);

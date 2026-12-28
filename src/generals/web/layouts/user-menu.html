@@ -18,6 +18,7 @@
     </a>
   </ng-template>
   <ng-template #end>
-    <user-item class="size-8" (load)="load.emit()" />
+    <locale-switcher />
+    <user-item style="--avatar-size: 40px" (load)="load.emit()" />
   </ng-template>
 </p-megamenu>

@@ -1,0 +1,69 @@
+<p-dialog
+  [(visible)]="visible"
+  [style]="forms.styles.popup"
+  [header]="i18n.generals.dict.create"
+>
+  <form [formRoot]="form" class="flex flex-col">
+    <div class="grid grid-cols-1 py-2 gap-4 min-h-32">
+      <div class="flex flex-col">
+        <p-floatlabel variant="on">
+          <input
+            id="create-name"
+            pInputText
+            fluid
+            [formField]="form.name"
+            [class.p-invalid]="forms.invalid(form.name())"
+          />
+          <label for="create-name">{{i18n.generals.dict.name}</label>
+        </p-floatlabel>
+
+        <small [class.hidden]="!forms.invalid(form.name())" class="error-tip">{{
+          forms.error(form.name())
+        }}</small>
+      </div>
+      <div class="flex flex-col">
+        <p-floatlabel variant="on">
+          <p-select
+            id="create-assistant"
+            fluid
+            [options]="assistants()"
+            [(ngModel)]="provider"
+          />
+          <label for="create-assistant">{{i18n.models.dict.assistant}</label>
+        </p-floatlabel>
+      </div>
+      <div class="flex flex-col">
+        <p-floatlabel variant="on">
+          <input
+            id="create-secret"
+            pInputText
+            fluid
+            [formField]="form.secret"
+            [class.p-invalid]="forms.invalid(form.secret())"
+          />
+          <label for="create-name">{{i18n.generals.dict.name}</label>
+        </p-floatlabel>
+
+        <small
+          [class.hidden]="!forms.invalid(form.secret())"
+          class="error-tip"
+          >{{ forms.error(form.secret()) }}</small
+        >
+      </div>
+
+      @let ai = assistant();
+      @if (ai) {
+        <ng-container
+          *ngComponentOutlet="ai[1].component; inputs: { entity: entity() }"
+        />
+      }
+    </div>
+
+    <div class="flex justify-end gap-2">
+      <button type="button" pButton severity="secondary" (click)="hide()">{{
+        i18n.generals.dict.cancel
+      }}</button>
+      <button pButton type="submit">{{ i18n.generals.dict.create }}</button>
+    </div>
+  </form>
+</p-dialog>

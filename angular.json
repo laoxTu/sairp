@@ -50,7 +50,7 @@
             "loader": {
               ".ttf": "file"
             },
-            "localize": true,
+            "localize": false,
             "outputPath": {
               "base": "dist/web",
               "browser": ""
@@ -82,14 +82,6 @@
             "tsConfig": "web/tsconfig.spec.json"
           }
         }
-      },
-      "i18n": {
-        "locales": {
-          "en-US": {
-            "translation": "web/locale/messages.en-US.xlf"
-          }
-        },
-        "sourceLocale": "zh"
       },
       "prefix": "app",
       "projectType": "application",

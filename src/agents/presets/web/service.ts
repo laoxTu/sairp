@@ -21,10 +21,6 @@ import {
 export class PresetSpaceService extends SpaceService {
   readonly proxy = inject(PresetProxy);
   readonly presets = new Map<string, PresetDto>();
-  readonly i18n = {
-    preset: $localize`:@@preset:预设`,
-    preset_1: (code: string) => $localize`:@@preset-1:预设[${code}:preset:]`,
-  };
 
   constructor() {
     super();
@@ -46,9 +42,7 @@ export class PresetSpaceService extends SpaceService {
   override async createTreeFolder() {
     const { current } = this.session().tree();
     if (current && !current?.folder) {
-      await this.message.warn(
-        $localize`:@@warn-preset-root-create:禁止在非预设目录创建项目`,
-      );
+      await this.message.warn(this.i18n.presets.warn.forbidCreateInRoot);
       return;
     }
 
@@ -58,9 +52,7 @@ export class PresetSpaceService extends SpaceService {
   override async createTreeMember(type: string) {
     const { current } = this.session().tree();
     if (current && !current?.folder) {
-      await this.message.warn(
-        $localize`:@@warn-preset-root-create:禁止在非预设目录创建项目`,
-      );
+      await this.message.warn(this.i18n.presets.warn.forbidCreateInRoot);
       return;
     }
 
@@ -104,7 +96,7 @@ export class PresetSpaceService extends SpaceService {
     const target = folder.folders.get(code);
     if (!preset || !target)
       throw new Error(
-        $localize`:@@warn-not_found-1:未找到${this.i18n.preset_1(code)}`,
+        this.i18n.generals.warn.notFound(this.i18n.presets.code(code)),
       );
     await this.proxy.delete(preset.id);
     target.delete();
@@ -136,11 +128,12 @@ export class PresetSpaceService extends SpaceService {
     const { paths, code, ...preset } = await this.proxy.catalog(id);
     this.presets.set(code, { code, ...preset });
     const origin = folder.folders.get(code);
-    const i18n_reloadPreset = $localize`:@@reload-1:重载${this.i18n.preset}:item:`;
     if (
       origin &&
       !(await this.message.confirm(
-        $localize`:@@warn-ensure-1:是否确认${i18n_reloadPreset}？`,
+        this.i18n.generals.confirm.ensure(
+          this.i18n.generals.item.reload(this.i18n.presets.code(code)),
+        ),
       ))
     )
       return;
@@ -170,7 +163,7 @@ export class PresetSpaceService extends SpaceService {
     const target = folder.folders.get(code);
     if (!preset || !target)
       throw new Error(
-        $localize`:@@warn-not_found-1:未找到${this.i18n.preset_1(code)}`,
+        this.i18n.generals.warn.notFound(this.i18n.presets.code(code)),
       );
     const changes = target.solveChanges();
     await this.proxy.update(preset.id, {

@@ -1,10 +1,7 @@
-<button pButton (click)="visible = true">
-  <i class="pi pi-plus"></i><span>{{ i18n.title }}</span>
-</button>
 <p-dialog
   [(visible)]="visible"
   [style]="forms.styles.popup"
-  [header]="i18n.title"
+  [header]="i18n.generals.item.new(i18n.users.id)"
 >
   <form [formRoot]="form" class="flex flex-col">
     <div class="grid grid-cols-1 py-2 gap-4 min-h-32">
@@ -17,7 +14,7 @@
             [formField]="form.email"
             [class.p-invalid]="forms.invalid(form.email())"
           />
-          <label for="create-email" i18n="@@email">邮箱</label>
+          <label for="create-email">{{ i18n.identities.dict.email }}</label>
         </p-floatlabel>
 
         <small
@@ -36,7 +33,7 @@
             [formField]="form.name"
             [class.p-invalid]="forms.invalid(form.name())"
           />
-          <label for="create-name" i18n="@@name">名称</label>
+          <label for="create-name">{{ i18n.generals.dict.name }}</label>
         </p-floatlabel>
 
         <small [class.hidden]="!forms.invalid(form.name())" class="error-tip">{{
@@ -60,7 +57,9 @@
               <i [class]="mask ? 'pi pi-eye' : 'pi pi-eye-slash'"></i>
             </p-inputicon>
           </p-icon-field>
-          <label for="create-password" i18n="@@password">密码</label>
+          <label for="create-password">{{
+            i18n.identities.dict.password
+          }}</label>
         </p-floatlabel>
         @let strengthInfo = forms.getPasswordStrength(entity().password);
         <div class="flex py-1 gap-2" [class.hidden]="!strengthInfo">
@@ -86,15 +85,10 @@
     </div>
 
     <div class="flex justify-end gap-2">
-      <button
-        type="button"
-        pButton
-        severity="secondary"
-        (click)="visible = false"
-        i18n="@@cancel"
-        >取消</button
-      >
-      <button pButton type="submit" i18n="@@create">创建</button>
+      <button type="button" pButton severity="secondary" (click)="hide()">{{
+        i18n.generals.dict.cancel
+      }}</button>
+      <button pButton type="submit">{{ i18n.generals.dict.create }}</button>
     </div>
   </form>
 </p-dialog>

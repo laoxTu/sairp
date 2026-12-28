@@ -6,6 +6,7 @@ import { RippleModule } from 'primeng/ripple';
 
 import { ComponentBase, LogoComponent } from '@/generals/web/components.js';
 import { UserItemComponent } from '@/generals/web/layouts/user-item.js';
+import { LocaleSwitcherComponent } from '@/generals/web/localization/switcher.js';
 import { AuthService } from '@/identities/auth/web/index.js';
 import { UserService } from '@/identities/users/web/service.js';
 
@@ -16,6 +17,7 @@ import { UserService } from '@/identities/users/web/service.js';
     ButtonModule,
     LogoComponent,
     UserItemComponent,
+    LocaleSwitcherComponent,
   ],
   selector: 'user-menu',
   templateUrl: './user-menu.html',

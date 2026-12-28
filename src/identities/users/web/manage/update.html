@@ -9,8 +9,8 @@
     <form [formRoot]="form" class="size-full flex flex-col p-4">
       <p-tabs value="general">
         <p-tablist>
-          <p-tab value="general" i18n="@@user-info">用户信息</p-tab>
-          <p-tab value="roles" i18n="@@role">角色</p-tab>
+          <p-tab value="general">{{ i18n.users.dict.info }}</p-tab>
+          <p-tab value="roles">{{ i18n.roles.id }}</p-tab>
         </p-tablist>
         <p-tabpanels>
           <p-tabpanel value="general">
@@ -24,7 +24,9 @@
                     [formField]="form.email"
                     [class.p-invalid]="forms.invalid(form.email())"
                   />
-                  <label for="update-email" i18n="@@email">邮箱</label>
+                  <label for="update-email">{{
+                    i18n.identities.dict.email
+                  }}</label>
                 </p-floatlabel>
 
                 <small
@@ -43,7 +45,7 @@
                     [formField]="form.name"
                     [class.p-invalid]="forms.invalid(form.name())"
                   />
-                  <label for="update-name" i18n="@@name">名称</label>
+                  <label for="update-name">{{ i18n.generals.dict.name }}</label>
                 </p-floatlabel>
 
                 <small
@@ -67,7 +69,9 @@
                       <i [class]="mask ? 'pi pi-eye' : 'pi pi-eye-slash'"></i>
                     </p-inputicon>
                   </p-icon-field>
-                  <label for="update-password" i18n="@@password">密码</label>
+                  <label for="update-password">{{
+                    i18n.identities.dict.password
+                  }}</label>
                 </p-floatlabel>
                 @let strengthInfo =
                   forms.getPasswordStrength(entity().password);
@@ -99,13 +103,9 @@
                     [binary]="true"
                     inputId="update-verified"
                   />
-                  <label
-                    pLabel
-                    for="update-verified"
-                    class="text-sm"
-                    i18n="@@email-validated"
-                    >已校验邮箱</label
-                  >
+                  <label pLabel for="update-verified" class="text-sm">{{
+                    i18n.identities.dict.emailVerified
+                  }}</label>
                 </div>
 
                 <div class="flex items-center gap-2">
@@ -114,13 +114,9 @@
                     [binary]="true"
                     inputId="update-lock"
                   />
-                  <label
-                    pLabel
-                    for="update-verified"
-                    class="text-sm"
-                    i18n="@@locked"
-                    >已锁定</label
-                  >
+                  <label pLabel for="update-verified" class="text-sm">{{
+                    i18n.identities.dict.locked
+                  }}</label>
                 </div>
               </div>
             </div>
@@ -128,7 +124,6 @@
           <p-tabpanel value="roles">
             <div class="grid grid-cols-2 min-h-32 gap-4 py-2">
               <p-checkbox class="hidden!" />
-              @let selectRoles = entity().roles;
               @for (item of roles(); track item.id) {
                 <div class="flex items-center gap-2" (click)="selectRole(item)">
                   <div class="p-checkbox p-component">
@@ -137,10 +132,10 @@
                         class="hidden"
                         type="checkbox"
                         [id]="item.code"
-                        [checked]="selectRoles.has(item.id)"
+                        [checked]="selectRoles().has(item.id)"
                         (click)="selectRole(item)"
                       />
-                      @if (selectRoles.has(item.id)) {
+                      @if (selectRoles().has(item.id)) {
                         <i class="p-checkbox-icon pi pi-check"></i>
                       }
                     </div>
@@ -156,15 +151,10 @@
       </p-tabs>
 
       <div class="flex justify-end gap-2">
-        <button
-          type="button"
-          pButton
-          severity="secondary"
-          (click)="visible = false"
-          i18n="@@cancel"
-          >取消</button
-        >
-        <button pButton type="submit" i18n="@@update">更新</button>
+        <button type="button" pButton severity="secondary" (click)="hide()">{{
+          i18n.generals.dict.cancel
+        }}</button>
+        <button pButton type="submit">{{ i18n.generals.dict.update }}</button>
       </div>
     </form>
   </ng-template>

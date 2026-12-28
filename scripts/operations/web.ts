@@ -80,6 +80,7 @@ export async function generateWeb(root: string, descriptors: Descriptor[]) {
   await fs.mkdir(path.join(root, 'src/generated/web'), { recursive: true });
   await generateRoutes(root, descriptors);
   await generateProvides(root, descriptors);
+  await generateExports(root, descriptors, 'web/i18n');
   await generateExports(root, descriptors, 'web/proxy');
   await generateExports(root, descriptors, 'web/providers');
   await generateExports(root, descriptors, 'web/types');

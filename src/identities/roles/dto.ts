@@ -10,12 +10,10 @@ export const roleRequestSchema = pagedRequestSchema.extend({
 
 export type RoleRequestDto = z.infer<typeof roleRequestSchema>;
 
-export const roleSchema = z.object({
-  code: z.string().min(3).max(32).nonempty(),
-  name: z.string().min(3).max(128).nonempty(),
-});
-
-export type RoleDtoBase = z.infer<typeof roleSchema>;
+export type RoleDtoBase = {
+  code: string;
+  name: string;
+};
 
 export interface GrantDto {
   code: string;
@@ -29,13 +27,19 @@ export interface RoleDto extends RoleDtoBase, Entity {
   grants?: GrantDto[];
 }
 
-export const roleUpdateSchema = roleSchema.extend({});
+export const roleUpdateSchema = z.object({
+  code: z.string().min(3).max(32).nonempty(),
+  name: z.string().min(3).max(128).nonempty(),
+});
 
 export type RoleUpdateDto = z.infer<typeof roleUpdateSchema> & {
   grants?: GrantDto[];
 };
 
-export const roleCreateSchema = roleSchema.extend({});
+export const roleCreateSchema = z.object({
+  code: z.string().min(3).max(32).nonempty(),
+  name: z.string().min(3).max(128).nonempty(),
+});
 
 export type RoleCreateDto = z.infer<typeof roleCreateSchema> & {
   desc: unknown;

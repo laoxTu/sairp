@@ -3,7 +3,9 @@ import { MenuItem } from 'primeng/api';
 import { v7 } from 'uuid';
 
 import { ServiceBase } from '@/generals/web/components.js';
+import { generals } from '@/generals/web/i18n.js';
 import { defaultEditor } from '@/spaces/web/editors/default.js';
+import { spaces } from '@/spaces/web/i18n.js';
 
 import {
   ItemDescriptor,
@@ -63,35 +65,35 @@ export abstract class SpaceService extends ServiceBase {
     const index = members.indexOf(member);
     items.push(
       {
-        label: $localize`:@@close-tag:关闭标签`,
+        label: spaces.close.id,
         command: () => {
           window.delete((u) => u === member);
           this.refreshWindow();
         },
       },
       {
-        label: $localize`:@@close-tag_other:关闭其它标签`,
+        label: spaces.close.other,
         command: () => {
           window.delete((u) => u !== member);
           this.refreshWindow();
         },
       },
       {
-        label: $localize`:@@close-tag_all:关闭所有标签`,
+        label: spaces.close.all,
         command: () => {
           window.delete(() => true);
           this.refreshWindow();
         },
       },
       {
-        label: $localize`:@@close-tag_left:关闭左侧标签`,
+        label: spaces.close.left,
         command: () => {
           window.delete((_, i) => i < index);
           this.refreshWindow();
         },
       },
       {
-        label: $localize`:@@close-tag_right:关闭右侧标签`,
+        label: spaces.close.right,
         command: () => {
           window.delete((_, i) => i > index);
           this.refreshWindow();
@@ -140,9 +142,7 @@ export abstract class SpaceService extends ServiceBase {
   async deleteTreeNode() {
     const { tree } = this.session();
     if (
-      await this.message.confirm(
-        $localize`:@@info-delete_confirm:确定要删除${$localize`:@@target:目标`}:item:吗？`,
-      )
+      await this.message.confirm(generals.confirm.delete(generals.dict.target))
     ) {
       for (const node of tree().actives) {
         node.delete();
@@ -170,9 +170,7 @@ export abstract class SpaceService extends ServiceBase {
     for (const item of nodes) {
       if (item instanceof SpaceTreeFolder) {
         if (folder.path.startsWith(item.path + '/')) {
-          await this.message.error(
-            $localize`:@@warn-space-copy_target_invalid:不可以复制到内部文件夹！`,
-          );
+          await this.message.error(spaces.warn.copyTargetInvalid);
           return;
         }
         hasSameName ||= folder !== item.folder && folder.folders.has(item.name);
@@ -181,11 +179,7 @@ export abstract class SpaceService extends ServiceBase {
       }
     }
     if (hasSameName)
-      if (
-        !(await this.message.confirm(
-          $localize`:@@info-cover_file_confirm:是否覆盖所有同名文件？`,
-        ))
-      ) {
+      if (!(await this.message.confirm(spaces.confirm.coverSameNameFile))) {
         return;
       }
     const dict: Record<string, SpaceTreeMember> = {};
@@ -218,9 +212,7 @@ export abstract class SpaceService extends ServiceBase {
           ? current.folder.folders.get(value)
           : current.folder.members.get(value);
       if (target && target.state() !== 'delete') {
-        await this.message.error(
-          $localize`:@@warn-filename_duplicated:当前文件夹已有重名文件。`,
-        );
+        await this.message.error(spaces.warn.existSameNameFile);
       } else {
         const changes = {};
         current.copy(current.folder, value, true, changes);
@@ -308,17 +300,17 @@ export abstract class SpaceService extends ServiceBase {
     this.generateFileMenu(fileMenus);
     items.push(
       {
-        label: $localize`:@@new-1:新建${$localize`:@@file:文件`}:item:`,
+        label: generals.item.new(generals.dict.file),
         items: fileMenus,
       },
       {
-        label: $localize`:@@new-1:新建${$localize`:@@folder:目录`}:item:`,
+        label: generals.item.new(generals.dict.folder),
         command: () => {
           this.createTreeFolder();
         },
       },
       {
-        label: $localize`:@@paste:粘贴`,
+        label: generals.dict.paste,
         shortcut: '⌘+V',
         disabled: !clip(),
         command: () => this.pasteTreeNode(),
@@ -336,22 +328,22 @@ export abstract class SpaceService extends ServiceBase {
     if (current?.folder) {
       items.push(
         {
-          label: $localize`:@@copy:复制`,
+          label: generals.dict.copy,
           shortcut: '⌘+C',
           command: () => this.copyTreeNode(false),
         },
         {
-          label: $localize`:@@cut:剪切`,
+          label: generals.dict.cut,
           shortcut: '⌘+X',
           command: () => this.copyTreeNode(true),
         },
         {
-          label: $localize`:@@rename:重命名`,
+          label: generals.dict.rename,
           shortcut: 'F2',
           command: () => this.onTreeNodeRename(),
         },
         {
-          label: $localize`:@@delete:删除`,
+          label: generals.dict.delete,
           shortcut: 'Delete',
           command: () => this.deleteTreeNode(),
         },
@@ -478,9 +470,7 @@ export abstract class SpaceService extends ServiceBase {
   getDescriptor(type: string) {
     const editor = this.descriptors.get(type);
     if (!editor) {
-      throw new Error(
-        $localize`:@@warn-space-descriptor_not_found:未能找到相应类型目标${type}`,
-      );
+      throw new Error(spaces.warn.invalidDescriptor(type));
     }
     return editor;
   }

@@ -9,6 +9,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ScrollerModule } from 'primeng/scroller';
 
 import { ComponentBase, Virtualization } from '@/generals/web/components.js';
+import { forms } from '@/generals/web/utils.js';
+import { generals, roles } from '@/generated/web/i18n.js';
 import {
   RoleCreateDto,
   RoleListDto,
@@ -22,15 +24,9 @@ import { PermissionGroup } from '@g/web/types.js';
 import { RoleCreateComponent } from './create.js';
 import { RoleUpdateComponent } from './update.js';
 
-type RoleRequestView = Omit<RoleRequestDto, 'skip' | 'count'> & {
-  filter: string;
-};
-
-function defaultRequest(): RoleRequestView {
-  return {
-    filter: '',
-  };
-}
+const fc = forms.restrict<RoleRequestDto>()(['filter'], {
+  filter: '',
+});
 
 @Component({
   imports: [
@@ -60,11 +56,9 @@ export class RoleManagePage extends ComponentBase implements OnInit {
 
   protected permissions: Record<string, PermissionGroup> = null!;
   protected readonly select = signal<RoleListDto | undefined>(undefined);
+  protected readonly createRef = viewChild(RoleCreateComponent);
   protected readonly contextmenu = viewChild<ContextMenu>('rcm');
   protected menus: MenuItem[] = [];
-  protected readonly i18n = {
-    role_1: (name: string) => $localize`:@@role-1:角色[${name}:role:]`,
-  };
 
   async ngOnInit() {
     try {
@@ -76,7 +70,7 @@ export class RoleManagePage extends ComponentBase implements OnInit {
   onContextMenu(event: Event, role: RoleListDto) {
     this.menus = [
       {
-        label: $localize`:@@delete:删除`,
+        label: generals.dict.delete,
         icon: 'pi pi-trash',
         linkClass: 'text-red-500! dark:text-red-400!',
         iconClass: 'text-red-500! dark:text-red-400!',
@@ -86,7 +80,7 @@ export class RoleManagePage extends ComponentBase implements OnInit {
     this.contextmenu()!.show(event);
   }
 
-  protected readonly request = signal<RoleRequestView>(defaultRequest());
+  protected readonly request = signal(fc.default());
 
   protected readonly form = form(this.request, () => {}, {
     submission: {
@@ -111,19 +105,14 @@ export class RoleManagePage extends ComponentBase implements OnInit {
   protected delete = async (role: RoleListDto) => {
     try {
       if (
-        await this.message.confirm(
-          $localize`:@@info-delete_confirm-1:确定要删除${this.i18n.role_1(role.name)}:item:吗？`,
-          {
-            icon: 'pi pi-trash',
-          },
-        )
+        await this.message.confirm(generals.confirm.delete(roles.name(role)), {
+          icon: 'pi pi-trash',
+        })
       ) {
         await this.proxy.delete(role.id);
         this.list.update({});
         if (this.select()?.id === role.id) this.select.set(undefined);
-        await this.message.success(
-          $localize`:@@info-delete_success-1:已成功删除${this.i18n.role_1(role.name)}:item:`,
-        );
+        await this.message.success(generals.success.delete(roles.name(role)));
       }
     } catch (err) {
       await this.handle(err);

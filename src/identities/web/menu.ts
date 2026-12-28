@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 
+import { identities, roles, users } from '@/generated/web/i18n.js';
 import { MenuConfigureContext, MenuContributor } from '@g/web/types.js';
 
 import { AuthService } from '../auth/web/auth.service.js';
@@ -16,7 +17,7 @@ export class IdentityMenuContributor implements MenuContributor {
     const currentUser = await this.auth.currentUserAsync();
     if (currentUser && currentUser.grants.has(admin)) {
       context.items.push({
-        label: $localize`:@@console:控制台`,
+        label: identities.dict.console,
         icon: 'pi pi-sliders-h',
         url: '/console',
       });
@@ -24,12 +25,12 @@ export class IdentityMenuContributor implements MenuContributor {
   }
   configureConsole(context: MenuConfigureContext): void | Promise<void> {
     context.items.push({
-      label: $localize`:@@role:角色`,
+      label: roles.id,
       icon: 'pi pi-shield',
       url: '/console/role',
     });
     context.items.push({
-      label: $localize`:@@user:用户`,
+      label: users.id,
       icon: 'pi pi-user',
       url: '/console/user',
     });

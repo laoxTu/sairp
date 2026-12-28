@@ -9,7 +9,7 @@
       <div class="flex flex-col">
         <p-floatlabel variant="on">
           <input id="create-code" pInputText fluid [formField]="form.code" />
-          <label for="create-code" i18n="@@code">编码</label>
+          <label for="create-code">{{ i18n.generals.dict.code }}</label>
         </p-floatlabel>
 
         <small [class.hidden]="!forms.invalid(form.code())" class="error-tip">{{
@@ -19,20 +19,15 @@
       <div class="flex flex-col">
         <p-floatlabel variant="on">
           <p-inputtags id="create-tags" [formField]="form.tags" fluid />
-          <label for="create-tags" i18n="@@tags">标签</label>
+          <label for="create-tags">{{ i18n.generals.dict.tag }}</label>
         </p-floatlabel>
       </div>
     </div>
     <div class="flex justify-end gap-2">
-      <button
-        type="button"
-        pButton
-        severity="secondary"
-        (click)="hide()"
-        i18n="@@cancel"
-        >取消</button
-      >
-      <button pButton type="submit" i18n="@@update">更新</button>
+      <button type="button" pButton severity="secondary" (click)="hide()">{{
+        i18n.generals.dict.cancel
+      }}</button>
+      <button pButton type="submit">{{ i18n.generals.dict.update }}</button>
     </div>
   </form>
 </p-dialog>

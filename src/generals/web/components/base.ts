@@ -3,8 +3,11 @@ import { inject } from '@angular/core';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 
 import { text } from '@/generals/utils.js';
+import * as i18n from '@/generated/web/i18n.js';
+import { generals } from '@/generated/web/i18n.js';
 
 export abstract class ServiceBase {
+  protected readonly i18n = i18n;
   protected readonly toast = inject(MessageService);
   protected readonly confirmation = inject(ConfirmationService);
   protected readonly errors: Record<string, string> = {};
@@ -19,14 +22,14 @@ export abstract class ServiceBase {
     warn: async (detail: string, summary?: string) => {
       this.toast.add({
         severity: 'warn',
-        summary: summary ?? $localize`:@@warn:警告`,
+        summary: summary ?? generals.dict.warn,
         detail,
       });
     },
     error: async (detail: string, summary?: string) => {
       this.toast.add({
         severity: 'error',
-        summary: summary ?? $localize`:@@error:错误`,
+        summary: summary ?? generals.dict.error,
         detail,
       });
     },
@@ -41,14 +44,14 @@ export abstract class ServiceBase {
       return new Promise((resolve) => {
         this.confirmation.confirm({
           message,
-          header: $localize`:@@ensure:确认`,
+          header: generals.dict.ensure,
           rejectButtonProps: {
-            label: $localize`:@@cancel:取消`,
+            label: generals.dict.cancel,
             severity: 'secondary',
             outlined: true,
           },
           acceptButtonProps: {
-            label: $localize`:@@ensure:确认`,
+            label: generals.dict.ensure,
           },
           accept: () => {
             resolve(true);
@@ -75,11 +78,11 @@ export abstract class ServiceBase {
       } else if ('message' in error && typeof error.message === 'string') {
         detail = error.message;
       } else {
-        detail = $localize`:@@unknown_error:未知的错误`;
+        detail = generals.error.unknownError;
       }
     }
 
-    await this.message.error(detail ?? '', $localize`:@@error:错误`);
+    await this.message.error(detail ?? '', generals.dict.error);
   }
 }
 

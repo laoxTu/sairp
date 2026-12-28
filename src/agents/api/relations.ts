@@ -29,4 +29,5 @@ export default defineRelations(schemas, (r) => ({
       to: r.publish.id,
     }),
   },
+  model: {},
 }));

@@ -1,11 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import {
-  email,
-  form,
-  FormField,
-  FormRoot,
-  required,
-} from '@angular/forms/signals';
+import { email, form, FormField, FormRoot } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -20,6 +14,8 @@ import {
   FormsService,
   LogoComponent,
 } from '@/generals/web/components.js';
+import { forms } from '@/generals/web/utils.js';
+import { identities } from '@/identities/web/i18n.js';
 import type { SignInDto } from '@g/dtos.js';
 
 import { errors } from '../../constants.js';
@@ -54,10 +50,8 @@ export class SignInPage extends ComponentBase {
   constructor() {
     super();
     this.error({
-      [errors.account.invalid.code]:
-        $localize`:@@warn-account_invalid:邮箱或密码不正确。`,
-      [errors.account.locked.code]:
-        $localize`:@@warn-account_locked:您的账号已经锁定，请联系管理员。`,
+      [errors.account.invalid.code]: identities.warn.accountInvalid,
+      [errors.account.locked.code]: identities.warn.accountLocked,
     });
   }
 
@@ -70,15 +64,11 @@ export class SignInPage extends ComponentBase {
   protected readonly signIn = form(
     this.model,
     (path) => {
-      required(path.email, {
-        message: $localize`:@@warn-email_required:必须输入邮箱。`,
-      });
+      forms.validate.required(path.email, identities.dict.email);
       email(path.email, {
-        message: $localize`:@@warn-email_invalid:邮箱格式不正确。`,
+        message: identities.warn.emailInvalid,
       });
-      required(path.password, {
-        message: $localize`:@@warn-password_required:必须输入密码。`,
-      });
+      forms.validate.required(path.password, identities.dict.password);
     },
     {
       submission: {

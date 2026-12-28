@@ -1,0 +1,67 @@
+<div class="flex justify-between">
+  <div class="space-y-4 max-w-xl">
+    <h1 class="text-3xl font-bold text-zinc-900">{{
+      i18n.models.manage.title
+    }}</h1>
+    <p class="text-sm font-normal text-zinc-500">{{i18n.models.manage.desc}</p>
+  </div>
+  <div class="flex gap-2 items-end">
+    <button pButton (click)="createRef()?.show()">
+      <i class="pi pi-plus"></i><span>{{ i18n.generals.dict.create }}</span>
+    </button>
+  </div>
+</div>
+<div class="bg-white/75">
+  <form [formRoot]="form">
+    <p-inputgroup>
+      <input
+        pInputText
+        fluid
+        [formField]="form.filter"
+        i18n-placeholder="@@info-search_user"
+        placeholder="搜索用户"
+      />
+      <p-inputgroup-addon>
+        <button pButton iconOnly variant="text" type="submit">
+          <i class="pi pi-search"></i>
+        </button>
+      </p-inputgroup-addon>
+    </p-inputgroup>
+  </form>
+</div>
+<div class="flex-1">
+  <div
+    class="grid gap-4 grid-flow-dense"
+    [style.grid-template-columns]="`repeat(${colcount}, minmax(0, 1fr))`"
+  >
+    @for (item of list.items(); track item.id) {
+      <div
+        class="card rounded h-20 gap-4 p-4"
+        (click)="this.prepareUpdate(item)"
+        (contextmenu)="onContextMenu($event, item)"
+      >
+        <div class="font-semibold">
+          {{ item.name }}
+        </div>
+        <div>{{ item.provider }}</div>
+      </div>
+    }
+  </div>
+</div>
+<div>
+  <p-paginator
+    (onPageChange)="
+      this.list.update({ count: $event.rows, skip: $event.first }, false)
+    "
+    [first]="this.list.skip"
+    [rows]="this.list.count"
+    [totalRecords]="this.list.total"
+    [rowsPerPageOptions]="[colcount * 4, colcount * 5, colcount * 6]"
+    [showFirstLastIcon]="false"
+  />
+</div>
+<div>
+  <model-update [submit]="update" />
+  <model-create [submit]="create" />
+  <p-contextmenu #ucm [model]="menus" />
+</div>

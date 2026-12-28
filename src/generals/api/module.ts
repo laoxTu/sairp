@@ -1,12 +1,15 @@
 import { Global, Module } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
+
+import { ContributorRegistryManager } from '@/generals/api/contributor.js';
 
 import { DatabaseModule } from '../database/api/module.js';
 
 @Global()
 @Module({
-  imports: [DatabaseModule],
+  imports: [DatabaseModule, DiscoveryModule],
   controllers: [],
-  providers: [],
-  exports: [DatabaseModule],
+  providers: [ContributorRegistryManager],
+  exports: [DatabaseModule, ContributorRegistryManager],
 })
 export class GeneralModule {}

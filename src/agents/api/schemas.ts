@@ -1,6 +1,7 @@
 import { isNull, sql } from 'drizzle-orm';
 import {
   foreignKey,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -12,6 +13,26 @@ import {
 
 import { sCreate, sDelete, sUpdate } from '@/identities/api/constants.js';
 import { sEntry } from '@/spaces/api/constants.js';
+
+export const model = pgTable(
+  'model',
+  {
+    id: uuid()
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    name: text().notNull(),
+    provider: text(),
+    secret: text(),
+    config: jsonb().notNull().default({}),
+    ...sCreate,
+    ...sUpdate,
+    ...sDelete,
+  },
+  (t) => [
+    // 用户索引
+    index('idx_model_create_by').on(t.createdBy),
+  ],
+);
 
 // 编辑中的预设，不保留历史信息
 export const preset = pgTable(
@@ -34,6 +55,8 @@ export const preset = pgTable(
   (t) => [
     // 去除delete的唯一索引
     uniqueIndex('idx_preset').on(t.code).where(isNull(t.deletedAt)),
+    // 用户索引
+    index('idx_preset_create_by').on(t.createdBy),
   ],
 );
 

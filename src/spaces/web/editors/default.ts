@@ -7,6 +7,7 @@ import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 
 import { ComponentBase, FormsService } from '@/generals/web/components.js';
+import { generals } from '@/generals/web/i18n.js';
 import { SpaceEditorFieldComponent } from '@/spaces/web/components/field.js';
 import { ItemDescriptor } from '@/spaces/web/trees/types.js';
 
@@ -46,10 +47,10 @@ export class SpaceDefaultEditorComponent extends ComponentBase {
 }
 
 export const defaultEditor: ItemDescriptor<DefaultEditorContent> = {
-  name: $localize`:@@file:文件`,
+  name: generals.dict.file,
   fields: {
     content: {
-      name: $localize`:@@content:内容`,
+      name: generals.dict.content,
       options: (item) => ({
         language: item.content['language'],
       }),

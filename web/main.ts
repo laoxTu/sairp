@@ -1,58 +1,29 @@
-/// <reference types="@angular/localize" />
-import { registerLocaleData } from '@angular/common';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import zh from '@angular/common/locales/zh';
-import { Component, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { bootstrapApplication } from '@angular/platform-browser';
-import { RouterOutlet } from '@angular/router';
-import { provideMonacoEditor } from 'ngx-monaco-editor-v2';
-import { ConfirmationService, MessageService } from 'primeng/api';
-import { providePrimeNG } from 'primeng/config';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ToastModule } from 'primeng/toast';
+import { loadTranslations } from '@angular/localize';
 
-import { provideModules } from '@g/web/provides';
+async function main() {
+  // 1. 获取当前语言
+  const locale = localStorage.getItem('locale') || '';
 
-import { provideRouter } from './routes';
-import { theme } from './theme';
+  // 2. 加载语言包
+  let response = await fetch(`/locale/messages${locale}.json`);
+  if (!response.ok && locale) {
+    response = await fetch('/locale/messages.json');
+  }
 
-registerLocaleData(zh);
+  if (!response.ok) {
+    throw new Error(`Failed to load locale: ${locale}`);
+  }
 
-@Component({
-  imports: [RouterOutlet, ToastModule, ConfirmDialogModule],
-  selector: 'body',
-  template: `<router-outlet /><p-toast /><p-confirmdialog
-      [style]="{ minWidth: '24rem', maxWidth: '95%' }"
-    />`,
-  providers: [],
-})
-export class App {}
+  const json = await response.json();
 
-bootstrapApplication(App, {
-  providers: [
-    MessageService,
-    ConfirmationService,
-    provideBrowserGlobalErrorListeners(),
-    provideRouter(),
-    provideMonacoEditor(),
-    provideHttpClient(
-      withInterceptors([
-        (req, next) => {
-          return next(
-            req.clone({
-              // 携带cookies session信息
-              withCredentials: true,
-            }),
-          );
-        },
-      ]),
-    ),
-    providePrimeNG({
-      ripple: true,
-      theme: {
-        preset: theme,
-      },
-    }),
-    provideModules(),
-  ],
-}).catch((err) => console.error(err));
+  // 3. 注册翻译
+  loadTranslations(json.translations ?? json);
+
+  // 4. 加载 Angular 应用
+  const { bootstrap } = await import('./bootstrap');
+
+  // 5. 启动
+  await bootstrap();
+}
+
+main().catch(console.error);

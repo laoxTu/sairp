@@ -17,3 +17,5 @@ export const sDelete = {
   deletedAt: at('deleted_at'), // 可空，NULL = 未删除
   deletedBy: uuid('deleted_by'), // 可选：记录操作人
 };
+
+export type deletion = 'deletedAt' | 'deletedBy';

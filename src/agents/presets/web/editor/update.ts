@@ -1,31 +1,21 @@
 import { Component, inject, input, signal } from '@angular/core';
-import {
-  form,
-  FormField,
-  FormRoot,
-  pattern,
-  required,
-} from '@angular/forms/signals';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTagsModule } from 'primeng/inputtags';
 import { InputTextModule } from 'primeng/inputtext';
 
+import { presets } from '@/agents/presets/web/i18n.js';
 import { ComponentBase, FormsService } from '@/generals/web/components.js';
+import { generals } from '@/generals/web/i18n.js';
+import { forms } from '@/generals/web/utils.js';
 import { PresetDto, PresetUpdateDto } from '@g/dtos.js';
 
-interface PresetUpdateView {
-  code: string;
-  tags: string[];
-}
-
-function defaultValue(): PresetUpdateView {
-  return {
-    code: '',
-    tags: [],
-  };
-}
+const fc = forms.restrict<PresetUpdateDto>()(['code', 'tags'], {
+  code: '',
+  tags: [],
+});
 
 @Component({
   imports: [
@@ -41,18 +31,15 @@ function defaultValue(): PresetUpdateView {
   templateUrl: `./update.html`,
 })
 export class PresetUpdateComponent extends ComponentBase {
-  protected readonly forms = inject(FormsService);
-  protected readonly entity = signal<PresetUpdateView>(defaultValue());
-  protected id = '';
-  protected visible = signal(false);
+  readonly forms = inject(FormsService);
+  readonly entity = signal(fc.default());
+  id = '';
+  visible = signal(false);
 
-  open(id: string, entity: PresetDto) {
+  show(id: string, entity: PresetDto) {
     this.id = id;
     this.visible.set(true);
-    this.entity.set({
-      code: entity.code,
-      tags: entity.tags,
-    });
+    this.entity.set(fc.mapAtob(entity));
   }
   hide() {
     this.visible.set(false);
@@ -61,24 +48,20 @@ export class PresetUpdateComponent extends ComponentBase {
   submit =
     input.required<(id: string, dto: PresetUpdateDto) => Promise<void>>();
 
-  protected readonly form = form(
+  readonly form = form(
     this.entity,
     (path) => {
-      required(path.code, {
-        message: $localize`:@@warn-code_required:必须输入编码。`,
-      });
-      pattern(path.code, /^[a-zA-Z0-9_]+$/, {
-        message: $localize`:@@warn-code_invalid:编码只能包含字母、数字和下划线。`,
-      });
+      forms.validate.required(path.code, generals.dict.code);
+      forms.validate.code(path.code);
     },
     {
       submission: {
         action: async (field) => {
           try {
             const entity = field().value();
-            await this.submit()(this.id, { ...entity });
+            await this.submit()(this.id, fc.mapBtoa(entity));
             await this.message.success(
-              $localize`:@@info-update_success-1:成功更新${$localize`:@@preset-1:预设[${entity.code}:preset:]`}:item:`,
+              generals.success.update(presets.code(entity)),
             );
             this.hide();
           } catch (err) {

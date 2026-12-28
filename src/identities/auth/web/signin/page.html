@@ -21,7 +21,7 @@
           [formField]="signIn.email"
           [class.p-invalid]="emailInvalid"
         />
-        <label for="signin-email" i18n="@@email">邮箱</label>
+        <label for="signin-email"> {{ i18n.identities.dict.email }}</label>
       </p-floatlabel>
 
       <small [class.hidden]="!emailInvalid" class="error-tip">{{
@@ -53,7 +53,9 @@
           </p-inputicon>
         </p-icon-field>
 
-        <label for="signin-password" i18n="@@password">密码</label>
+        <label for="signin-password">
+          {{ i18n.identities.dict.password }}</label
+        >
       </p-floatlabel>
 
       <small [class.hidden]="!passwordInvalid" class="text-red-400">{{
@@ -67,12 +69,11 @@
       class="w-full"
       type="submit"
       [disabled]="signIn().submitting()"
-      i18n="@@signin"
     >
       @if (signIn().submitting()) {
         <i class="pi pi-spinner animate-spin"></i>
       }
-      登录
+      {{ i18n.identities.dict.signin }}
     </button>
   </form>
 </p-card>

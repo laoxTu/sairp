@@ -1,6 +1,11 @@
 :host {
   display: block;
 }
+
+.avatar-container {
+  width: var(--avatar-size, 40px);
+  height: var(--avatar-size, 40px);
+}
 .sign-button {
   display: flex;
   align-items: center;

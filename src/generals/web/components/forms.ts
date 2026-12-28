@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { FieldState } from '@angular/forms/signals';
 import { TagSeverity } from 'primeng/tag';
 
+import { password } from '@/generals/web/i18n.js';
+
 export interface PasswordStrength {
   percent: number;
   color: string;
@@ -11,27 +13,27 @@ export interface PasswordStrength {
 
 export const passwordStrengths: Omit<PasswordStrength, 'percent'>[] = [
   {
-    label: $localize`:@@strength-xw:极弱`,
+    label: password.strength.xw,
     color: 'var(--color-zinc-500)',
     severity: 'secondary',
   },
   {
-    label: $localize`:@@strength-wk:弱`,
+    label: password.strength.wk,
     color: 'var(--color-red-500)',
     severity: 'danger',
   },
   {
-    label: $localize`:@@strength-md:中`,
+    label: password.strength.md,
     color: 'var(--color-amber-500)',
     severity: 'warn',
   },
   {
-    label: $localize`:@@strength-st:强`,
+    label: password.strength.st,
     color: 'var(--color-sky-500)',
     severity: 'info',
   },
   {
-    label: $localize`:@@strength-xs:极强`,
+    label: password.strength.xs,
     color: 'var(--color-lime-500)',
     severity: 'success',
   },
@@ -41,8 +43,8 @@ export const passwordStrengths: Omit<PasswordStrength, 'percent'>[] = [
   providedIn: 'root',
 })
 export class FormsService {
-  invalid(state: FieldState<string, string>): boolean {
-    return state.touched() && state.invalid();
+  invalid(state?: FieldState<string, string>): boolean {
+    return (state && state.touched() && state.invalid()) ?? false;
   }
 
   error(state: FieldState<string, string>): string {

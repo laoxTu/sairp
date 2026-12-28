@@ -3,7 +3,7 @@
     <div class="flex flex-col">
       <p-floatlabel variant="on">
         <input id="update-code" pInputText fluid [formField]="form.code" />
-        <label for="update-code" i18n="@@code">编码</label>
+        <label for="update-code">{{ i18n.generals.dict.code }}</label>
       </p-floatlabel>
 
       <small [class.hidden]="!forms.invalid(form.code())" class="error-tip">{{
@@ -14,7 +14,7 @@
     <div class="flex flex-col">
       <p-floatlabel variant="on">
         <input id="update-name" pInputText fluid [formField]="form.name" />
-        <label for="update-name" i18n="@@name">名称</label>
+        <label for="update-name">{{ i18n.generals.dict.name }}</label>
       </p-floatlabel>
 
       <small [class.hidden]="!forms.invalid(form.name())" class="error-tip">{{
@@ -23,7 +23,7 @@
     </div>
   </div>
   <div class="flex-1 overflow-auto space-y-2">
-    @let grants = entity().grants;
+    @let grants = this.grants();
     @for (group of permissions() | keyvalue; track group.key) {
       <h6>{{ group.value.name }}</h6>
       <div class="grid grid-cols-4 gap-1 grid-flow-dense">
@@ -57,6 +57,6 @@
     }
   </div>
   <div class="flex justify-end">
-    <button pButton type="submit" i18n="@@save">保存</button>
+    <button pButton type="submit">{{ i18n.generals.dict.save }}</button>
   </div>
 </form>

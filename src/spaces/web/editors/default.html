@@ -7,7 +7,9 @@
         [options]="languages"
         [(ngModel)]="language().value"
       />
-      <label [for]="`${window().id}-language`" i18n="@@type">类型</label>
+      <label [for]="`${window().id}-language`">{{
+        i18n.generals.dict.type
+      }}</label>
     </p-floatlabel>
   </div>
   <editor-field

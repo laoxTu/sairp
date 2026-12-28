@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 
+import { generals } from '@/generated/web/i18n.js';
 import { MenuConfigureContext, MenuContributor } from '@g/web/types.js';
 
 @Injectable({ providedIn: 'root' })
@@ -10,14 +11,14 @@ export class GeneralMenuContributor implements MenuContributor {
 
   configureMain(context: MenuConfigureContext): void | Promise<void> {
     context.items.push({
-      label: $localize`:@@homepage:主页`,
+      label: generals.dict.homepage,
       icon: 'pi pi-home',
       url: '/',
     });
   }
   configureConsole(context: MenuConfigureContext): void | Promise<void> {
     context.items.push({
-      label: $localize`:@@dashboard:仪表盘`,
+      label: generals.dict.dashboard,
       icon: 'pi pi-gauge',
       url: '/console',
     });

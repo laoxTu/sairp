@@ -9,6 +9,7 @@ import { PresetUpdateComponent } from '@/agents/presets/web/editor/update.js';
 import { check } from '@/generals/utils.js';
 import { ComponentBase } from '@/generals/web/components.js';
 import { UserItemComponent } from '@/generals/web/layouts/user-item.js';
+import { generals, presets } from '@/generated/web/i18n.js';
 import { SpaceComponent } from '@/spaces/web/comp.js';
 import { SPACE_CONTEXT_SERVICE } from '@/spaces/web/service.js';
 import { SpaceTreeNode } from '@/spaces/web/trees/types.js';
@@ -47,7 +48,7 @@ export class PresetEditor extends ComponentBase implements OnInit {
       return [
         { separator: true },
         {
-          label: $localize`:@@save-1:保存${this.service.i18n.preset}:item:`,
+          label: generals.item.save(presets.id),
           command: async () => {
             try {
               await this.service.savePreset(node.name);
@@ -57,7 +58,7 @@ export class PresetEditor extends ComponentBase implements OnInit {
           },
         },
         {
-          label: $localize`:@@reload-1:重载${this.service.i18n.preset}:item:`,
+          label: generals.item.reload(presets.id),
           command: async () => {
             try {
               const preset = check.notNull(
@@ -71,7 +72,7 @@ export class PresetEditor extends ComponentBase implements OnInit {
           },
         },
         {
-          label: $localize`:@@delete-1:删除${this.service.i18n.preset}:item:`,
+          label: generals.item.delete(presets.id),
           command: async () => {
             try {
               await this.service.deletePreset(node.name);
@@ -81,14 +82,14 @@ export class PresetEditor extends ComponentBase implements OnInit {
           },
         },
         {
-          label: $localize`:@@edit-1:编辑${this.service.i18n.preset}:item:`,
+          label: generals.item.edit(presets.id),
           command: async () => {
             try {
               const preset = check.notNull(
                 this.service.presets.get(node.name),
                 'preset',
               );
-              this.updateRef()?.open(node.name, preset);
+              this.updateRef()?.show(node.name, preset);
             } catch (e) {
               await this.handle(e);
             }
@@ -99,14 +100,14 @@ export class PresetEditor extends ComponentBase implements OnInit {
 
     return [
       {
-        label: $localize`:@@create-1:创建${this.service.i18n.preset}:item:`,
+        label: generals.item.create(presets.id),
         icon: 'pi pi-folder-plus',
-        command: () => this.createRef()?.open(),
+        command: () => this.createRef()?.show(),
       },
       {
-        label: $localize`:@@open-1:打开${this.service.i18n.preset}:item:`,
+        label: generals.item.open(presets.id),
         icon: 'pi pi-folder-open',
-        command: () => this.listRef()?.open(),
+        command: () => this.listRef()?.show(),
       },
     ];
   };
@@ -115,7 +116,7 @@ export class PresetEditor extends ComponentBase implements OnInit {
     this.service.generateRootMenus = this.generateRootMenus;
     this.menus.set([
       {
-        label: $localize`:@@file:文件`,
+        label: generals.dict.file,
         items: this.generateRootMenus(null),
       },
     ]);
