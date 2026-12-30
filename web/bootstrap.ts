@@ -16,7 +16,7 @@ import { provideModules } from '@g/web/provides';
 import { provideRouter } from './routes';
 import { theme } from './theme';
 
-registerLocaleData(zh);
+registerLocaleData(zh, 'zh-CN');
 
 @Component({
   imports: [RouterOutlet, ToastModule, ConfirmDialogModule],
@@ -52,6 +52,9 @@ export function bootstrap() {
         ripple: true,
         theme: {
           preset: theme,
+          options: {
+            darkModeSelector: '.dark',
+          },
         },
       }),
       provideModules(),

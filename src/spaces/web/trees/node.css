@@ -32,3 +32,22 @@
 .tree-node.border {
   border-color: var(--color-blue-400);
 }
+
+:host-context(.dark) {
+  .tree-node:hover,
+  .tree-node.light {
+    background-color: var(--color-gray-900);
+  }
+
+  .tree-node.drop {
+    background-color: var(--color-blue-900);
+  }
+
+  .tree-node.deep {
+    background-color: var(--color-gray-800);
+  }
+
+  .tree-node.border {
+    border-color: var(--color-blue-600);
+  }
+}

@@ -8,5 +8,9 @@ export const errors = {
       message: 'Account is locked',
       code: 'locked_account',
     },
+    invalidPassword: {
+      message: 'Current password is incorrect',
+      code: 'invalid_password',
+    },
   },
 };

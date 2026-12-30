@@ -478,10 +478,10 @@ export abstract class SpaceService extends ServiceBase {
   getTreeIcon(node: SpaceTreeNode) {
     if (node instanceof SpaceTreeFolder)
       return node.expanded()
-        ? 'before:text-neutral-500 pi pi-chevron-down'
-        : 'before:text-neutral-500 pi pi-chevron-right';
+        ? 'before:text-neutral-500 i:l:chevron-down'
+        : 'before:text-neutral-500 i:l:chevron-right';
 
-    return 'before:text-neutral-400 pi pi-file';
+    return 'before:text-neutral-400 i:l:file';
   }
 
   getDropFolder(target: TreeDropTarget) {

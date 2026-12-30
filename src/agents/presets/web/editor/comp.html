@@ -1,6 +1,10 @@
 <p-menubar class="w-full p-0.5!" [model]="menus()">
   <ng-template #end>
-    <user-item style="--avatar-size: 40px" />
+    <div class="flex items-center">
+      <theme-switcher />
+      <locale-switcher />
+      <user-item style="--avatar-size: 40px" />
+    </div>
   </ng-template>
 </p-menubar>
 <space class="flex-1" />

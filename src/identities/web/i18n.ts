@@ -16,6 +16,12 @@ export const identities = {
     locked: $localize`:@@locked:已锁定`,
     emailVerified: $localize`:@@email-verified:邮箱已校验`,
   },
+  signin: {
+    title: $localize`:@@identity-signin-title:登录您的 S-AIRP 账户`,
+  },
+  signup: {
+    title: $localize`:@@identity-signup-title:注册您的 S-AIRP 账户`,
+  },
 } as const;
 
 export * from '../roles/web/i18n.js';

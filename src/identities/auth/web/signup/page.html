@@ -3,8 +3,7 @@
 </header>
 <p-card
   class="max-w-11/12 w-xs m-auto bg-white/75!"
-  i18n-header="@@sign_up-title"
-  header="注册您的 S-AIRP 账户"
+  [header]="i18n.identities.signup.title"
 >
   <form [formRoot]="signUp" class="space-y-4">
     <div class="flex flex-col">
@@ -46,9 +45,9 @@
           />
           <p-inputicon (click)="mask = !mask" style="cursor: pointer">
             @if (mask) {
-              <i class="pi pi-eye"></i>
+              <i class="i:l:eye"></i>
             } @else {
-              <i class="pi pi-eye-slash"></i>
+              <i class="i:l:eye-off"></i>
             }
           </p-inputicon>
         </p-icon-field>
@@ -84,7 +83,7 @@
       [disabled]="signUp().submitting()"
     >
       @if (signUp().submitting()) {
-        <i class="pi pi-spinner animate-spin"></i>
+        <i class="i:l:loader-circle animate-spin"></i>
       }
       {{ i18n.identities.dict.signup }}
     </button>

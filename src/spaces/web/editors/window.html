@@ -1,7 +1,10 @@
 @let window = input();
 @let members = window.members();
 @let member = window.member();
-<div class="bg-gray-100 flex" (dragover)="onTabDragOver($event)">
+<div
+  class="bg-gray-100 dark:bg-gray-900 flex"
+  (dragover)="onTabDragOver($event)"
+>
   @let l = line();
   @for (item of members; track item.node.path) {
     @if (l !== null && $index === l) {
@@ -19,7 +22,7 @@
       <i [class]="service.getTreeIcon(item.node)" class="icon"></i>
       <span class="text">{{ getName(item) }}</span>
       <span class="close-icon" (click)="onTabClose($event, item)">
-        <i class="pi pi-times"></i>
+        <i class="i:l:x"></i>
       </span>
     </div>
   }
@@ -49,7 +52,7 @@
         >
           <span class="text">{{ fields[key]?.name ?? key }}</span>
           <span class="close-icon" (click)="onFieldClose($event, key)">
-            <i class="pi pi-times"></i>
+            <i class="i:l:x"></i>
           </span>
         </div>
       }

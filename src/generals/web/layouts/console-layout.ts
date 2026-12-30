@@ -2,10 +2,11 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MegaMenuItem } from 'primeng/api';
 
+import { UserMenuComponent } from '@/identities/users/web/components/user-menu.js';
+
 import { ComponentBase } from '../components.js';
 
 import { MenuProvider } from './provider.js';
-import { UserMenuComponent } from './user-menu.js';
 
 @Component({
   imports: [RouterOutlet, UserMenuComponent],

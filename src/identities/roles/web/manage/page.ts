@@ -71,7 +71,7 @@ export class RoleManagePage extends ComponentBase implements OnInit {
     this.menus = [
       {
         label: generals.dict.delete,
-        icon: 'pi pi-trash',
+        icon: 'i:l:trash',
         linkClass: 'text-red-500! dark:text-red-400!',
         iconClass: 'text-red-500! dark:text-red-400!',
         command: () => void this.delete(role),
@@ -106,7 +106,7 @@ export class RoleManagePage extends ComponentBase implements OnInit {
     try {
       if (
         await this.message.confirm(generals.confirm.delete(roles.name(role)), {
-          icon: 'pi pi-trash',
+          icon: 'i:l:trash',
         })
       ) {
         await this.proxy.delete(role.id);

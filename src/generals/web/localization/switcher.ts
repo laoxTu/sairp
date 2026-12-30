@@ -4,8 +4,9 @@ import { ButtonModule } from 'primeng/button';
 import { MenuModule } from 'primeng/menu';
 import { RippleModule } from 'primeng/ripple';
 
+import { locales } from '@/generals/constants.js';
 import { ComponentBase } from '@/generals/web/components.js';
-import { locales, LocaleService } from '@/generals/web/localization/service.js';
+import { LocaleService } from '@/generals/web/localization/service.js';
 
 @Component({
   imports: [MenuModule, RippleModule, ButtonModule],

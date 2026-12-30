@@ -8,8 +8,10 @@ import { PresetListComponent } from '@/agents/presets/web/editor/list.js';
 import { PresetUpdateComponent } from '@/agents/presets/web/editor/update.js';
 import { check } from '@/generals/utils.js';
 import { ComponentBase } from '@/generals/web/components.js';
-import { UserItemComponent } from '@/generals/web/layouts/user-item.js';
+import { LocaleSwitcherComponent } from '@/generals/web/localization/switcher.js';
+import { ThemeSwitcherComponent } from '@/generals/web/theme/switcher.js';
 import { generals, presets } from '@/generated/web/i18n.js';
+import { UserItemComponent } from '@/identities/users/web/components/user-item.js';
 import { SpaceComponent } from '@/spaces/web/comp.js';
 import { SPACE_CONTEXT_SERVICE } from '@/spaces/web/service.js';
 import { SpaceTreeNode } from '@/spaces/web/trees/types.js';
@@ -28,6 +30,8 @@ import { PresetSpaceService } from '../service.js';
     PresetCreateComponent,
     PresetListComponent,
     UserItemComponent,
+    LocaleSwitcherComponent,
+    ThemeSwitcherComponent,
   ],
   providers: [
     {
@@ -101,12 +105,12 @@ export class PresetEditor extends ComponentBase implements OnInit {
     return [
       {
         label: generals.item.create(presets.id),
-        icon: 'pi pi-folder-plus',
+        icon: 'i:l:folder-plus',
         command: () => this.createRef()?.show(),
       },
       {
         label: generals.item.open(presets.id),
-        icon: 'pi pi-folder-open',
+        icon: 'i:l:folder-open',
         command: () => this.listRef()?.show(),
       },
     ];

@@ -85,12 +85,12 @@ export class UserManagePage extends ComponentBase implements OnInit {
     this.menus = [
       {
         label: generals.dict.update,
-        icon: 'pi pi-pen-to-square',
+        icon: 'i:l:square-pen',
         command: () => this.prepareUpdate(user),
       },
       {
         label: generals.dict.delete,
-        icon: 'pi pi-trash',
+        icon: 'i:l:trash',
         linkClass: 'text-red-500! dark:text-red-400!',
         iconClass: 'text-red-500! dark:text-red-400!',
         command: () => this.delete(user),
@@ -131,7 +131,7 @@ export class UserManagePage extends ComponentBase implements OnInit {
     try {
       if (
         await this.message.confirm(generals.confirm.delete(users.name(user)), {
-          icon: 'pi pi-trash',
+          icon: 'i:l:trash',
         })
       ) {
         await this.proxy.delete(user.id);

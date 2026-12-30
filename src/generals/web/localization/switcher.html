@@ -1,10 +1,4 @@
-<p-menu #menu [model]="menus" [popup]="true" />
-<button
-  pRipple
-  pButton
-  size="small"
-  variant="text"
-  (click)="menu.toggle($event)"
->
-  {{ locale.current?.name || '简体中文' }}
+<p-menu #menu [model]="menus" [popup]="true" appendTo="body" />
+<button pRipple pButton variant="text" iconOnly (click)="menu.toggle($event)">
+  {{ locale.current?.icon || '中' }}
 </button>

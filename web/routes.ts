@@ -8,6 +8,7 @@ export function provideRouter() {
     root: [],
     main: undefined!,
     console: undefined!,
+    personal: undefined!,
   };
   config(context);
   return provide(context.root);

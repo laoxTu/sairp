@@ -8,7 +8,11 @@
   (drop)="onDrop($event)"
   (keydown)="onKeyDown($event)"
 >
-  <p-splitter-panel [minSize]="10" [size]="20" class="bg-neutral-50">
+  <p-splitter-panel
+    [minSize]="10"
+    [size]="20"
+    class="bg-neutral-50 dark:bg-neutral-950"
+  >
     <div class="size-full flex flex-col" (dragover)="onRootDragOver($event)">
       <div class="flex justify-end">
         <button
@@ -17,7 +21,7 @@
           variant="text"
           (click)="onFileContextMenu($event)"
         >
-          <i class="pi pi-file-plus"></i>
+          <i class="i:l:file-plus"></i>
         </button>
         <button
           pButton
@@ -25,7 +29,7 @@
           variant="text"
           (click)="onFolderCreateClick($event)"
         >
-          <i class="pi pi-folder-plus"></i>
+          <i class="i:l:folder-plus"></i>
         </button>
         <button
           pButton
@@ -33,7 +37,7 @@
           variant="text"
           (click)="onCollapseAllClick($event)"
         >
-          <i class="pi pi-list"></i>
+          <i class="i:l:list"></i>
         </button>
       </div>
       <div
@@ -46,7 +50,7 @@
     </div>
   </p-splitter-panel>
 
-  <p-splitter-panel [minSize]="10" class="flex-1 bg-white">
+  <p-splitter-panel [minSize]="10" class="flex-1 bg-white dark:bg-black">
     <space-editor-layout [input]="layout" />
   </p-splitter-panel>
 </p-splitter>
@@ -58,7 +62,7 @@
         <span class="ms-auto me-2 text-muted-color">{{ item.shortcut }}</span>
       }
       @if (item.items) {
-        <i class="pi pi-angle-right ms-auto rotate-90 lg:rotate-0"></i>
+        <i class="i:l:chevron-right ms-auto rotate-90 lg:rotate-0"></i>
       }
     </a>
   </ng-template>
@@ -66,7 +70,9 @@
 
 <div #dragPreview class="absolute px-4">
   @if (dragPreviewText()) {
-    <div class="rounded border bg-white border-blue-300 p-1">
+    <div
+      class="rounded border bg-white border-blue-300 dark:bg-black dark:border-blue-700 p-1"
+    >
       {{ dragPreviewText() }}
     </div>
   }

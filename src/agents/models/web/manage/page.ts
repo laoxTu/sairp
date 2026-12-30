@@ -72,12 +72,12 @@ export class ModelManagePage extends ComponentBase {
     this.menus = [
       {
         label: generals.dict.update,
-        icon: 'pi pi-pen-to-square',
+        icon: 'i:l:square-pen',
         command: () => this.prepareUpdate(model),
       },
       {
         label: generals.dict.delete,
-        icon: 'pi pi-trash',
+        icon: 'i:l:trash',
         linkClass: 'text-red-500! dark:text-red-400!',
         iconClass: 'text-red-500! dark:text-red-400!',
         command: () => this.delete(model),
@@ -123,7 +123,7 @@ export class ModelManagePage extends ComponentBase {
         await this.message.confirm(
           generals.confirm.delete(models.name(model)),
           {
-            icon: 'pi pi-trash',
+            icon: 'i:l:trash',
           },
         )
       ) {

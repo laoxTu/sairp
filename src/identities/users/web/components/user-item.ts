@@ -1,4 +1,11 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+} from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import { AvatarModule, AvatarSize } from 'primeng/avatar';
 import { BadgeModule } from 'primeng/badge';
@@ -8,23 +15,33 @@ import { RippleModule } from 'primeng/ripple';
 
 import { ComponentBase } from '@/generals/web/components.js';
 import { AuthService } from '@/identities/auth/web/index.js';
-import { UserService } from '@/identities/users/web/service.js';
+import { PersonalProvider } from '@/identities/users/web/personal/provider.js';
+
+import { UserService } from '../service.js';
 
 @Component({
   imports: [MenuModule, AvatarModule, BadgeModule, RippleModule, ButtonModule],
   selector: 'user-item',
   templateUrl: './user-item.html',
-  styleUrl: './user-item.css',
+  styleUrls: ['./user-item.css'],
 })
-export class UserItemComponent extends ComponentBase {
+export class UserItemComponent extends ComponentBase implements OnInit {
   readonly auth = inject(AuthService);
   readonly users = inject(UserService);
   readonly load = output();
+  readonly provider = inject(PersonalProvider);
   readonly size = input<AvatarSize>('normal');
-  // TODO 后续动态配置
   readonly userMenus = signal<MenuItem[]>([]);
   get currentUser() {
     return this.auth.currentUser;
+  }
+
+  async ngOnInit() {
+    try {
+      this.userMenus.set(await this.provider.generateMenus());
+    } catch (error) {
+      await this.handle(error);
+    }
   }
 
   async signOut() {

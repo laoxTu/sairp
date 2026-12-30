@@ -1,8 +1,7 @@
 <p-dialog
   [(visible)]="visible"
   [style]="forms.styles.popup"
-  i18n-header="@@update"
-  header="更新"
+  [header]="i18n.generals.dict.update"
 >
   <form [formRoot]="form" class="size-full flex flex-col p-4">
     <div class="grid grid-cols-1 py-2 gap-4 min-h-32">

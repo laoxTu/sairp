@@ -6,6 +6,7 @@
   width: var(--avatar-size, 40px);
   height: var(--avatar-size, 40px);
 }
+
 .sign-button {
   display: flex;
   align-items: center;
@@ -22,8 +23,4 @@
   font-size: smaller;
   padding: calc(var(--spacing) * 1.5);
   padding-left: calc(var(--spacing) * 3.5);
-}
-
-.sign-menu-item:hover {
-  background-color: var(--color-gray-100);
 }

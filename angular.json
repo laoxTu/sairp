@@ -83,6 +83,9 @@
           }
         }
       },
+      "i18n": {
+        "sourceLocale": "zh-Hans"
+      },
       "prefix": "app",
       "projectType": "application",
       "root": "",

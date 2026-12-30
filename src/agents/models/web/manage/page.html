@@ -1,29 +1,26 @@
 <div class="flex justify-between">
   <div class="space-y-4 max-w-xl">
-    <h1 class="text-3xl font-bold text-zinc-900">{{
-      i18n.models.manage.title
-    }}</h1>
-    <p class="text-sm font-normal text-zinc-500">{{i18n.models.manage.desc}</p>
+    <h1 class="title">{{ i18n.models.manage.title }}</h1>
+    <p class="sub-title">{{ i18n.models.manage.description }}</p>
   </div>
   <div class="flex gap-2 items-end">
     <button pButton (click)="createRef()?.show()">
-      <i class="pi pi-plus"></i><span>{{ i18n.generals.dict.create }}</span>
+      <i class="i:l:plus"></i><span>{{ i18n.generals.dict.create }}</span>
     </button>
   </div>
 </div>
-<div class="bg-white/75">
+<div class="card">
   <form [formRoot]="form">
     <p-inputgroup>
       <input
         pInputText
         fluid
         [formField]="form.filter"
-        i18n-placeholder="@@info-search_user"
-        placeholder="搜索用户"
+        [placeholder]="i18n.generals.item.search(i18n.models.id)"
       />
       <p-inputgroup-addon>
         <button pButton iconOnly variant="text" type="submit">
-          <i class="pi pi-search"></i>
+          <i class="i:l:search"></i>
         </button>
       </p-inputgroup-addon>
     </p-inputgroup>
@@ -36,7 +33,7 @@
   >
     @for (item of list.items(); track item.id) {
       <div
-        class="card rounded h-20 gap-4 p-4"
+        class="item-card rounded h-20 gap-4 p-4"
         (click)="this.prepareUpdate(item)"
         (contextmenu)="onContextMenu($event, item)"
       >

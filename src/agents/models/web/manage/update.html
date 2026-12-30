@@ -8,13 +8,13 @@
       <div class="flex flex-col">
         <p-floatlabel variant="on">
           <input
-            id="create-name"
+            id="update-name"
             pInputText
             fluid
             [formField]="form.name"
             [class.p-invalid]="forms.invalid(form.name())"
           />
-          <label for="create-name">{{ i18n.generals.dict.name }}</label>
+          <label for="update-name">{{ i18n.generals.dict.name }}</label>
         </p-floatlabel>
 
         <small [class.hidden]="!forms.invalid(form.name())" class="error-tip">{{
@@ -24,25 +24,26 @@
       <div class="flex flex-col">
         <p-floatlabel variant="on">
           <p-select
-            id="create-assistant"
+            name="update-assistant"
+            id="update-assistant"
             fluid
             [options]="assistants()"
             [(ngModel)]="provider"
           />
-          <label for="create-assistant">{{i18n.models.dict.assistant}</label>
+          <label for="update-assistant">{{i18n.models.dict.assistant}</label>
         </p-floatlabel>
       </div>
 
       <div class="flex flex-col">
         <p-floatlabel variant="on">
           <input
-            id="create-secret"
+            id="update-secret"
             pInputText
             fluid
             [formField]="form.secret"
             [class.p-invalid]="forms.invalid(form.secret())"
           />
-          <label for="create-name">{{i18n.models.dict.secret}</label>
+          <label for="update-name">{{i18n.models.dict.secret}</label>
         </p-floatlabel>
 
         <small

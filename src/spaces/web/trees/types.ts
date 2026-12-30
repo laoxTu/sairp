@@ -1,9 +1,9 @@
 import { computed, signal, Type } from '@angular/core';
-import { editor } from 'monaco-editor';
 
 export type SpaceState = 'create' | 'update' | 'delete';
-export type EditorOptions = editor.IStandaloneEditorConstructionOptions;
-export type CodeEditor = editor.IStandaloneCodeEditor;
+export interface EditorOptions {
+  language?: string;
+}
 export type SpaceDirection = 'horizontal' | 'vertical';
 export interface SpacePosition {
   x: number;

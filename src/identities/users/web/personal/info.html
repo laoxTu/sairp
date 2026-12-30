@@ -1,0 +1,133 @@
+<p-card class="mx-auto max-w-xl">
+  <div class="flex items-center p-6">
+    <div class="flex-1 flex flex-col items-center gap-12">
+      <p-avatar
+        shape="circle"
+        size="xlarge"
+        [image]="avatar().image"
+        [label]="avatar().label"
+      />
+      <p-fileupload
+        mode="basic"
+        accept="image/*"
+        [auto]="true"
+        [chooseLabel]="i18n.users.dict.uploadAvatar"
+        (onSelect)="selectAvatar($event)"
+      />
+    </div>
+    <div class="flex-1 flex flex-col gap-4">
+      <dl class="grid gap-4">
+        <div>
+          <dt class="mb-1 text-sm text-zinc-500">
+            {{ i18n.generals.dict.name }}
+          </dt>
+          <dd class="text-lg font-semibold">
+            {{ user()?.name || '—' }}
+          </dd>
+        </div>
+        <div>
+          <dt class="mb-1 text-sm text-zinc-500">
+            {{ i18n.identities.dict.email }}
+          </dt>
+          <dd class="text-lg font-semibold">
+            {{ user()?.email || '—' }}
+          </dd>
+        </div>
+      </dl>
+
+      <div>
+        <button pButton type="button" (click)="showPassword()">
+          {{ i18n.users.dict.changePassword }}
+        </button>
+      </div>
+    </div>
+  </div>
+</p-card>
+
+<p-dialog
+  [(visible)]="passwordVisible"
+  [header]="i18n.users.dict.changePassword"
+  [style]="forms.styles.popup"
+  [modal]="true"
+>
+  <form [formRoot]="passwordForm" class="flex flex-col p-1 gap-4">
+    <div class="flex flex-col">
+      <p-floatlabel variant="on">
+        <input
+          id="current-password"
+          pInputPassword
+          fluid
+          type="password"
+          autocomplete="current-password"
+          [formField]="passwordForm.currentPassword"
+          [class.p-invalid]="forms.invalid(passwordForm.currentPassword())"
+        />
+        <label for="current-password">{{
+          i18n.users.dict.currentPassword
+        }}</label>
+      </p-floatlabel>
+      @if (forms.invalid(passwordForm.currentPassword())) {
+        <small class="error-tip">{{
+          forms.error(passwordForm.currentPassword())
+        }}</small>
+      }
+    </div>
+
+    <div class="flex flex-col">
+      <p-floatlabel variant="on">
+        <input
+          id="new-password"
+          pInputPassword
+          fluid
+          type="password"
+          autocomplete="new-password"
+          [formField]="passwordForm.newPassword"
+          [class.p-invalid]="forms.invalid(passwordForm.newPassword())"
+        />
+        <label for="new-password">{{ i18n.users.dict.newPassword }}</label>
+      </p-floatlabel>
+      @if (forms.invalid(passwordForm.newPassword())) {
+        <small class="error-tip">{{
+          forms.error(passwordForm.newPassword())
+        }}</small>
+      }
+    </div>
+
+    <div class="flex flex-col">
+      <p-floatlabel variant="on">
+        <input
+          id="confirm-password"
+          pInputPassword
+          fluid
+          type="password"
+          autocomplete="new-password"
+          [formField]="passwordForm.confirmPassword"
+          [class.p-invalid]="forms.invalid(passwordForm.confirmPassword())"
+        />
+        <label for="confirm-password">{{
+          i18n.users.dict.confirmPassword
+        }}</label>
+      </p-floatlabel>
+      @if (forms.invalid(passwordForm.confirmPassword())) {
+        <small class="error-tip">{{
+          forms.error(passwordForm.confirmPassword())
+        }}</small>
+      }
+    </div>
+
+    <div class="flex justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        [disabled]="passwordForm().submitting()"
+        (click)="hidePassword()"
+      >
+        {{ i18n.generals.dict.cancel }}
+      </button>
+      <button pButton type="submit" [disabled]="passwordForm().submitting()">
+        {{ i18n.generals.dict.ensure }}
+      </button>
+    </div>
+  </form>
+</p-dialog>

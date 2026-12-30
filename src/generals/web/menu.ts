@@ -12,14 +12,14 @@ export class GeneralMenuContributor implements MenuContributor {
   configureMain(context: MenuConfigureContext): void | Promise<void> {
     context.items.push({
       label: generals.dict.homepage,
-      icon: 'pi pi-home',
+      icon: 'i:l:home',
       url: '/',
     });
   }
   configureConsole(context: MenuConfigureContext): void | Promise<void> {
     context.items.push({
       label: generals.dict.dashboard,
-      icon: 'pi pi-gauge',
+      icon: 'i:l:gauge',
       url: '/console',
     });
   }

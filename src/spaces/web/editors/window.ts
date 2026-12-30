@@ -1,14 +1,15 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { editor } from 'monaco-editor';
 import { EditorComponent } from 'ngx-monaco-editor-v2';
 import { MenuItem } from 'primeng/api';
 import { SplitterModule } from 'primeng/splitter';
 
 import { ComponentBase } from '@/generals/web/components.js';
+import { ThemeService } from '@/generals/web/theme/service.js';
 import { SPACE_CONTEXT_SERVICE } from '@/spaces/web/service.js';
 import {
-  CodeEditor,
   positionDirection,
   positionFromDrag,
   SpaceItemView,
@@ -16,7 +17,9 @@ import {
 
 import { SpaceEditorMember, SpaceEditorWindow } from './types.js';
 
-const defaultOptions = {};
+const defaultOptions: editor.IStandaloneEditorConstructionOptions = {
+  theme: 'vs',
+};
 @Component({
   selector: 'space-editor-window',
   templateUrl: './window.html',
@@ -25,6 +28,7 @@ const defaultOptions = {};
 })
 export class SpaceEditorWindowComponent extends ComponentBase {
   readonly service = inject(SPACE_CONTEXT_SERVICE);
+  readonly theme = inject(ThemeService);
   readonly input = input.required<SpaceEditorWindow>();
 
   readonly defaultAccessor: SpaceItemView = { value: '' };
@@ -37,7 +41,10 @@ export class SpaceEditorWindowComponent extends ComponentBase {
       } = item;
       const key = field();
       if (key && fields[key]) {
-        return fields[key].options(item);
+        return {
+          ...fields[key].options(item),
+          theme: this.theme.currentTheme.code === 'dark' ? 'vs-dark' : 'vs',
+        };
       }
     }
     return defaultOptions;
@@ -90,7 +97,7 @@ export class SpaceEditorWindowComponent extends ComponentBase {
     return this.input().names()[member.node.path];
   }
 
-  onEditorInit(editor: CodeEditor) {
+  onEditorInit(editor: editor.IStandaloneCodeEditor) {
     console.log('Monaco Editor initialized:', editor);
     const dom = editor.getDomNode();
 

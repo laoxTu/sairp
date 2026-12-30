@@ -83,3 +83,31 @@
     border-color: var(--color-gray-300);
   }
 }
+
+:host-context(.dark) {
+  .separator {
+    border-left: 2px solid var(--color-gray-400);
+  }
+  .member-tab:hover {
+    background-color: var(--color-gray-800);
+  }
+  .member-tab.active {
+    background-color: var(--color-black);
+  }
+  .close-icon:hover {
+    background-color: var(--color-gray-700);
+  }
+  .field-tab:hover {
+    > .text {
+      border-color: var(--color-gray-800);
+    }
+  }
+  .field-tab:active > .text {
+    border-color: var(--color-gray-500);
+  }
+  .field-tab.active {
+    > .text {
+      border-color: var(--color-gray-700);
+    }
+  }
+}

@@ -1,10 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
-@import 'primeicons/primeicons.css';
+@import 'tailwindcss-primeui';
 /* Feature pages live in ../src, outside this file's own directory. */
 @source '../src';
-
+@custom-variant dark (&:where(.dark, .dark *));
 .app {
   min-height: 100dvh;
   width: 100%;
@@ -13,12 +13,107 @@
   position: relative;
   background: repeating-linear-gradient(
     135deg,
-    #ffffff 0%,
-    #eae2ed 20%,
-    #f9f7f4 40%,
-    #ede0c8 65%,
-    #ffffff 100%
+    var(--color-primary-50) 0%,
+    var(--color-surface-50) 20%,
+    var(--color-amber-50) 40%,
+    var(--color-gray-50) 65%,
+    var(--color-primary-50) 100%
   );
+}
+
+.dark .app {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-primary-900) 0%,
+    var(--color-surface-900) 20%,
+    var(--color-blue-900) 40%,
+    var(--color-gray-900) 65%,
+    var(--color-primary-900) 100%
+  );
+}
+
+.card {
+  box-shadow: var(--shadow-sm);
+  background-color: rgb(from var(--color-surface-100) r g b / 75%);
+  color: var(--color-surface-900);
+}
+.dark .card {
+  background-color: rgb(from var(--color-surface-900) r g b / 75%);
+  color: var(--color-surface-100);
+}
+
+.item:hover {
+  background-color: var(--color-surface-100) !important;
+}
+.item.active {
+  background-color: var(--color-surface-200) !important;
+  color: var(--color-primary-900) !important;
+}
+.dark {
+  .item.active {
+    background-color: var(--color-surface-700) !important;
+    color: var(--color-primary-100) !important;
+  }
+  .item:hover {
+    background-color: var(--color-surface-800) !important;
+  }
+}
+
+.title {
+  font-size: var(--text-3xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-900);
+}
+.dark .title {
+  color: var(--color-primary-100);
+}
+
+.sub-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-primary-600);
+}
+.dark .sub-title {
+  color: var(--color-primary-400);
+}
+
+.image {
+}
+.dark .image {
+  filter: invert(1);
+}
+
+.item-card {
+  display: flex;
+  justify-content: flex-start;
+  cursor: default;
+  background-color: var(--color-surface-0);
+  transition: all 0.25s;
+  box-shadow: var(--shadow-md);
+}
+
+.item-card:hover {
+  background-color: var(--color-surface-100);
+  box-shadow: var(--shadow-xl);
+}
+
+.item-card:active {
+  background-color: var(--color-surface-50);
+  box-shadow: var(--shadow-md);
+}
+
+.dark {
+  .item-card {
+    background-color: var(--color-surface-900);
+  }
+
+  .item-card:hover {
+    background-color: var(--color-surface-700);
+  }
+
+  .item-card:active {
+    background-color: var(--color-surface-800);
+  }
 }
 
 #p-license-host {
@@ -28,4 +123,12 @@
 .error-tip {
   color: var(--color-red-400);
   padding: 2px 0;
+}
+
+i {
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+  -webkit-mask: var(--icon) center / contain no-repeat;
 }

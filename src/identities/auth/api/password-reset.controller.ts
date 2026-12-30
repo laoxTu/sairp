@@ -1,4 +1,10 @@
-import { PasswordResetService, Public } from '@nestjs/authentication';
+import {
+  Authenticate,
+  CurrentUser,
+  PasswordResetService,
+  Public,
+} from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
 import {
   BadRequestException,
   Body,
@@ -8,15 +14,31 @@ import {
 } from '@nestjs/common';
 import { minutes, Throttle } from '@nestjs/throttler';
 
-import type { EmailDto, ResetPasswordDto, SignInResult } from '../dto.js';
-import { emailSchema, resetPasswordSchema } from '../dto.js';
+import type { UserToken } from '@g/api/models.js';
+
+import { errors } from '../constants.js';
+import type {
+  ChangePasswordDto,
+  EmailDto,
+  ResetPasswordDto,
+  SignInResult,
+} from '../dto.js';
+import {
+  changePasswordSchema,
+  emailSchema,
+  resetPasswordSchema,
+} from '../dto.js';
 
 import { accountEmail } from './account-email.js';
+import { CredentialsService } from './credentials.service.js';
 
 @Public()
 @Controller('auth/password')
 export class PasswordResetController {
-  constructor(private readonly passwordResetService: PasswordResetService) {}
+  constructor(
+    private readonly passwordResetService: PasswordResetService,
+    private readonly credentialsService: CredentialsService,
+  ) {}
 
   // The same answer, as fast, whether or not the address has an account:
   // request() returns before it looks the address up.
@@ -46,5 +68,24 @@ export class PasswordResetController {
       throw new BadRequestException('Invalid or expired link');
     }
     return { mfaRequired: result.signedIn?.session.mfa === 'pending' };
+  }
+
+  @Authenticate()
+  @Can.Anyone()
+  @Throttle({ default: { limit: 10, ttl: minutes(15) } })
+  @Post('change')
+  @HttpCode(204)
+  async change(
+    @CurrentUser() user: UserToken,
+    @Body({ schema: changePasswordSchema }) body: ChangePasswordDto,
+  ): Promise<void> {
+    const changed = await this.credentialsService.changePassword(
+      user,
+      body.currentPassword,
+      body.newPassword,
+    );
+    if (!changed) {
+      throw new BadRequestException(errors.account.invalidPassword);
+    }
   }
 }

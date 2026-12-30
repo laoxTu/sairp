@@ -1,39 +1,34 @@
 <div class="flex justify-between">
   <div class="space-y-4 max-w-xl">
-    <h1 class="text-3xl font-bold text-zinc-900">{{
-      i18n.roles.manage.title
-    }}</h1>
-    <p class="text-sm font-normal text-zinc-500">{{
-      i18n.roles.manage.description
-    }}</p>
+    <div class="title">{{ i18n.roles.manage.title }}</div>
+    <div class="sub-title">{{ i18n.roles.manage.description }}</div>
   </div>
 
   <div class="flex gap-2 items-end"
     ><button pButton (click)="createRef()?.show()">
-      <i class="pi pi-plus"></i><span>{{ i18n.generals.dict.create }}</span>
+      <i class="i:l:plus"></i><span>{{ i18n.generals.dict.create }}</span>
     </button>
   </div>
 </div>
-<div class="flex-1 flex gap-6">
-  <div class="space-y-2 rounded bg-white/75 p-1">
+<div class="flex-1 h-20 flex gap-6">
+  <div class="card p-1">
     <form [formRoot]="form">
       <p-inputgroup>
         <input
           pInputText
           fluid
           [formField]="form.filter"
-          i18n-placeholder="@@role-search"
-          placeholder="搜索角色"
+          [placeholder]="i18n.generals.item.search(i18n.roles.id)"
         />
         <p-inputgroup-addon>
           <button pButton iconOnly variant="text" type="submit">
-            <i class="pi pi-search"></i>
+            <i class="i:l:search"></i>
           </button>
         </p-inputgroup-addon>
       </p-inputgroup>
     </form>
     <p-scroller
-      class="w-full scrollbar-none"
+      class="block w-full scrollbar-none"
       [items]="list.items()"
       [loading]="list.loading()"
       [itemSize]="50"
@@ -48,7 +43,7 @@
             pButton
             fluid
             variant="text"
-            class="justify-start!"
+            class="item justify-start!"
             [class.active]="select()?.id === data.id"
             (click)="select.set(data)"
             (contextmenu)="onContextMenu($event, data)"
@@ -59,7 +54,7 @@
       </ng-template>
     </p-scroller>
   </div>
-  <div class="rounded bg-white/75 p-6 w-full">
+  <div class="card p-6 w-full">
     @let selected = select();
     @if (selected) {
       <role-update

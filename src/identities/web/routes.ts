@@ -5,6 +5,7 @@ import { SignInPage } from '../auth/web/signin/page.js';
 import { SignUpPage } from '../auth/web/signup/page.js';
 import { RoleManagePage } from '../roles/web/manage/page.js';
 import { UserManagePage } from '../users/web/manage/page.js';
+import { PersonalInfoComponent } from '../users/web/personal/info.js';
 
 export default function (context: RouteConfigureContext) {
   context.root.push(
@@ -28,4 +29,8 @@ export default function (context: RouteConfigureContext) {
       component: UserManagePage,
     },
   );
+  context.personal.children?.push({
+    path: '',
+    component: PersonalInfoComponent,
+  });
 }

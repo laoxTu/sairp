@@ -1,6 +1,9 @@
 export const models = {
   id: $localize`:@@model:模型`,
-  dict: { secret: $localize`:@@secret:密钥` },
+  dict: {
+    secret: $localize`:@@secret:密钥`,
+    assistant: $localize`:@@assistant:AI`,
+  },
   name: (name: string | { name: string }) => {
     if (typeof name !== 'string') name = name.name;
     return $localize`:@@model-1:模型[${name}:model:]`;

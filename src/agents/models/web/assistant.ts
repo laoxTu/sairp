@@ -19,7 +19,7 @@ export interface AssistantProviderContext {
 export interface AssistantContributor extends Registerable {
   configure(context: AssistantProviderContext): void | Promise<void>;
 }
-
+// TODO 两个ai的前端
 @Injectable({ providedIn: 'root' })
 export class AssistantProvider extends Registry<AssistantContributor> {
   private _context?: Promise<AssistantProviderContext>;

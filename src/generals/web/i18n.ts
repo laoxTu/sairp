@@ -61,6 +61,7 @@ export const generals = {
     update: (item: string) => $localize`:@@update-1:更新${item}:item:`,
     create: (item: string) => $localize`:@@create-1:创建${item}:item:`,
     delete: (item: string) => $localize`:@@delete-1:删除${item}:item:`,
+    search: (item: string) => $localize`:@@search-1:搜索${item}:item:`,
   },
 } as const;
 

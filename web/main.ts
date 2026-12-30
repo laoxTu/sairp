@@ -1,14 +1,13 @@
 import { loadTranslations } from '@angular/localize';
 
+import { defaultLocale, locales } from '@/generals/constants';
+
 async function main() {
   // 1. 获取当前语言
-  const locale = localStorage.getItem('locale') || '';
+  const locale = locales[localStorage.getItem('locale') || ''] ?? defaultLocale;
 
   // 2. 加载语言包
-  let response = await fetch(`/locale/messages${locale}.json`);
-  if (!response.ok && locale) {
-    response = await fetch('/locale/messages.json');
-  }
+  let response = await fetch(`/locale/${locale.file}`);
 
   if (!response.ok) {
     throw new Error(`Failed to load locale: ${locale}`);

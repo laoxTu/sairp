@@ -5,9 +5,10 @@ import { MegaMenuModule } from 'primeng/megamenu';
 import { RippleModule } from 'primeng/ripple';
 
 import { ComponentBase, LogoComponent } from '@/generals/web/components.js';
-import { UserItemComponent } from '@/generals/web/layouts/user-item.js';
 import { LocaleSwitcherComponent } from '@/generals/web/localization/switcher.js';
+import { ThemeSwitcherComponent } from '@/generals/web/theme/switcher.js';
 import { AuthService } from '@/identities/auth/web/index.js';
+import { UserItemComponent } from '@/identities/users/web/components/user-item.js';
 import { UserService } from '@/identities/users/web/service.js';
 
 @Component({
@@ -18,6 +19,7 @@ import { UserService } from '@/identities/users/web/service.js';
     LogoComponent,
     UserItemComponent,
     LocaleSwitcherComponent,
+    ThemeSwitcherComponent,
   ],
   selector: 'user-menu',
   templateUrl: './user-menu.html',

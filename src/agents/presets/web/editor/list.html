@@ -3,8 +3,7 @@
   [modal]="true"
   [dismissableMask]="true"
   [style]="{ minWidth: '24rem', maxWidth: '95%', 'min-height': '50dvh' }"
-  i18n-header="@@preset-open"
-  header="打开预设"
+  [header]="i18n.generals.item.open(i18n.presets.id)"
 >
   <ng-template #headless>
     <div class="flex flex-col flex-1 space-y-2 p-1">
@@ -12,20 +11,18 @@
         <p-input-tags
           fluid
           [formField]="form.tags"
-          i18n-placeholder="@@preset-search-tags"
-          placeholder="搜索标签"
+          [placeholder]="i18n.generals.item.search(i18n.generals.dict.tag)"
         />
         <p-inputgroup>
           <input
             pInputText
             fluid
             [formField]="form.filter"
-            i18n-placeholder="@@preset-search"
-            placeholder="搜索字段"
+            [placeholder]="i18n.generals.item.search(i18n.presets.id)"
           />
           <p-inputgroup-addon>
             <button pButton iconOnly variant="text" type="submit">
-              <i class="pi pi-search"></i>
+              <i class="i:l:search"></i>
             </button>
           </p-inputgroup-addon>
         </p-inputgroup>

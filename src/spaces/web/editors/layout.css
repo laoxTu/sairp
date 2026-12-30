@@ -2,7 +2,6 @@
   position: absolute;
   display: none;
   inset: 0;
-  background-color: rgb(from var(--color-slate-50) r g b / 50%);
   pointer-events: none;
   z-index: 10;
 }
@@ -24,4 +23,14 @@
 }
 .cover.center {
   display: block;
+}
+
+.cover {
+  background-color: rgb(from var(--color-slate-50) r g b / 50%);
+}
+
+:host-context(.dark) {
+  .cover {
+    background-color: rgb(from var(--color-slate-800) r g b / 50%);
+  }
 }

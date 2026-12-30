@@ -18,7 +18,7 @@ export class IdentityMenuContributor implements MenuContributor {
     if (currentUser && currentUser.grants.has(admin)) {
       context.items.push({
         label: identities.dict.console,
-        icon: 'pi pi-sliders-h',
+        icon: 'i:l:files',
         url: '/console',
       });
     }
@@ -26,12 +26,12 @@ export class IdentityMenuContributor implements MenuContributor {
   configureConsole(context: MenuConfigureContext): void | Promise<void> {
     context.items.push({
       label: roles.id,
-      icon: 'pi pi-shield',
+      icon: 'i:l:shield',
       url: '/console/role',
     });
     context.items.push({
       label: users.id,
-      icon: 'pi pi-user',
+      icon: 'i:l:user',
       url: '/console/user',
     });
   }

@@ -41,4 +41,21 @@ export class CredentialsService {
     }
     return found.user;
   }
+
+  /** Changes the password when `currentPassword` is right. */
+  async changePassword(
+    user: UserToken,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<boolean> {
+    const verified = await this.verify(user.email, currentPassword);
+    if (!verified || verified.id !== user.id) {
+      return false;
+    }
+    await this.usersRepository.token.setHash(
+      user.id,
+      await this.passwordHasher.hash(newPassword),
+    );
+    return true;
+  }
 }

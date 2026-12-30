@@ -1,6 +1,7 @@
 import { MainHomePage } from '@/generals/web/layouts/main-home.js';
 import { MainLayout } from '@/generals/web/layouts/main-layout.js';
-import { AdminGrad } from '@/identities/auth/web/guard.js';
+import { AdminGrad, AuthGrad } from '@/identities/auth/web/guard.js';
+import { PersonalLayout } from '@/identities/users/web/personal/layout.js';
 
 import { ConsoleDashboardPage } from './layouts/console-dashboard.js';
 import { ConsoleLayout } from './layouts/console-layout.js';
@@ -23,5 +24,12 @@ export default function (ctx: RouteConfigureContext) {
     ],
     canActivate: [AdminGrad],
   };
-  ctx.root.push(ctx.main, ctx.console);
+
+  ctx.personal = {
+    path: 'personal',
+    component: PersonalLayout,
+    children: [],
+    canActivate: [AuthGrad],
+  };
+  ctx.root.push(ctx.main, ctx.console, ctx.personal);
 }

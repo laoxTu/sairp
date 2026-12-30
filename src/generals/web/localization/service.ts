@@ -1,26 +1,12 @@
 import { Injectable } from '@angular/core';
 
-interface Locale {
-  code: string;
-  name: string;
-}
-
-export const locales: Record<string, Locale> = {
-  '': {
-    code: '',
-    name: '简体中文',
-  },
-  '.en': {
-    code: '.en',
-    name: 'English',
-  },
-};
+import { defaultLocale, Locale, locales } from '@/generals/constants.js';
 
 @Injectable({ providedIn: 'root' })
 export class LocaleService {
   get current(): Locale | undefined {
     const code = localStorage.getItem('locale');
-    return locales[code ?? ''];
+    return locales[code ?? ''] ?? defaultLocale;
   }
 
   set current(locale) {

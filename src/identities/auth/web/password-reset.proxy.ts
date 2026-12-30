@@ -3,7 +3,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type { EmailDto, ResetPasswordDto, SignInResult } from '../dto.js';
+import type { ChangePasswordDto, EmailDto, ResetPasswordDto, SignInResult } from '../dto.js';
 
 @Service()
 export class PasswordResetProxy {
@@ -18,6 +18,12 @@ export class PasswordResetProxy {
   reset(body: ResetPasswordDto) {
     return firstValueFrom(
       this.http.post<SignInResult>(`/api/auth/password/reset`, body)
+    );
+  }
+
+  change(body: ChangePasswordDto) {
+    return firstValueFrom(
+      this.http.post<void>(`/api/auth/password/change`, body)
     );
   }
 

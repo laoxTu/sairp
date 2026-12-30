@@ -1,8 +1,7 @@
 <p-dialog
   [(visible)]="visible"
   [style]="forms.styles.popup"
-  i18n-header="@@update"
-  header="更新"
+  [header]="i18n.generals.dict.update"
 >
   <!-- headless 自定义头 -->
   <ng-template #headless>
@@ -66,7 +65,7 @@
                       [formField]="form.password"
                     />
                     <p-inputicon (click)="mask = !mask" style="cursor: pointer">
-                      <i [class]="mask ? 'pi pi-eye' : 'pi pi-eye-slash'"></i>
+                      <i [class]="mask ? 'i:l:eye' : 'i:l:eye-off'"></i>
                     </p-inputicon>
                   </p-icon-field>
                   <label for="update-password">{{
@@ -136,7 +135,7 @@
                         (click)="selectRole(item)"
                       />
                       @if (selectRoles().has(item.id)) {
-                        <i class="p-checkbox-icon pi pi-check"></i>
+                        <i class="p-checkbox-icon i:l:check"></i>
                       }
                     </div>
                   </div>
